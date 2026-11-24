@@ -57,7 +57,10 @@ class Citas
                 'citas.veterinario_id', 'veterinarios.nombre_completo as veterinario',
                 'ev.nombre as especialidad', 'er.nombre as especialidad_remitida', 'citas.cita_origen_id',
             ])
-            ->selectRaw('COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = citas.id), 0) AS total')
+            // Total = servicios + medicamentos entregados en la clínica
+            ->selectRaw('COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = citas.id), 0)
+                       + COALESCE((SELECT SUM(cm.cantidad * cm.precio_unitario) FROM cita_medicamentos cm
+                                    WHERE cm.cita_id = citas.id AND cm.entregado = 1), 0) AS total')
             ->join('mascotas', 'citas.mascota_id', '=', 'mascotas.id')
             ->join('duenos', 'mascotas.dueno_id', '=', 'duenos.id')
             ->join('veterinarios', 'citas.veterinario_id', '=', 'veterinarios.id')
@@ -402,6 +405,15 @@ class Citas
             'SELECT cs.servicio_id, s.nombre AS servicio, cs.precio_cobrado
                FROM cita_servicios cs INNER JOIN servicios s ON cs.servicio_id = s.id
               WHERE cs.cita_id = ? ORDER BY s.nombre',
+            [$id]
+        );
+        $cita['medicamentos'] = $eloquent->connection()->select(
+            'SELECT cm.medicamento_id, md.nombre AS medicamento, ma.nombre AS marca, md.presentacion, md.contenido,
+                    cm.cantidad, cm.dosis, cm.entregado, cm.precio_unitario
+               FROM cita_medicamentos cm
+               INNER JOIN medicamentos md ON cm.medicamento_id = md.id
+               INNER JOIN marcas ma ON md.marca_id = ma.id
+              WHERE cm.cita_id = ? ORDER BY md.nombre',
             [$id]
         );
 

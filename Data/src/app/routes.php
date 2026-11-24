@@ -137,6 +137,21 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->get('/{id}/servicios', CitaServicio::class . ':read');
         $endpoint->post('/{id}/servicios', CitaServicio::class . ':create');
         $endpoint->delete('/{id}/servicios/{servicio_id}', CitaServicio::class . ':delete');
+
+        $endpoint->get('/{id}/medicamentos', CitaMedicamento::class . ':read');
+        $endpoint->put('/{id}/medicamentos', CitaMedicamento::class . ':replace');
+    });
+
+    //Inventario de medicamentos
+    $api->get('/marcas', Medicamento::class . ':marcas');
+
+    $api->group('/medicamentos', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('[/{id}]', Medicamento::class . ':read');
+        $endpoint->get('/filter/{offset}/{limit}', Medicamento::class . ':filter');
+        $endpoint->post('', Medicamento::class . ':create');
+        $endpoint->put('/{id}', Medicamento::class . ':update');
+        $endpoint->put('/{id}/entrada', Medicamento::class . ':entrada');
+        $endpoint->delete('/{id}', Medicamento::class . ':delete');
     });
 
     //Reportes
