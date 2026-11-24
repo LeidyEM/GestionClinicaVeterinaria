@@ -28,28 +28,35 @@
 
         <div class="tarjeta">
             <h2>Cambiar contraseña</h2>
-            <form [formRoot]="frmPassword" class="flex flex-col gap-1">
+            <form [formRoot]="frmPassword" class="flex flex-col gap-5">
                 <mat-form-field appearance="outline">
                     <mat-label>Contraseña actual</mat-label>
                     <input matInput type="password" [formField]="frmPassword.password_actual">
+                    @if (frmPassword.password_actual().touched() && frmPassword.password_actual().invalid()) {
+                        <mat-hint class="hint-error">
+                            @for (e of frmPassword.password_actual().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        </mat-hint>
+                    }
                 </mat-form-field>
                 <mat-form-field appearance="outline">
                     <mat-label>Nueva contraseña</mat-label>
                     <input matInput type="password" [formField]="frmPassword.password_nueva">
-                    <mat-hint>Mayúscula, minúscula, número y símbolo (#$&#64;*)</mat-hint>
+                    @if (frmPassword.password_nueva().touched() && frmPassword.password_nueva().invalid()) {
+                        <mat-hint class="hint-error">
+                            @for (e of frmPassword.password_nueva().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        </mat-hint>
+                    } @else { <mat-hint>Mayúscula, minúscula, número y símbolo (#$&#64;*)</mat-hint> }
                 </mat-form-field>
-                <mat-form-field appearance="outline" class="mt-2">
+                <mat-form-field appearance="outline">
                     <mat-label>Confirmar nueva contraseña</mat-label>
                     <input matInput type="password" [formField]="frmPassword.confirmar">
-                </mat-form-field>
-                @for (campo of [frmPassword.password_actual, frmPassword.password_nueva, frmPassword.confirmar]; track $index) {
-                    @if (campo().touched() && campo().invalid()) {
-                        @for (e of campo().errors(); track e.kind) {
-                            <p class="mensaje-error">{{e.message}}</p>
-                        }
+                    @if (frmPassword.confirmar().touched() && frmPassword.confirmar().invalid()) {
+                        <mat-hint class="hint-error">
+                            @for (e of frmPassword.confirmar().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        </mat-hint>
                     }
-                }
-                <button type="submit" class="btn mt-2" [disabled]="frmPassword().invalid() || guardando()">
+                </mat-form-field>
+                <button type="submit" class="btn" [disabled]="frmPassword().invalid() || guardando()">
                     Guardar contraseña
                 </button>
             </form>

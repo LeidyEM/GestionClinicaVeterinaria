@@ -331,6 +331,11 @@ table.tabla tr.mat-mdc-row:hover {
     font-size: 13px;
 }
 
+/* Mensajes de error dentro de cada campo, justo debajo de la casilla */
+.mat-mdc-form-field-hint.hint-error {
+    color: #c62828 !important;
+}
+
 /* Diálogo de la foto en grande: sin relleno, solo la tarjeta de la foto */
 .dialogo-foto .mat-mdc-dialog-surface {
     background: transparent;

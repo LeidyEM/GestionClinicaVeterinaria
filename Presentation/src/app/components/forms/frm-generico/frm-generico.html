@@ -1,7 +1,7 @@
 <h2 mat-dialog-title class="titulo">{{data.titulo}}</h2>
 <mat-divider></mat-divider>
 <mat-dialog-content>
-    <form id="frmGenerico" [formRoot]="frm" class="grid gap-1 pt-3">
+    <form id="frmGenerico" [formRoot]="frm" class="grid gap-5 pt-3">
         @for (c of campos; track c.nombre) {
             @let campo = frm[c.nombre];
             @switch (c.tipo) {
@@ -20,53 +20,84 @@
                                 <option [value]="o.valor">{{o.texto}}</option>
                             }
                         </select>
-                        @if (c.ayuda) { <mat-hint>{{c.ayuda}}</mat-hint> }
+                        @if (campo().touched() && campo().invalid()) {
+                            <mat-hint class="hint-error">
+                                @for (e of campo().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                            </mat-hint>
+                        } @else if (c.ayuda) { <mat-hint>{{c.ayuda}}</mat-hint> }
                     </mat-form-field>
                 }
                 @case ('textarea') {
                     <mat-form-field appearance="outline">
                         <mat-label>{{c.etiqueta}}</mat-label>
                         <textarea matInput rows="3" [formField]="campo"></textarea>
+                        @if (campo().touched() && campo().invalid()) {
+                            <mat-hint class="hint-error">
+                                @for (e of campo().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                            </mat-hint>
+                        } @else if (c.ayuda) { <mat-hint>{{c.ayuda}}</mat-hint> }
                     </mat-form-field>
                 }
                 @case ('number') {
                     <mat-form-field appearance="outline">
                         <mat-label>{{c.etiqueta}}</mat-label>
                         <input matInput type="number" [formField]="campo">
-                        @if (c.ayuda) { <mat-hint>{{c.ayuda}}</mat-hint> }
+                        @if (campo().touched() && campo().invalid()) {
+                            <mat-hint class="hint-error">
+                                @for (e of campo().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                            </mat-hint>
+                        } @else if (c.ayuda) { <mat-hint>{{c.ayuda}}</mat-hint> }
                     </mat-form-field>
                 }
                 @case ('date') {
                     <mat-form-field appearance="outline">
                         <mat-label>{{c.etiqueta}}</mat-label>
                         <input matInput type="date" [formField]="campo">
+                        @if (campo().touched() && campo().invalid()) {
+                            <mat-hint class="hint-error">
+                                @for (e of campo().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                            </mat-hint>
+                        } @else if (c.ayuda) { <mat-hint>{{c.ayuda}}</mat-hint> }
                     </mat-form-field>
                 }
                 @case ('time') {
                     <mat-form-field appearance="outline">
                         <mat-label>{{c.etiqueta}}</mat-label>
                         <input matInput type="time" step="1800" [formField]="campo">
-                        @if (c.ayuda) { <mat-hint>{{c.ayuda}}</mat-hint> }
+                        @if (campo().touched() && campo().invalid()) {
+                            <mat-hint class="hint-error">
+                                @for (e of campo().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                            </mat-hint>
+                        } @else if (c.ayuda) { <mat-hint>{{c.ayuda}}</mat-hint> }
                     </mat-form-field>
                 }
                 @case ('password') {
                     <mat-form-field appearance="outline">
                         <mat-label>{{c.etiqueta}}</mat-label>
                         <input matInput type="password" [formField]="campo">
-                        @if (c.ayuda) { <mat-hint>{{c.ayuda}}</mat-hint> }
+                        @if (campo().touched() && campo().invalid()) {
+                            <mat-hint class="hint-error">
+                                @for (e of campo().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                            </mat-hint>
+                        } @else if (c.ayuda) { <mat-hint>{{c.ayuda}}</mat-hint> }
                     </mat-form-field>
                 }
                 @default {
                     <mat-form-field appearance="outline">
                         <mat-label>{{c.etiqueta}}</mat-label>
                         <input matInput type="text" [formField]="campo">
-                        @if (c.ayuda) { <mat-hint>{{c.ayuda}}</mat-hint> }
+                        @if (campo().touched() && campo().invalid()) {
+                            <mat-hint class="hint-error">
+                                @for (e of campo().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                            </mat-hint>
+                        } @else if (c.ayuda) { <mat-hint>{{c.ayuda}}</mat-hint> }
                     </mat-form-field>
                 }
             }
-            @if (campo().touched() && campo().invalid()) {
+            <!-- Las casillas de verificación no tienen espacio de mensaje propio -->
+            @if (c.tipo === 'checkbox' && campo().touched() && campo().invalid()) {
                 @for (error of campo().errors(); track error.kind) {
-                    <p class="mensaje-error">{{ error.message }}</p>
+                    <p class="mensaje-error -mt-4">{{ error.message }}</p>
                 }
             }
         }

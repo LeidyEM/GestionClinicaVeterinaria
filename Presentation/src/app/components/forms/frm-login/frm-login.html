@@ -10,13 +10,13 @@
                     <mat-label>Usuario</mat-label>
                     <input type="text" matInput [formField]="frmLogin.username" (focus)="mostrarError.set('')">
                     <mat-icon matSuffix>person</mat-icon>
-                </mat-form-field>
-                @if (frmLogin.username().touched() && frmLogin.username().invalid()) {
-                    @for (error of frmLogin.username().errors(); track error.kind) {
-                        <p class="mensaje-error ml-5">{{error.message}}</p>
+                    @if (frmLogin.username().touched() && frmLogin.username().invalid()) {
+                        <mat-hint class="hint-error">
+                            @for (e of frmLogin.username().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        </mat-hint>
                     }
-                }
-                <mat-form-field appearance="outline" class="mt-2 mx-5">
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="mt-5 mx-5">
                     <mat-label>Contraseña</mat-label>
                     <input [type]="ocultarPassword() ? 'password' : 'text'" matInput [formField]="frmLogin.password" (focus)="mostrarError.set('')">
                     <button mat-icon-button matSuffix type="button"
@@ -25,15 +25,15 @@
                             [attr.aria-pressed]="!ocultarPassword()">
                         <mat-icon>{{ ocultarPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
                     </button>
-                </mat-form-field>
-                @if (frmLogin.password().touched() && frmLogin.password().invalid()) {
-                    @for (error of frmLogin.password().errors(); track error.kind) {
-                        <p class="mensaje-error ml-5">{{error.message}}</p>
+                    @if (frmLogin.password().touched() && frmLogin.password().invalid()) {
+                        <mat-hint class="hint-error">
+                            @for (e of frmLogin.password().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        </mat-hint>
                     }
-                }
+                </mat-form-field>
             </div>
             @if (mostrarError()) {
-                <p class="mensaje-error text-center">{{mostrarError()}}</p>
+                <p class="mensaje-error text-center mt-4">{{mostrarError()}}</p>
             }
         </mat-card-content>
 
