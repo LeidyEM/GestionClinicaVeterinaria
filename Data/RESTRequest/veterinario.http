@@ -29,7 +29,7 @@ PUT {{uri}}/1
 Content-Type: application/json
 
 {
-    "especialidad": "Medicina Interna"
+    "especialidad": "Cardiología"
 }
 ###
 

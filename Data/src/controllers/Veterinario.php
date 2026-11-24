@@ -19,13 +19,7 @@ class Veterinario {
         $this->container->get('eloquent');
 
         if (isset($args['id'])) {
-            $row = VeterinarioModel::query()
-            ->select([
-                'veterinarios.id', 'veterinarios.usuario_id', 'veterinarios.nombre_completo', 'veterinarios.cedula',
-                'veterinarios.especialidad', 'veterinarios.telefono', 'veterinarios.correo',
-                'usuarios.username', 'usuarios.activo',
-            ])
-            ->join('usuarios', 'veterinarios.usuario_id', '=', 'usuarios.id')
+            $row = $this->consulta()
                 ->where('veterinarios.id', $args['id'])
                 ->first();
 
@@ -37,13 +31,7 @@ class Veterinario {
         }
 
         $params = $request->getQueryParams();
-        $query = VeterinarioModel::query()
-            ->select([
-                'veterinarios.id', 'veterinarios.usuario_id', 'veterinarios.nombre_completo', 'veterinarios.cedula',
-                'veterinarios.especialidad', 'veterinarios.telefono', 'veterinarios.correo',
-                'usuarios.username', 'usuarios.activo',
-            ])
-            ->join('usuarios', 'veterinarios.usuario_id', '=', 'usuarios.id');
+        $query = $this->consulta();
 
         $nombre = trim((string) ($params['nombre'] ?? $params['nombre_completo'] ?? ''));
         if ($nombre !== '') {
@@ -57,7 +45,7 @@ class Veterinario {
 
         $especialidad = trim((string) ($params['especialidad'] ?? ''));
         if ($especialidad !== '') {
-            $query->where('veterinarios.especialidad', 'like', "%{$especialidad}%");
+            $query->where('especialidades.nombre', 'like', "%{$especialidad}%");
         }
 
         $activo = filter_var($params['activo'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
@@ -84,13 +72,7 @@ class Veterinario {
         }
 
         $params = $request->getQueryParams();
-        $query = VeterinarioModel::query()
-            ->select([
-                'veterinarios.id', 'veterinarios.usuario_id', 'veterinarios.nombre_completo', 'veterinarios.cedula',
-                'veterinarios.especialidad', 'veterinarios.telefono', 'veterinarios.correo',
-                'usuarios.username', 'usuarios.activo',
-            ])
-            ->join('usuarios', 'veterinarios.usuario_id', '=', 'usuarios.id');
+        $query = $this->consulta();
 
         $nombre = trim((string) ($params['nombre'] ?? $params['nombre_completo'] ?? ''));
         if ($nombre !== '') {
@@ -104,7 +86,7 @@ class Veterinario {
 
         $especialidad = trim((string) ($params['especialidad'] ?? ''));
         if ($especialidad !== '') {
-            $query->where('veterinarios.especialidad', 'like', "%{$especialidad}%");
+            $query->where('especialidades.nombre', 'like', "%{$especialidad}%");
         }
 
         $activo = filter_var($params['activo'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
@@ -150,11 +132,11 @@ class Veterinario {
         }
         $values['cedula'] = $cedula;
 
-        $especialidad = trim((string) ($data['especialidad'] ?? ''));
-        if ($especialidad === '' || mb_strlen($especialidad) > 100) {
-            $errors['especialidad'] = 'Es obligatorio y debe tener máximo 100 caracteres.';
+        $especialidadId = $this->especialidadId($data['especialidad'] ?? null);
+        if ($especialidadId === null) {
+            $errors['especialidad'] = 'Es obligatoria y debe ser una de las especialidades registradas.';
         }
-        $values['especialidad'] = $especialidad;
+        $values['especialidad_id'] = $especialidadId;
 
         $telefono = isset($data['telefono']) ? trim((string) $data['telefono']) : null;
         if ($telefono === '') {
@@ -228,7 +210,7 @@ class Veterinario {
             throw $exception;
         }
 
-        return $this->json($response, ['data' => $row->toArray()], 201);
+        return $this->json($response, ['data' => $this->consulta()->where('veterinarios.id', $row->id)->first()?->toArray()], 201);
     }
 
     public function update(Request $request, Response $response, array $args): Response {
@@ -262,11 +244,11 @@ class Veterinario {
         }
 
         if (array_key_exists('especialidad', $data)) {
-            $especialidad = trim((string) ($data['especialidad'] ?? ''));
-            if ($especialidad === '' || mb_strlen($especialidad) > 100) {
-                $errors['especialidad'] = 'Es obligatorio y debe tener máximo 100 caracteres.';
+            $especialidadId = $this->especialidadId($data['especialidad']);
+            if ($especialidadId === null) {
+                $errors['especialidad'] = 'Es obligatoria y debe ser una de las especialidades registradas.';
             }
-            $values['especialidad'] = $especialidad;
+            $values['especialidad_id'] = $especialidadId;
         }
 
         if (array_key_exists('telefono', $data)) {
@@ -323,7 +305,7 @@ class Veterinario {
             throw $exception;
         }
 
-        return $this->json($response, ['data' => $row->toArray()], 200);
+        return $this->json($response, ['data' => $this->consulta()->where('veterinarios.id', $row->id)->first()?->toArray()], 200);
     }
 
     public function delete(Request $request, Response $response, array $args): Response {
@@ -342,6 +324,29 @@ class Veterinario {
         User::where('id', $row->usuario_id)->delete();
 
         return $this->json($response, ['message' => 'Veterinario eliminado exitosamente'], 200);
+    }
+
+    // Veterinario con su usuario y el nombre de su especialidad (la tabla guarda solo especialidad_id)
+    private function consulta() {
+        return VeterinarioModel::query()
+            ->select([
+                'veterinarios.id', 'veterinarios.usuario_id', 'veterinarios.nombre_completo', 'veterinarios.cedula',
+                'veterinarios.especialidad_id', 'especialidades.nombre as especialidad',
+                'veterinarios.telefono', 'veterinarios.correo',
+                'usuarios.username', 'usuarios.activo',
+            ])
+            ->join('usuarios', 'veterinarios.usuario_id', '=', 'usuarios.id')
+            ->join('especialidades', 'veterinarios.especialidad_id', '=', 'especialidades.id');
+    }
+
+    // Busca la especialidad por nombre en el catálogo; null si no existe
+    private function especialidadId(mixed $nombre): ?int {
+        $nombre = trim((string) ($nombre ?? ''));
+        if ($nombre === '') {
+            return null;
+        }
+        $id = $this->container->get('eloquent')->table('especialidades')->where('nombre', $nombre)->value('id');
+        return $id === null ? null : (int) $id;
     }
 
     private function json(Response $response, array $payload, int $status): Response {

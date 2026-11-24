@@ -25,6 +25,13 @@ docker compose up -d --build
 
 > Si ya tenía la carpeta `mysql/` de una versión anterior, bórrela antes de levantar: la base se
 > vuelve a crear con `db_dump/scripts.sql` (ahora tiene columnas nuevas y el usuario `clinica_app`).
+>
+> Para actualizar una base existente **sin borrar los datos**, use los scripts de `db_dump/migraciones/`
+> (cada uno se ejecuta una sola vez, como root). Por ejemplo, el catálogo de especialidades:
+>
+> ```bash
+> docker exec base_datos_vet sh -c 'mysql -uroot -p$(cat /run/secrets/db_password) < /docker-entrypoint-initdb.d/migraciones/2026-11-24_especialidades.sql'
+> ```
 
 Usuarios de prueba (contraseña `Clinica123*`): `administrador`, `recepcion`, `danielamora`
 (veterinaria de Medicina General), `andresvargas`, `sofiachaves`, `marialopez` y `carlosrojas` (clientes).

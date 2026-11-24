@@ -55,12 +55,14 @@ class Citas
                 'citas.mascota_id', 'mascotas.nombre as mascota',
                 'duenos.id as dueno_id', 'duenos.nombre_completo as dueno',
                 'citas.veterinario_id', 'veterinarios.nombre_completo as veterinario',
-                'veterinarios.especialidad', 'citas.especialidad_remitida', 'citas.cita_origen_id',
+                'ev.nombre as especialidad', 'er.nombre as especialidad_remitida', 'citas.cita_origen_id',
             ])
             ->selectRaw('COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = citas.id), 0) AS total')
             ->join('mascotas', 'citas.mascota_id', '=', 'mascotas.id')
             ->join('duenos', 'mascotas.dueno_id', '=', 'duenos.id')
-            ->join('veterinarios', 'citas.veterinario_id', '=', 'veterinarios.id');
+            ->join('veterinarios', 'citas.veterinario_id', '=', 'veterinarios.id')
+            ->join('especialidades as ev', 'veterinarios.especialidad_id', '=', 'ev.id')
+            ->leftJoin('especialidades as er', 'citas.especialidad_remitida_id', '=', 'er.id');
 
         $desde = trim((string) ($params['desde'] ?? ''));
         if ($desde !== '') {
@@ -326,15 +328,19 @@ class Citas
             $values['observaciones'] = $observaciones;
         }
 
+        // Se recibe el nombre de la especialidad y se guarda su id del catálogo ('' o null = sin remisión)
         if (array_key_exists('especialidad_remitida', $data)) {
-            $especialidad = isset($data['especialidad_remitida']) ? trim((string) $data['especialidad_remitida']) : null;
-            if ($especialidad === '') {
-                $especialidad = null;
+            $especialidad = isset($data['especialidad_remitida']) ? trim((string) $data['especialidad_remitida']) : '';
+            $especialidadId = null;
+            if ($especialidad !== '') {
+                $id = $this->container->get('eloquent')->table('especialidades')->where('nombre', $especialidad)->value('id');
+                if ($id === null) {
+                    $errors['especialidad_remitida'] = 'Debe ser una de las especialidades registradas.';
+                } else {
+                    $especialidadId = (int) $id;
+                }
             }
-            if ($especialidad !== null && mb_strlen($especialidad) > 100) {
-                $errors['especialidad_remitida'] = 'Debe tener máximo 100 caracteres.';
-            }
-            $values['especialidad_remitida'] = $especialidad;
+            $values['especialidad_remitida_id'] = $especialidadId;
         }
 
         if ($errors !== []) {

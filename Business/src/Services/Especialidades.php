@@ -6,6 +6,8 @@ namespace App\Services;
 
 // Especialidades de la clínica. La lista es fija para que "Medicina General" se escriba
 // siempre igual: es la especialidad que se asigna cuando el cliente elige "cualquier veterinario".
+// Debe coincidir con la tabla `especialidades` de la base de datos: la base guarda la llave
+// foránea y rechaza cualquier nombre que no esté en el catálogo.
 final class Especialidades {
 
     public const MEDICINA_GENERAL = 'Medicina General';

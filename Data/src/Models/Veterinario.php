@@ -16,7 +16,7 @@ class Veterinario extends Model {
         'usuario_id',
         'nombre_completo',
         'cedula',
-        'especialidad',
+        'especialidad_id',
         'telefono',
         'correo',
     ];

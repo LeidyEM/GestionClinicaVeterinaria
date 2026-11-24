@@ -30,15 +30,23 @@ CREATE TABLE personal (
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
 
+-- Catálogo de especialidades: veterinarios y remisiones apuntan aquí, así un nombre
+-- no puede quedar escrito de dos formas ("Dermatologia" / "Dermatología")
+CREATE TABLE especialidades (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE
+);
+
 CREATE TABLE veterinarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NOT NULL UNIQUE,
     nombre_completo VARCHAR(150) NOT NULL,
     cedula VARCHAR(20) NOT NULL UNIQUE,
-    especialidad VARCHAR(100) NOT NULL,
+    especialidad_id INT NOT NULL,
     telefono VARCHAR(20),
     correo VARCHAR(120) NOT NULL UNIQUE,
-    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
+    FOREIGN KEY (especialidad_id) REFERENCES especialidades(id)
 );
 
 -- Dia de la semana, 1 es lunes, etc...
@@ -143,7 +151,7 @@ CREATE TABLE citas (
     estado ENUM('Programada', 'Atendida', 'Cancelada', 'No asistió') NOT NULL DEFAULT 'Programada',
     observaciones TEXT,
     -- El veterinario de Medicina General puede remitir la mascota a una especialidad
-    especialidad_remitida VARCHAR(100) NULL,
+    especialidad_remitida_id INT NULL,
     -- La cita con el especialista guarda de qué cita viene la remisión
     cita_origen_id INT NULL,
     slot_veterinario DATETIME GENERATED ALWAYS AS (IF(estado = 'Programada', fecha_hora, NULL)) STORED,
@@ -154,6 +162,7 @@ CREATE TABLE citas (
     INDEX idx_citas_fecha (fecha_hora),
     FOREIGN KEY (mascota_id) REFERENCES mascotas(id),
     FOREIGN KEY (veterinario_id) REFERENCES veterinarios(id),
+    FOREIGN KEY (especialidad_remitida_id) REFERENCES especialidades(id),
     FOREIGN KEY (cita_origen_id) REFERENCES citas(id) ON DELETE SET NULL
 );
 
@@ -221,15 +230,17 @@ END //
 CREATE PROCEDURE sp_obtener_cita(IN p_cita_id INT)
 BEGIN
     SELECT c.id, c.fecha_hora, c.estado, c.motivo, c.observaciones,
-           c.especialidad_remitida, c.cita_origen_id,
+           er.nombre AS especialidad_remitida, c.cita_origen_id,
            c.mascota_id, m.nombre AS mascota,
            d.id AS dueno_id, d.nombre_completo AS dueno,
-           c.veterinario_id, v.nombre_completo AS veterinario, v.especialidad,
+           c.veterinario_id, v.nombre_completo AS veterinario, ev.nombre AS especialidad,
            COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0) AS total
     FROM citas c
     INNER JOIN mascotas m ON c.mascota_id = m.id
     INNER JOIN duenos d ON m.dueno_id = d.id
     INNER JOIN veterinarios v ON c.veterinario_id = v.id
+    INNER JOIN especialidades ev ON v.especialidad_id = ev.id
+    LEFT JOIN especialidades er ON c.especialidad_remitida_id = er.id
     WHERE c.id = p_cita_id;
 END //
 
@@ -237,14 +248,16 @@ END //
 CREATE PROCEDURE sp_obtener_citas_mascota(IN p_mascota_id INT)
 BEGIN
     SELECT c.id, c.fecha_hora, c.estado, c.motivo, c.observaciones,
-           c.especialidad_remitida, c.cita_origen_id,
-           v.id AS veterinario_id, v.nombre_completo AS veterinario, v.especialidad,
+           er.nombre AS especialidad_remitida, c.cita_origen_id,
+           v.id AS veterinario_id, v.nombre_completo AS veterinario, ev.nombre AS especialidad,
            (SELECT GROUP_CONCAT(s.nombre ORDER BY s.nombre SEPARATOR ', ')
               FROM cita_servicios cs INNER JOIN servicios s ON cs.servicio_id = s.id
              WHERE cs.cita_id = c.id) AS servicios,
            COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0) AS total
     FROM citas c
     INNER JOIN veterinarios v ON c.veterinario_id = v.id
+    INNER JOIN especialidades ev ON v.especialidad_id = ev.id
+    LEFT JOIN especialidades er ON c.especialidad_remitida_id = er.id
     WHERE c.mascota_id = p_mascota_id
     ORDER BY c.fecha_hora DESC;
 END //
@@ -253,12 +266,13 @@ END //
 CREATE PROCEDURE sp_obtener_citas_veterinario(IN p_veterinario_id INT)
 BEGIN
     SELECT c.id, c.fecha_hora, c.estado, c.motivo, c.observaciones,
-           c.especialidad_remitida, c.cita_origen_id,
+           er.nombre AS especialidad_remitida, c.cita_origen_id,
            m.id AS mascota_id, m.nombre AS mascota,
            d.id AS dueno_id, d.nombre_completo AS dueno
     FROM citas c
     INNER JOIN mascotas m ON c.mascota_id = m.id
     INNER JOIN duenos d ON m.dueno_id = d.id
+    LEFT JOIN especialidades er ON c.especialidad_remitida_id = er.id
     WHERE c.veterinario_id = p_veterinario_id
     ORDER BY c.fecha_hora DESC;
 END //
@@ -267,9 +281,9 @@ END //
 CREATE PROCEDURE sp_obtener_citas_dueno(IN p_dueno_id INT)
 BEGIN
     SELECT c.id, c.fecha_hora, c.estado, c.motivo, c.observaciones,
-           c.especialidad_remitida, c.cita_origen_id,
+           er.nombre AS especialidad_remitida, c.cita_origen_id,
            m.id AS mascota_id, m.nombre AS mascota,
-           v.id AS veterinario_id, v.nombre_completo AS veterinario, v.especialidad,
+           v.id AS veterinario_id, v.nombre_completo AS veterinario, ev.nombre AS especialidad,
            (SELECT GROUP_CONCAT(s.nombre ORDER BY s.nombre SEPARATOR ', ')
               FROM cita_servicios cs INNER JOIN servicios s ON cs.servicio_id = s.id
              WHERE cs.cita_id = c.id) AS servicios,
@@ -277,6 +291,8 @@ BEGIN
     FROM citas c
     INNER JOIN mascotas m ON c.mascota_id = m.id
     INNER JOIN veterinarios v ON c.veterinario_id = v.id
+    INNER JOIN especialidades ev ON v.especialidad_id = ev.id
+    LEFT JOIN especialidades er ON c.especialidad_remitida_id = er.id
     WHERE m.dueno_id = p_dueno_id
     ORDER BY c.fecha_hora DESC;
 END //
@@ -342,16 +358,17 @@ END //
 -- 4) Citas por veterinario (carga de trabajo)
 CREATE PROCEDURE sp_reporte_citas_veterinario(IN p_desde DATE, IN p_hasta DATE)
 BEGIN
-    SELECT v.id AS veterinario_id, v.nombre_completo AS veterinario, v.especialidad,
+    SELECT v.id AS veterinario_id, v.nombre_completo AS veterinario, ev.nombre AS especialidad,
            COUNT(c.id) AS total,
            COALESCE(SUM(c.estado = 'Programada'), 0) AS programadas,
            COALESCE(SUM(c.estado = 'Atendida'), 0) AS atendidas,
            COALESCE(SUM(c.estado = 'Cancelada'), 0) AS canceladas,
            COALESCE(SUM(c.estado = 'No asistió'), 0) AS no_asistio
     FROM veterinarios v
+    INNER JOIN especialidades ev ON v.especialidad_id = ev.id
     LEFT JOIN citas c ON c.veterinario_id = v.id
          AND DATE(c.fecha_hora) BETWEEN p_desde AND p_hasta
-    GROUP BY v.id, v.nombre_completo, v.especialidad
+    GROUP BY v.id, v.nombre_completo, ev.nombre
     ORDER BY total DESC, v.nombre_completo;
 END //
 
@@ -385,10 +402,15 @@ INSERT INTO personal (usuario_id, nombre_completo, cedula, telefono, correo) VAL
     (1, 'Laura Jiménez Soto',  '701230456', '8800-1101', 'laura.jimenez@clinicavet.cr'),
     (2, 'Pablo Araya Campos',  '702340567', '8800-1102', 'pablo.araya@clinicavet.cr');
 
-INSERT INTO veterinarios (usuario_id, nombre_completo, cedula, especialidad, telefono, correo) VALUES
-    (3, 'Daniela Mora Quirós',  '703450678', 'Medicina General', '8800-2201', 'daniela.mora@clinicavet.cr'),
-    (4, 'Andrés Vargas Pérez',  '704560789', 'Cirugía',          '8800-2202', 'andres.vargas@clinicavet.cr'),
-    (5, 'Sofía Chaves Brown',   '705670890', 'Dermatología',     '8800-2203', 'sofia.chaves@clinicavet.cr');
+-- Misma lista que Business/src/Services/Especialidades.php (el id 1 es Medicina General)
+INSERT INTO especialidades (nombre) VALUES
+    ('Medicina General'), ('Cirugía'), ('Dermatología'), ('Cardiología'),
+    ('Odontología'), ('Oftalmología'), ('Traumatología'), ('Animales exóticos');
+
+INSERT INTO veterinarios (usuario_id, nombre_completo, cedula, especialidad_id, telefono, correo) VALUES
+    (3, 'Daniela Mora Quirós',  '703450678', (SELECT id FROM especialidades WHERE nombre = 'Medicina General'), '8800-2201', 'daniela.mora@clinicavet.cr'),
+    (4, 'Andrés Vargas Pérez',  '704560789', (SELECT id FROM especialidades WHERE nombre = 'Cirugía'),          '8800-2202', 'andres.vargas@clinicavet.cr'),
+    (5, 'Sofía Chaves Brown',   '705670890', (SELECT id FROM especialidades WHERE nombre = 'Dermatología'),     '8800-2203', 'sofia.chaves@clinicavet.cr');
 
 -- Horario de la clínica: lunes a sábado, 8:00-12:00 y 13:00-17:00
 INSERT INTO horarios_atencion (dia_semana, hora_inicio, hora_fin)

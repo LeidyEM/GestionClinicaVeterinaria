@@ -19,7 +19,7 @@ class Cita extends Model {
         'motivo',
         'estado',
         'observaciones',
-        'especialidad_remitida',
+        'especialidad_remitida_id',
         'cita_origen_id',
     ];
 
