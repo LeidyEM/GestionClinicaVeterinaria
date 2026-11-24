@@ -6,7 +6,7 @@ export const CLINICA = {
   logo: 'imagenes/logo.jpeg',
   telefono: '2758-4321',
   whatsapp: '8800-1100',
-  correo: 'hola@ailumivet.cr',
+  correo: 'contacto@ailumivet.cr',
   direccion: 'Limón centro, 150 m oeste del Parque Vargas, frente a la Avenida 2',
   horario: [
     { dias: 'Lunes a sábado', horas: '8:00 a. m. – 12:00 m. d.' },
