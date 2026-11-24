@@ -541,13 +541,15 @@ JOIN (
     SELECT 'Reptil', 'Iguana'
 ) r ON r.especie = e.nombre;
 
+-- Vacunación y desparasitación cobran solo la aplicación: la vacuna o el antiparasitario se cobran
+-- aparte desde el inventario (así el precio depende del producto y del peso de la mascota).
 -- Precios en colones. Nunca por debajo de las tarifas mínimas recomendadas por el Colegio de
 -- Médicos Veterinarios de Costa Rica (vigentes desde enero 2025) y un poco más bajos que lo
 -- que cobra una clínica privada promedio, sobre todo en la GAM.
 INSERT INTO servicios (nombre, descripcion, precio) VALUES
     ('Consulta general',      'Revisión clínica completa de la mascota',        22000.00),
-    ('Vacunación',            'Vacuna múltiple o antirrábica según esquema',    20000.00),
-    ('Desparasitación',       'Tratamiento antiparasitario interno o externo',   8000.00),
+    ('Vacunación',            'Revisión y aplicación de la vacuna (la vacuna se cobra aparte)',    8000.00),
+    ('Desparasitación',       'Aplicación de antiparasitario según peso (el producto se cobra aparte)', 6000.00),
     ('Baño y peluquería',     'Baño medicado y corte de pelo',                  14000.00),
     ('Cirugía menor',         'Procedimientos quirúrgicos ambulatorios',        55000.00),
     ('Limpieza dental',       'Profilaxis dental con ultrasonido',              50000.00),
@@ -559,6 +561,8 @@ INSERT INTO servicios (nombre, descripcion, precio) VALUES
 -- Medicamentos con precios por unidad tomados de tiendas veterinarias de Costa Rica (2025-2026),
 -- un poco por debajo de la referencia. El stock ya descuenta lo vendido en las citas de ejemplo.
 INSERT INTO marcas (nombre) VALUES ('Bayer'), ('MSD Salud Animal'), ('Zoetis'), ('Virbac'), ('Genérico');
+-- Vacunas: aplicación + vacuna queda igual o por encima del mínimo del Colegio
+-- (múltiple: ₡8.000 + ₡11.500 = ₡19.500; antirrábica: ₡8.000 + ₡7.000 = ₡15.000)
 
 INSERT INTO medicamentos (nombre, marca_id, presentacion, contenido, precio, stock, stock_minimo)
 SELECT m.nombre, ma.id, m.presentacion, m.contenido, m.precio, m.stock, m.minimo
@@ -571,7 +575,10 @@ FROM (
     SELECT 6, 'Apoquel',            'Zoetis',           'Tableta',            '5,4 mg',                       1700.00,  60, 20 UNION ALL
     SELECT 7, 'Apoquel',            'Zoetis',           'Tableta',            '16 mg',                        1800.00,  12, 20 UNION ALL
     SELECT 8, 'Endogard',           'Virbac',           'Tableta',            'Perros hasta 2,5 kg',          1300.00,  30, 10 UNION ALL
-    SELECT 9, 'Meloxicam',          'Genérico',         'Tableta',            '1 mg',                          400.00, 100, 30
+    SELECT 9, 'Meloxicam',          'Genérico',         'Tableta',            '1 mg',                          400.00, 100, 30 UNION ALL
+    SELECT 10, 'Nobivac DHPPi+L',   'MSD Salud Animal', 'Inyectable',         'Vacuna múltiple perros, 1 dosis', 11500.00, 19, 5 UNION ALL
+    SELECT 11, 'Nobivac Rabies',    'MSD Salud Animal', 'Inyectable',         'Antirrábica, 1 dosis',           7000.00,  25, 5 UNION ALL
+    SELECT 12, 'Felocell 3',        'Zoetis',           'Inyectable',         'Vacuna triple felina, 1 dosis', 11000.00,  12, 4
 ) m
 JOIN marcas ma ON ma.nombre = m.marca
 ORDER BY m.n;
@@ -610,8 +617,8 @@ INSERT INTO citas (mascota_id, veterinario_id, fecha_hora, motivo, estado, obser
     (3, 2, '2026-11-05 14:30:00', 'Control posoperatorio',     'Programada', NULL);
 
 INSERT INTO cita_servicios (cita_id, servicio_id, precio_cobrado) VALUES
-    (1, 1, 22000.00), (1, 2, 20000.00),
-    (2, 1, 22000.00), (2, 3, 8000.00),
+    (1, 1, 22000.00), (1, 2, 8000.00),
+    (2, 1, 22000.00), (2, 3, 6000.00),
     (3, 1, 22000.00), (3, 9, 40000.00),
     (5, 1, 22000.00),
     (7, 6, 50000.00),
@@ -621,5 +628,6 @@ INSERT INTO cita_servicios (cita_id, servicio_id, precio_cobrado) VALUES
 -- Recetas de las citas atendidas (la de la cita 3 se compra afuera: sin precio)
 INSERT INTO cita_medicamentos (cita_id, medicamento_id, cantidad, dosis, entregado, precio_unitario) VALUES
     (1, 2,  1, '1 tableta, dosis única. Repetir en 3 meses',            1, 4000.00),
+    (1, 10, 1, 'Refuerzo anual. Próxima dosis en 12 meses',            1, 11500.00),
     (2, 5,  1, '1 pipeta en la nuca, dosis única',                      1, 18400.00),
     (3, 9, 14, '2 tabletas cada 24 horas por 7 días, con comida',       0, NULL);
