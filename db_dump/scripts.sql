@@ -142,6 +142,33 @@ CREATE TABLE servicios (
     CHECK (precio >= 0)
 );
 
+-- Inventario de medicamentos
+-- La marca (laboratorio) va en su propia tabla para que no quede escrita de dos formas
+CREATE TABLE marcas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(80) NOT NULL UNIQUE
+);
+
+-- Cada fila es un producto que se vende por unidad (una tableta, una pipeta, un frasco).
+-- contenido: concentración o rango de peso ("16 mg", "Perros hasta 10 kg").
+CREATE TABLE medicamentos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    marca_id INT NOT NULL,
+    presentacion ENUM('Tableta', 'Tableta masticable', 'Cápsula', 'Jarabe', 'Suspensión oral',
+                      'Inyectable', 'Pipeta', 'Gotas', 'Crema', 'Shampoo', 'Collar') NOT NULL,
+    contenido VARCHAR(60) NOT NULL,
+    precio DECIMAL(10,2) NOT NULL,
+    stock INT NOT NULL DEFAULT 0,
+    stock_minimo INT NOT NULL DEFAULT 5,
+    activo BOOLEAN NOT NULL DEFAULT 1,
+    UNIQUE KEY uq_medicamento (nombre, marca_id, presentacion, contenido),
+    CHECK (precio >= 0),
+    CHECK (stock >= 0),
+    CHECK (stock_minimo >= 0),
+    FOREIGN KEY (marca_id) REFERENCES marcas(id)
+);
+
 CREATE TABLE citas (
     id INT AUTO_INCREMENT PRIMARY KEY,
     mascota_id INT NOT NULL,
@@ -175,6 +202,25 @@ CREATE TABLE cita_servicios (
     CHECK (precio_cobrado >= 0),
     FOREIGN KEY (cita_id) REFERENCES citas(id) ON DELETE CASCADE,
     FOREIGN KEY (servicio_id) REFERENCES servicios(id)
+);
+
+-- Receta de la cita: lo que el veterinario indicó, con la dosis.
+-- entregado = 1: se vendió en la clínica (rebaja el inventario y se cobra a precio_unitario,
+-- el precio de ese día). entregado = 0: el dueño lo compra afuera (sin precio).
+CREATE TABLE cita_medicamentos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cita_id INT NOT NULL,
+    medicamento_id INT NOT NULL,
+    cantidad INT NOT NULL,
+    dosis VARCHAR(255) NOT NULL,
+    entregado BOOLEAN NOT NULL DEFAULT 1,
+    precio_unitario DECIMAL(10,2) NULL,
+    UNIQUE (cita_id, medicamento_id),
+    CHECK (cantidad > 0),
+    CHECK ((entregado = 1 AND precio_unitario IS NOT NULL AND precio_unitario >= 0)
+        OR (entregado = 0 AND precio_unitario IS NULL)),
+    FOREIGN KEY (cita_id) REFERENCES citas(id) ON DELETE CASCADE,
+    FOREIGN KEY (medicamento_id) REFERENCES medicamentos(id)
 );
 
 
@@ -234,7 +280,9 @@ BEGIN
            c.mascota_id, m.nombre AS mascota,
            d.id AS dueno_id, d.nombre_completo AS dueno,
            c.veterinario_id, v.nombre_completo AS veterinario, ev.nombre AS especialidad,
-           COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0) AS total
+           COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0)
+         + COALESCE((SELECT SUM(cm.cantidad * cm.precio_unitario) FROM cita_medicamentos cm
+                      WHERE cm.cita_id = c.id AND cm.entregado = 1), 0) AS total
     FROM citas c
     INNER JOIN mascotas m ON c.mascota_id = m.id
     INNER JOIN duenos d ON m.dueno_id = d.id
@@ -253,7 +301,14 @@ BEGIN
            (SELECT GROUP_CONCAT(s.nombre ORDER BY s.nombre SEPARATOR ', ')
               FROM cita_servicios cs INNER JOIN servicios s ON cs.servicio_id = s.id
              WHERE cs.cita_id = c.id) AS servicios,
-           COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0) AS total
+           (SELECT GROUP_CONCAT(CONCAT(md.nombre, ' ', md.contenido, ' (x', cm.cantidad, '): ', cm.dosis,
+                                       IF(cm.entregado = 1, '', ' [comprar afuera]'))
+                                ORDER BY md.nombre SEPARATOR '; ')
+              FROM cita_medicamentos cm INNER JOIN medicamentos md ON cm.medicamento_id = md.id
+             WHERE cm.cita_id = c.id) AS medicamentos,
+           COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0)
+         + COALESCE((SELECT SUM(cm.cantidad * cm.precio_unitario) FROM cita_medicamentos cm
+                      WHERE cm.cita_id = c.id AND cm.entregado = 1), 0) AS total
     FROM citas c
     INNER JOIN veterinarios v ON c.veterinario_id = v.id
     INNER JOIN especialidades ev ON v.especialidad_id = ev.id
@@ -287,7 +342,14 @@ BEGIN
            (SELECT GROUP_CONCAT(s.nombre ORDER BY s.nombre SEPARATOR ', ')
               FROM cita_servicios cs INNER JOIN servicios s ON cs.servicio_id = s.id
              WHERE cs.cita_id = c.id) AS servicios,
-           COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0) AS total
+           (SELECT GROUP_CONCAT(CONCAT(md.nombre, ' ', md.contenido, ' (x', cm.cantidad, '): ', cm.dosis,
+                                       IF(cm.entregado = 1, '', ' [comprar afuera]'))
+                                ORDER BY md.nombre SEPARATOR '; ')
+              FROM cita_medicamentos cm INNER JOIN medicamentos md ON cm.medicamento_id = md.id
+             WHERE cm.cita_id = c.id) AS medicamentos,
+           COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0)
+         + COALESCE((SELECT SUM(cm.cantidad * cm.precio_unitario) FROM cita_medicamentos cm
+                      WHERE cm.cita_id = c.id AND cm.entregado = 1), 0) AS total
     FROM citas c
     INNER JOIN mascotas m ON c.mascota_id = m.id
     INNER JOIN veterinarios v ON c.veterinario_id = v.id
@@ -342,14 +404,15 @@ BEGIN
     ORDER BY veces_solicitado DESC, ingresos DESC;
 END //
 
--- 3) Ingresos por mes de un año
+-- 3) Ingresos por mes de un año (servicios + medicamentos entregados en la clínica)
 CREATE PROCEDURE sp_reporte_ingresos_mensuales(IN p_anio INT)
 BEGIN
     SELECT MONTH(c.fecha_hora) AS mes,
-           COUNT(DISTINCT c.id) AS citas_atendidas,
-           SUM(cs.precio_cobrado) AS ingresos
+           COUNT(*) AS citas_atendidas,
+           SUM(COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0)
+             + COALESCE((SELECT SUM(cm.cantidad * cm.precio_unitario) FROM cita_medicamentos cm
+                          WHERE cm.cita_id = c.id AND cm.entregado = 1), 0)) AS ingresos
     FROM citas c
-    INNER JOIN cita_servicios cs ON cs.cita_id = c.id
     WHERE c.estado = 'Atendida' AND YEAR(c.fecha_hora) = p_anio
     GROUP BY MONTH(c.fecha_hora)
     ORDER BY mes;
@@ -493,6 +556,26 @@ INSERT INTO servicios (nombre, descripcion, precio) VALUES
     ('Radiografía',           'Estudio radiográfico digital',                   40000.00),
     ('Microchip',             'Implante e inscripción de microchip',            20000.00);
 
+-- Medicamentos con precios por unidad tomados de tiendas veterinarias de Costa Rica (2025-2026),
+-- un poco por debajo de la referencia. El stock ya descuenta lo vendido en las citas de ejemplo.
+INSERT INTO marcas (nombre) VALUES ('Bayer'), ('MSD Salud Animal'), ('Zoetis'), ('Virbac'), ('Genérico');
+
+INSERT INTO medicamentos (nombre, marca_id, presentacion, contenido, precio, stock, stock_minimo)
+SELECT m.nombre, ma.id, m.presentacion, m.contenido, m.precio, m.stock, m.minimo
+FROM (
+    SELECT 1 AS n, 'Drontal Plus' AS nombre, 'Bayer' AS marca, 'Tableta' AS presentacion, 'Perros hasta 10 kg' AS contenido, 1550.00 AS precio, 40 AS stock, 10 AS minimo UNION ALL
+    SELECT 2, 'Drontal Plus',       'Bayer',            'Tableta',            'Perros hasta 35 kg',           4000.00,  24,  8 UNION ALL
+    SELECT 3, 'Bravecto',           'MSD Salud Animal', 'Tableta masticable', 'Perros 2-4,5 kg (12 semanas)', 18900.00,  6,  3 UNION ALL
+    SELECT 4, 'Bravecto 1M Triple', 'MSD Salud Animal', 'Tableta masticable', 'Perros 10-20 kg (1 mes)',      7600.00,  15,  5 UNION ALL
+    SELECT 5, 'Bravecto',           'MSD Salud Animal', 'Pipeta',             'Gatos 2,8-6,25 kg (12 semanas)', 18400.00, 2, 3 UNION ALL
+    SELECT 6, 'Apoquel',            'Zoetis',           'Tableta',            '5,4 mg',                       1700.00,  60, 20 UNION ALL
+    SELECT 7, 'Apoquel',            'Zoetis',           'Tableta',            '16 mg',                        1800.00,  12, 20 UNION ALL
+    SELECT 8, 'Endogard',           'Virbac',           'Tableta',            'Perros hasta 2,5 kg',          1300.00,  30, 10 UNION ALL
+    SELECT 9, 'Meloxicam',          'Genérico',         'Tableta',            '1 mg',                          400.00, 100, 30
+) m
+JOIN marcas ma ON ma.nombre = m.marca
+ORDER BY m.n;
+
 INSERT INTO duenos (usuario_id, nombre_completo, cedula, telefono, correo, direccion) VALUES
     (6,    'María López Fernández', '706780901', '8800-3301', 'maria.lopez@correo.cr',  'Limón centro, 200 m norte del Parque Vargas'),
     (7,    'Carlos Rojas Mena',     '707890012', '8800-3302', 'carlos.rojas@correo.cr', 'Cieneguita, Limón'),
@@ -534,3 +617,9 @@ INSERT INTO cita_servicios (cita_id, servicio_id, precio_cobrado) VALUES
     (7, 6, 50000.00),
     (8, 1, 22000.00),
     (9, 7, 72000.00), (9, 8, 68000.00);
+
+-- Recetas de las citas atendidas (la de la cita 3 se compra afuera: sin precio)
+INSERT INTO cita_medicamentos (cita_id, medicamento_id, cantidad, dosis, entregado, precio_unitario) VALUES
+    (1, 2,  1, '1 tableta, dosis única. Repetir en 3 meses',            1, 4000.00),
+    (2, 5,  1, '1 pipeta en la nuca, dosis única',                      1, 18400.00),
+    (3, 9, 14, '2 tabletas cada 24 horas por 7 días, con comida',       0, NULL);
