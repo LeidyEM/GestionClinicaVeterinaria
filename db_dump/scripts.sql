@@ -1,0 +1,509 @@
+SET NAMES utf8mb4;
+USE clinica_veterinaria;
+
+
+-- Tablas
+CREATE TABLE roles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE usuarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    rol_id INT NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT 1,
+    -- Resumen SHA-256 del token de refresco vigente (NULL = sin sesión abierta)
+    tkRef CHAR(64) NULL,
+    FOREIGN KEY (rol_id) REFERENCES roles(id)
+);
+
+-- Administradores y recepcionistas
+CREATE TABLE personal (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL UNIQUE,
+    nombre_completo VARCHAR(150) NOT NULL,
+    cedula VARCHAR(20) NOT NULL UNIQUE,
+    telefono VARCHAR(20),
+    correo VARCHAR(120) NOT NULL UNIQUE,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
+CREATE TABLE veterinarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL UNIQUE,
+    nombre_completo VARCHAR(150) NOT NULL,
+    cedula VARCHAR(20) NOT NULL UNIQUE,
+    especialidad VARCHAR(100) NOT NULL,
+    telefono VARCHAR(20),
+    correo VARCHAR(120) NOT NULL UNIQUE,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+);
+
+-- Dia de la semana, 1 es lunes, etc...
+CREATE TABLE horarios_veterinario (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    veterinario_id INT NOT NULL,
+    dia_semana TINYINT NOT NULL,
+    hora_inicio TIME NOT NULL,
+    hora_fin TIME NOT NULL,
+    UNIQUE (veterinario_id, dia_semana, hora_inicio),
+    CHECK (dia_semana BETWEEN 1 AND 6),
+    CHECK (hora_fin > hora_inicio),
+    FOREIGN KEY (veterinario_id) REFERENCES veterinarios(id) ON DELETE CASCADE
+);
+
+CREATE TABLE ausencias_veterinario (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    veterinario_id INT NOT NULL,
+    fecha_desde DATE NOT NULL,
+    fecha_hasta DATE NOT NULL,
+    motivo VARCHAR(150) NOT NULL,
+    CHECK (fecha_hasta >= fecha_desde),
+    FOREIGN KEY (veterinario_id) REFERENCES veterinarios(id) ON DELETE CASCADE
+);
+
+-- horario clínica
+CREATE TABLE horarios_atencion (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    dia_semana TINYINT NOT NULL,
+    hora_inicio TIME NOT NULL,
+    hora_fin TIME NOT NULL,
+    UNIQUE (dia_semana, hora_inicio),
+    CHECK (dia_semana BETWEEN 1 AND 6),
+    CHECK (hora_fin > hora_inicio)
+);
+
+-- feriados nacionales
+CREATE TABLE feriados (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    fecha DATE NOT NULL UNIQUE,
+    nombre VARCHAR(120) NOT NULL,
+    tipo ENUM('Nacional', 'Asueto Limón') NOT NULL DEFAULT 'Nacional',
+    clinica_cierra BOOLEAN NOT NULL DEFAULT 1
+);
+
+-- Clientes. usuario_id es opcional: solo lo tienen quienes usan la web o la app
+CREATE TABLE duenos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NULL UNIQUE,
+    nombre_completo VARCHAR(150) NOT NULL,
+    cedula VARCHAR(20) NOT NULL UNIQUE,
+    telefono VARCHAR(20),
+    correo VARCHAR(120) UNIQUE,
+    direccion VARCHAR(255),
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
+);
+
+CREATE TABLE especies (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(60) NOT NULL UNIQUE
+);
+
+CREATE TABLE razas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    especie_id INT NOT NULL,
+    nombre VARCHAR(80) NOT NULL,
+    UNIQUE (especie_id, nombre),
+    FOREIGN KEY (especie_id) REFERENCES especies(id)
+);
+
+CREATE TABLE mascotas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    dueno_id INT NOT NULL,
+    raza_id INT NOT NULL,
+    nombre VARCHAR(80) NOT NULL,
+    sexo ENUM('Macho', 'Hembra') NOT NULL,
+    fecha_nacimiento DATE,
+    color VARCHAR(60),
+    peso_kg DECIMAL(5,2),
+    foto VARCHAR(255),
+    FOREIGN KEY (dueno_id) REFERENCES duenos(id),
+    FOREIGN KEY (raza_id) REFERENCES razas(id)
+);
+
+CREATE TABLE servicios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL UNIQUE,
+    descripcion VARCHAR(255),
+    precio DECIMAL(10,2) NOT NULL,
+    activo BOOLEAN NOT NULL DEFAULT 1,
+    CHECK (precio >= 0)
+);
+
+CREATE TABLE citas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    mascota_id INT NOT NULL,
+    veterinario_id INT NOT NULL,
+    fecha_hora DATETIME NOT NULL,
+    motivo TEXT,
+    estado ENUM('Programada', 'Atendida', 'Cancelada', 'No asistió') NOT NULL DEFAULT 'Programada',
+    observaciones TEXT,
+    -- El veterinario de Medicina General puede remitir la mascota a una especialidad
+    especialidad_remitida VARCHAR(100) NULL,
+    -- La cita con el especialista guarda de qué cita viene la remisión
+    cita_origen_id INT NULL,
+    slot_veterinario DATETIME GENERATED ALWAYS AS (IF(estado = 'Programada', fecha_hora, NULL)) STORED,
+    -- Una mascota no puede tener dos citas programadas a la misma fecha y hora
+    slot_mascota DATETIME GENERATED ALWAYS AS (IF(estado = 'Programada', fecha_hora, NULL)) STORED,
+    UNIQUE KEY uq_veterinario_slot (veterinario_id, slot_veterinario),
+    UNIQUE KEY uq_mascota_slot (mascota_id, slot_mascota),
+    INDEX idx_citas_fecha (fecha_hora),
+    FOREIGN KEY (mascota_id) REFERENCES mascotas(id),
+    FOREIGN KEY (veterinario_id) REFERENCES veterinarios(id),
+    FOREIGN KEY (cita_origen_id) REFERENCES citas(id) ON DELETE SET NULL
+);
+
+CREATE TABLE cita_servicios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    cita_id INT NOT NULL,
+    servicio_id INT NOT NULL,
+    precio_cobrado DECIMAL(10,2) NOT NULL,
+    UNIQUE (cita_id, servicio_id),
+    CHECK (precio_cobrado >= 0),
+    FOREIGN KEY (cita_id) REFERENCES citas(id) ON DELETE CASCADE,
+    FOREIGN KEY (servicio_id) REFERENCES servicios(id)
+);
+
+
+-- Procedimientos almacenados
+DELIMITER //
+
+-- Agendar cita
+-- La base solo verifica choques de agenda; el resto de reglas
+-- (horario, feriados, ausencias, fecha futura) las valida la capa de negocio.
+CREATE PROCEDURE sp_crear_cita(
+    IN p_mascota_id INT,
+    IN p_veterinario_id INT,
+    IN p_fecha_hora DATETIME,
+    IN p_motivo TEXT,
+    OUT p_resultado VARCHAR(100),
+    OUT p_cita_id INT
+)
+BEGIN
+    DECLARE v_existe INT;
+    DECLARE EXIT HANDLER FOR 1062
+    BEGIN
+        SET p_cita_id = NULL;
+        SET p_resultado = 'Error: La hora o la mascota ya tienen una cita programada.';
+    END;
+
+    SET p_cita_id = NULL;
+
+    SELECT COUNT(*) INTO v_existe FROM citas
+    WHERE veterinario_id = p_veterinario_id
+      AND fecha_hora = p_fecha_hora
+      AND estado = 'Programada';
+
+    IF v_existe > 0 THEN
+        SET p_resultado = 'Error: El veterinario ya tiene una cita en ese horario.';
+    ELSE
+        SELECT COUNT(*) INTO v_existe FROM citas
+        WHERE mascota_id = p_mascota_id
+          AND fecha_hora = p_fecha_hora
+          AND estado = 'Programada';
+
+        IF v_existe > 0 THEN
+            SET p_resultado = 'Error: La mascota ya tiene una cita programada a esa hora.';
+        ELSE
+            INSERT INTO citas (mascota_id, veterinario_id, fecha_hora, motivo)
+            VALUES (p_mascota_id, p_veterinario_id, p_fecha_hora, p_motivo);
+            SET p_cita_id = LAST_INSERT_ID();
+            SET p_resultado = 'Cita agendada exitosamente.';
+        END IF;
+    END IF;
+END //
+
+-- Detalle de una cita con nombres y total cobrado
+CREATE PROCEDURE sp_obtener_cita(IN p_cita_id INT)
+BEGIN
+    SELECT c.id, c.fecha_hora, c.estado, c.motivo, c.observaciones,
+           c.especialidad_remitida, c.cita_origen_id,
+           c.mascota_id, m.nombre AS mascota,
+           d.id AS dueno_id, d.nombre_completo AS dueno,
+           c.veterinario_id, v.nombre_completo AS veterinario, v.especialidad,
+           COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0) AS total
+    FROM citas c
+    INNER JOIN mascotas m ON c.mascota_id = m.id
+    INNER JOIN duenos d ON m.dueno_id = d.id
+    INNER JOIN veterinarios v ON c.veterinario_id = v.id
+    WHERE c.id = p_cita_id;
+END //
+
+-- Citas de una mascota (historial), con servicios y total
+CREATE PROCEDURE sp_obtener_citas_mascota(IN p_mascota_id INT)
+BEGIN
+    SELECT c.id, c.fecha_hora, c.estado, c.motivo, c.observaciones,
+           c.especialidad_remitida, c.cita_origen_id,
+           v.id AS veterinario_id, v.nombre_completo AS veterinario, v.especialidad,
+           (SELECT GROUP_CONCAT(s.nombre ORDER BY s.nombre SEPARATOR ', ')
+              FROM cita_servicios cs INNER JOIN servicios s ON cs.servicio_id = s.id
+             WHERE cs.cita_id = c.id) AS servicios,
+           COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0) AS total
+    FROM citas c
+    INNER JOIN veterinarios v ON c.veterinario_id = v.id
+    WHERE c.mascota_id = p_mascota_id
+    ORDER BY c.fecha_hora DESC;
+END //
+
+-- Citas de un veterinario (su agenda)
+CREATE PROCEDURE sp_obtener_citas_veterinario(IN p_veterinario_id INT)
+BEGIN
+    SELECT c.id, c.fecha_hora, c.estado, c.motivo, c.observaciones,
+           c.especialidad_remitida, c.cita_origen_id,
+           m.id AS mascota_id, m.nombre AS mascota,
+           d.id AS dueno_id, d.nombre_completo AS dueno
+    FROM citas c
+    INNER JOIN mascotas m ON c.mascota_id = m.id
+    INNER JOIN duenos d ON m.dueno_id = d.id
+    WHERE c.veterinario_id = p_veterinario_id
+    ORDER BY c.fecha_hora DESC;
+END //
+
+-- Citas de un dueño (todas sus mascotas), con servicios y total
+CREATE PROCEDURE sp_obtener_citas_dueno(IN p_dueno_id INT)
+BEGIN
+    SELECT c.id, c.fecha_hora, c.estado, c.motivo, c.observaciones,
+           c.especialidad_remitida, c.cita_origen_id,
+           m.id AS mascota_id, m.nombre AS mascota,
+           v.id AS veterinario_id, v.nombre_completo AS veterinario, v.especialidad,
+           (SELECT GROUP_CONCAT(s.nombre ORDER BY s.nombre SEPARATOR ', ')
+              FROM cita_servicios cs INNER JOIN servicios s ON cs.servicio_id = s.id
+             WHERE cs.cita_id = c.id) AS servicios,
+           COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0) AS total
+    FROM citas c
+    INNER JOIN mascotas m ON c.mascota_id = m.id
+    INNER JOIN veterinarios v ON c.veterinario_id = v.id
+    WHERE m.dueno_id = p_dueno_id
+    ORDER BY c.fecha_hora DESC;
+END //
+
+-- Citas programadas de un día (la capa de negocio calcula con esto las horas libres)
+CREATE PROCEDURE sp_agenda_dia(IN p_fecha DATE)
+BEGIN
+    SELECT c.id, c.fecha_hora, c.veterinario_id, c.mascota_id
+    FROM citas c
+    WHERE DATE(c.fecha_hora) = p_fecha AND c.estado = 'Programada'
+    ORDER BY c.fecha_hora;
+END //
+
+
+-- Reportes
+-- 1) Citas por período y estado (p_agrupacion: 'dia' o 'mes')
+CREATE PROCEDURE sp_reporte_citas_periodo(
+    IN p_desde DATE, IN p_hasta DATE, IN p_agrupacion VARCHAR(10))
+BEGIN
+    SELECT t.periodo,
+           SUM(t.estado = 'Programada') AS programadas,
+           SUM(t.estado = 'Atendida') AS atendidas,
+           SUM(t.estado = 'Cancelada') AS canceladas,
+           SUM(t.estado = 'No asistió') AS no_asistio,
+           COUNT(*) AS total,
+           ROUND(100 * SUM(t.estado = 'No asistió') / COUNT(*), 2) AS porcentaje_no_asistio
+    FROM (
+        SELECT DATE_FORMAT(fecha_hora, IF(p_agrupacion = 'mes', '%Y-%m', '%Y-%m-%d')) AS periodo, estado
+        FROM citas
+        WHERE DATE(fecha_hora) BETWEEN p_desde AND p_hasta
+    ) t
+    GROUP BY t.periodo
+    ORDER BY t.periodo;
+END //
+
+-- 2) Servicios más solicitados e ingresos (solo citas atendidas)
+CREATE PROCEDURE sp_reporte_servicios(IN p_desde DATE, IN p_hasta DATE)
+BEGIN
+    SELECT s.id AS servicio_id, s.nombre AS servicio,
+           COUNT(cs.id) AS veces_solicitado,
+           SUM(cs.precio_cobrado) AS ingresos
+    FROM cita_servicios cs
+    INNER JOIN citas c ON cs.cita_id = c.id
+    INNER JOIN servicios s ON cs.servicio_id = s.id
+    WHERE c.estado = 'Atendida' AND DATE(c.fecha_hora) BETWEEN p_desde AND p_hasta
+    GROUP BY s.id, s.nombre
+    ORDER BY veces_solicitado DESC, ingresos DESC;
+END //
+
+-- 3) Ingresos por mes de un año
+CREATE PROCEDURE sp_reporte_ingresos_mensuales(IN p_anio INT)
+BEGIN
+    SELECT MONTH(c.fecha_hora) AS mes,
+           COUNT(DISTINCT c.id) AS citas_atendidas,
+           SUM(cs.precio_cobrado) AS ingresos
+    FROM citas c
+    INNER JOIN cita_servicios cs ON cs.cita_id = c.id
+    WHERE c.estado = 'Atendida' AND YEAR(c.fecha_hora) = p_anio
+    GROUP BY MONTH(c.fecha_hora)
+    ORDER BY mes;
+END //
+
+-- 4) Citas por veterinario (carga de trabajo)
+CREATE PROCEDURE sp_reporte_citas_veterinario(IN p_desde DATE, IN p_hasta DATE)
+BEGIN
+    SELECT v.id AS veterinario_id, v.nombre_completo AS veterinario, v.especialidad,
+           COUNT(c.id) AS total,
+           COALESCE(SUM(c.estado = 'Programada'), 0) AS programadas,
+           COALESCE(SUM(c.estado = 'Atendida'), 0) AS atendidas,
+           COALESCE(SUM(c.estado = 'Cancelada'), 0) AS canceladas,
+           COALESCE(SUM(c.estado = 'No asistió'), 0) AS no_asistio
+    FROM veterinarios v
+    LEFT JOIN citas c ON c.veterinario_id = v.id
+         AND DATE(c.fecha_hora) BETWEEN p_desde AND p_hasta
+    GROUP BY v.id, v.nombre_completo, v.especialidad
+    ORDER BY total DESC, v.nombre_completo;
+END //
+
+-- 5) Mascotas por especie
+CREATE PROCEDURE sp_reporte_mascotas_especie()
+BEGIN
+    SELECT e.id AS especie_id, e.nombre AS especie, COUNT(m.id) AS total
+    FROM especies e
+    LEFT JOIN razas r ON r.especie_id = e.id
+    LEFT JOIN mascotas m ON m.raza_id = r.id
+    GROUP BY e.id, e.nombre
+    ORDER BY total DESC, e.nombre;
+END //
+
+DELIMITER ;
+
+
+-- Datos iniciales para no estar insertando siempre
+INSERT INTO roles (nombre) VALUES ('Administrador'), ('Recepcionista'), ('Veterinario'), ('Cliente');
+
+INSERT INTO usuarios (username, password, rol_id, activo) VALUES
+    ('administrador',  '$2y$10$bysJ82EcOypSdzKHjf4DgOUIEDo5J83ENpDgsjs/a5QH.d54cjOhC', 1, 1),
+    ('recepcion',      '$2y$10$bysJ82EcOypSdzKHjf4DgOUIEDo5J83ENpDgsjs/a5QH.d54cjOhC', 2, 1),
+    ('danielamora',    '$2y$10$bysJ82EcOypSdzKHjf4DgOUIEDo5J83ENpDgsjs/a5QH.d54cjOhC', 3, 1),
+    ('andresvargas',   '$2y$10$bysJ82EcOypSdzKHjf4DgOUIEDo5J83ENpDgsjs/a5QH.d54cjOhC', 3, 1),
+    ('sofiachaves',    '$2y$10$bysJ82EcOypSdzKHjf4DgOUIEDo5J83ENpDgsjs/a5QH.d54cjOhC', 3, 1),
+    ('marialopez',     '$2y$10$bysJ82EcOypSdzKHjf4DgOUIEDo5J83ENpDgsjs/a5QH.d54cjOhC', 4, 1),
+    ('carlosrojas',    '$2y$10$bysJ82EcOypSdzKHjf4DgOUIEDo5J83ENpDgsjs/a5QH.d54cjOhC', 4, 1);
+
+INSERT INTO personal (usuario_id, nombre_completo, cedula, telefono, correo) VALUES
+    (1, 'Laura Jiménez Soto',  '701230456', '8800-1101', 'laura.jimenez@clinicavet.cr'),
+    (2, 'Pablo Araya Campos',  '702340567', '8800-1102', 'pablo.araya@clinicavet.cr');
+
+INSERT INTO veterinarios (usuario_id, nombre_completo, cedula, especialidad, telefono, correo) VALUES
+    (3, 'Daniela Mora Quirós',  '703450678', 'Medicina General', '8800-2201', 'daniela.mora@clinicavet.cr'),
+    (4, 'Andrés Vargas Pérez',  '704560789', 'Cirugía',          '8800-2202', 'andres.vargas@clinicavet.cr'),
+    (5, 'Sofía Chaves Brown',   '705670890', 'Dermatología',     '8800-2203', 'sofia.chaves@clinicavet.cr');
+
+-- Horario de la clínica: lunes a sábado, 8:00-12:00 y 13:00-17:00
+INSERT INTO horarios_atencion (dia_semana, hora_inicio, hora_fin)
+SELECT d.dia, b.ini, b.fin
+FROM (SELECT 1 AS dia UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6) d
+CROSS JOIN (SELECT '08:00:00' AS ini, '12:00:00' AS fin UNION ALL SELECT '13:00:00', '17:00:00') b;
+
+-- Horarios de los veterinarios
+-- Mora: lunes a viernes, jornada completa
+-- Vargas: martes a sábado, jornada completa
+-- Chaves: lunes, miércoles y viernes completo; sábado solo en la mañana
+INSERT INTO horarios_veterinario (veterinario_id, dia_semana, hora_inicio, hora_fin)
+SELECT 1, d.dia, b.ini, b.fin
+FROM (SELECT 1 AS dia UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5) d
+CROSS JOIN (SELECT '08:00:00' AS ini, '12:00:00' AS fin UNION ALL SELECT '13:00:00', '17:00:00') b;
+
+INSERT INTO horarios_veterinario (veterinario_id, dia_semana, hora_inicio, hora_fin)
+SELECT 2, d.dia, b.ini, b.fin
+FROM (SELECT 2 AS dia UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6) d
+CROSS JOIN (SELECT '08:00:00' AS ini, '12:00:00' AS fin UNION ALL SELECT '13:00:00', '17:00:00') b;
+
+INSERT INTO horarios_veterinario (veterinario_id, dia_semana, hora_inicio, hora_fin)
+SELECT 3, d.dia, b.ini, b.fin
+FROM (SELECT 1 AS dia UNION ALL SELECT 3 UNION ALL SELECT 5) d
+CROSS JOIN (SELECT '08:00:00' AS ini, '12:00:00' AS fin UNION ALL SELECT '13:00:00', '17:00:00') b;
+INSERT INTO horarios_veterinario (veterinario_id, dia_semana, hora_inicio, hora_fin)
+VALUES (3, 6, '08:00:00', '12:00:00');
+
+INSERT INTO ausencias_veterinario (veterinario_id, fecha_desde, fecha_hasta, motivo) VALUES
+    (3, '2026-12-14', '2026-12-18', 'Vacaciones'),
+    (2, '2026-11-24', '2026-11-25', 'Incapacidad');
+
+-- Feriados 2026
+INSERT INTO feriados (fecha, nombre, tipo, clinica_cierra) VALUES
+    ('2026-01-01', 'Año Nuevo',                          'Nacional', 1),
+    ('2026-04-02', 'Jueves Santo',                       'Nacional', 1),
+    ('2026-04-03', 'Viernes Santo',                      'Nacional', 1),
+    ('2026-05-01', 'Día del Trabajador',                 'Nacional', 1),
+    ('2026-09-15', 'Día de la Independencia',            'Nacional', 1),
+    ('2026-12-01', 'Día de la Abolición del Ejército',   'Nacional', 1),
+    ('2026-12-25', 'Navidad',                            'Nacional', 1),
+    ('2026-08-31', 'Día de la Persona Negra y la Cultura Afrocostarricense', 'Asueto Limón', 0);
+
+INSERT INTO especies (nombre) VALUES ('Perro'), ('Gato'), ('Ave'), ('Conejo'), ('Hámster'), ('Reptil');
+
+INSERT INTO razas (especie_id, nombre)
+SELECT e.id, r.nombre FROM especies e
+JOIN (
+    SELECT 'Perro' AS especie, 'Mestizo' AS nombre UNION ALL
+    SELECT 'Perro', 'Labrador Retriever' UNION ALL
+    SELECT 'Perro', 'Pastor Alemán' UNION ALL
+    SELECT 'Perro', 'Chihuahua' UNION ALL
+    SELECT 'Perro', 'Pitbull' UNION ALL
+    SELECT 'Perro', 'Poodle' UNION ALL
+    SELECT 'Gato', 'Mestizo' UNION ALL
+    SELECT 'Gato', 'Siamés' UNION ALL
+    SELECT 'Gato', 'Persa' UNION ALL
+    SELECT 'Ave', 'Mestizo' UNION ALL
+    SELECT 'Ave', 'Periquito' UNION ALL
+    SELECT 'Ave', 'Cacatúa' UNION ALL
+    SELECT 'Conejo', 'Mestizo' UNION ALL
+    SELECT 'Conejo', 'Cabeza de León' UNION ALL
+    SELECT 'Hámster', 'Sirio' UNION ALL
+    SELECT 'Reptil', 'Tortuga' UNION ALL
+    SELECT 'Reptil', 'Iguana'
+) r ON r.especie = e.nombre;
+
+INSERT INTO servicios (nombre, descripcion, precio) VALUES
+    ('Consulta general',      'Revisión clínica completa de la mascota',        8500.00),
+    ('Vacunación',            'Aplicación de vacuna según esquema',            12000.00),
+    ('Desparasitación',       'Tratamiento antiparasitario interno o externo',  6000.00),
+    ('Baño y peluquería',     'Baño medicado y corte de pelo',                 10000.00),
+    ('Cirugía menor',         'Procedimientos quirúrgicos ambulatorios',       45000.00),
+    ('Limpieza dental',       'Profilaxis dental con ultrasonido',             30000.00),
+    ('Examen de laboratorio', 'Hemograma y química sanguínea',                 18000.00),
+    ('Esterilización',        'Castración u ovariohisterectomía',              55000.00),
+    ('Radiografía',           'Estudio radiográfico digital',                  25000.00),
+    ('Microchip',             'Implante e inscripción de microchip',           15000.00);
+
+INSERT INTO duenos (usuario_id, nombre_completo, cedula, telefono, correo, direccion) VALUES
+    (6,    'María López Fernández', '706780901', '8800-3301', 'maria.lopez@correo.cr',  'Limón centro, 200 m norte del Parque Vargas'),
+    (7,    'Carlos Rojas Mena',     '707890012', '8800-3302', 'carlos.rojas@correo.cr', 'Cieneguita, Limón'),
+    (NULL, 'Elena Brown Salas',     '708900123', '8800-3303', NULL,                      'Barrio Roosevelt, Limón');
+
+INSERT INTO mascotas (dueno_id, raza_id, nombre, sexo, fecha_nacimiento, color, peso_kg)
+SELECT d.id, r.id, m.nombre, m.sexo, m.nacimiento, m.color, m.peso
+FROM (
+    SELECT 1 AS n, '706780901' AS cedula, 'Perro' AS especie, 'Labrador Retriever' AS raza, 'Max' AS nombre, 'Macho' AS sexo, '2021-03-10' AS nacimiento, 'Dorado' AS color, 28.50 AS peso UNION ALL
+    SELECT 2, '706780901', 'Gato', 'Siamés', 'Luna', 'Hembra', '2022-07-22', 'Crema', 4.10 UNION ALL
+    SELECT 3, '707890012', 'Perro', 'Mestizo', 'Rocky', 'Macho', '2019-11-05', 'Negro', 18.00 UNION ALL
+    SELECT 4, '708900123', 'Gato', 'Mestizo', 'Nala', 'Hembra', '2023-01-15', 'Gris', 3.80 UNION ALL
+    SELECT 5, '708900123', 'Ave', 'Periquito', 'Kiwi', 'Macho', '2024-02-01', 'Verde', 0.04
+) m
+JOIN duenos d ON d.cedula = m.cedula
+JOIN especies e ON e.nombre = m.especie
+JOIN razas r ON r.especie_id = e.id AND r.nombre = m.raza
+ORDER BY m.n;
+
+-- Citas (historial para que los reportes tengan datos)
+INSERT INTO citas (mascota_id, veterinario_id, fecha_hora, motivo, estado, observaciones) VALUES
+    (1, 1, '2026-07-06 09:00:00', 'Vacunación anual',          'Atendida',   'Esquema al día. Peso estable.'),
+    (2, 3, '2026-07-22 10:30:00', 'Picazón y caída de pelo',   'Atendida',   'Dermatitis alérgica. Se receta shampoo medicado.'),
+    (3, 2, '2026-08-11 14:00:00', 'Revisión de cojera',        'Atendida',   'Esguince leve. Reposo por 10 días.'),
+    (4, 1, '2026-08-25 08:30:00', 'Consulta de rutina',        'Cancelada',  NULL),
+    (1, 1, '2026-09-09 15:00:00', 'Control de peso',           'Atendida',   'Se recomienda ajustar la porción de alimento.'),
+    (5, 1, '2026-09-14 11:00:00', 'Revisión general',          'No asistió', NULL),
+    (3, 2, '2026-09-22 09:30:00', 'Limpieza dental',           'Atendida',   'Se retiró sarro. Sin extracciones.'),
+    (2, 3, '2026-10-07 13:30:00', 'Control de dermatitis',     'Atendida',   'Mejoría notable.'),
+    (4, 2, '2026-10-13 10:00:00', 'Esterilización',            'Atendida',   'Cirugía sin complicaciones.'),
+    (1, 1, '2026-11-03 09:00:00', 'Desparasitación',           'Programada', NULL),
+    (3, 2, '2026-11-05 14:30:00', 'Control posoperatorio',     'Programada', NULL);
+
+INSERT INTO cita_servicios (cita_id, servicio_id, precio_cobrado) VALUES
+    (1, 1, 8500.00),  (1, 2, 12000.00),
+    (2, 1, 8500.00),  (2, 3, 6000.00),
+    (3, 1, 8500.00),  (3, 9, 25000.00),
+    (5, 1, 8500.00),
+    (7, 6, 30000.00),
+    (8, 1, 8500.00),
+    (9, 7, 18000.00), (9, 8, 55000.00);
