@@ -17,9 +17,35 @@ final class DuenoValidatorTest extends TestCase
     public function testAceptaUnDimex(): void
     {
         $dueno = $this->dueno();
+        $dueno['tipo_identificacion'] = 'DIMEX';
         $dueno['cedula'] = '155812345678';
 
         self::assertSame([], (new DuenoValidator())->validate($dueno));
+    }
+
+    public function testRechazaUnDimexMarcadoComoCedulaNacional(): void
+    {
+        $dueno = $this->dueno();
+        $dueno['tipo_identificacion'] = 'NACIONAL';
+        $dueno['cedula'] = '155812345678';
+
+        self::assertArrayHasKey('cedula', (new DuenoValidator())->validate($dueno));
+    }
+
+    public function testRechazaUnaCedulaNacionalMarcadaComoDimex(): void
+    {
+        $dueno = $this->dueno();
+        $dueno['tipo_identificacion'] = 'DIMEX';
+
+        self::assertArrayHasKey('cedula', (new DuenoValidator())->validate($dueno));
+    }
+
+    public function testRechazaUnTipoDeIdentificacionDesconocido(): void
+    {
+        $dueno = $this->dueno();
+        $dueno['tipo_identificacion'] = 'PASAPORTE';
+
+        self::assertArrayHasKey('tipo_identificacion', (new DuenoValidator())->validate($dueno));
     }
 
     #[DataProvider('cedulasInvalidas')]
@@ -54,6 +80,7 @@ final class DuenoValidatorTest extends TestCase
     {
         return [
             'nombre_completo' => 'María López Fernández',
+            'tipo_identificacion' => 'NACIONAL',
             'cedula' => '706780901',
             'telefono' => '8800-3301',
             'correo' => 'maria.lopez@correo.cr',

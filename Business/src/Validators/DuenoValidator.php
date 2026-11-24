@@ -17,6 +17,11 @@ final class DuenoValidator {
                 'regla' => v::stringType()->notBlank()->length(v::between(6,150))->regex('/^[A-Za-zÑñÁÉÍÓÚáéíóúÜü]{2,}(?: [A-Za-zÑñÁÉÍÓÚáéíóúÜü]{2,}){1,4}$/u'),
                 'mensaje' => 'El nombre es obligatorio y debe tener entre 6 y 150 caracteres, solo letras y espacios (nombre y apellido).',
             ],
+            'tipo_identificacion' => [
+                'regla' => fn ($valor) => in_array($valor, Formatos::TIPOS_IDENTIFICACION, true),
+                'mensaje' => 'El tipo de identificación debe ser NACIONAL o DIMEX.',
+                'opcional' => true,
+            ],
             'cedula' => [
                 'regla' => v::stringType()->notBlank()->regex(Formatos::CEDULA),
                 'mensaje' => Formatos::MENSAJE_CEDULA,
@@ -70,6 +75,17 @@ final class DuenoValidator {
             }
             if(!$this->cumple($config['regla'], $valor)){
                 $errores[$campo] = $config['mensaje'];
+            }
+        }
+
+        // Si se indica el tipo de identificación (o se crea el dueño), la cédula debe cumplir el formato de ese tipo.
+        // Sin tipo se toma como cédula NACIONAL.
+        if (!isset($errores['cedula']) && !isset($errores['tipo_identificacion'])
+            && is_string($data['cedula'] ?? null)
+            && (!$parcial || array_key_exists('tipo_identificacion', $data))) {
+            $error = Formatos::errorIdentificacion((string) ($data['tipo_identificacion'] ?? 'NACIONAL'), $data['cedula']);
+            if ($error !== null) {
+                $errores['cedula'] = $error;
             }
         }
 

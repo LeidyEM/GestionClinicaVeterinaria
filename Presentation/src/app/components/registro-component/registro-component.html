@@ -17,14 +17,32 @@
             }
 
             <mat-form-field appearance="outline">
-                <mat-label>Cédula</mat-label>
-                <input matInput [formField]="frmRegistro.cedula" inputmode="numeric" placeholder="701230456">
+                <mat-label>Tipo de identificación</mat-label>
+                <select matNativeControl [formField]="frmRegistro.tipo_identificacion">
+                    @for (t of tipos; track t.valor) {
+                        <option [value]="t.valor">{{t.texto}}</option>
+                    }
+                </select>
             </mat-form-field>
             <mat-form-field appearance="outline">
+                <mat-label>{{ objRegistro().tipo_identificacion === 'DIMEX' ? 'Número de DIMEX' : 'Cédula' }}</mat-label>
+                <input matInput [formField]="frmRegistro.cedula" inputmode="numeric"
+                       [placeholder]="formato().ejemplo" [attr.maxlength]="formato().max">
+                <mat-hint>{{ objRegistro().tipo_identificacion === 'DIMEX' ? '11 o 12 dígitos, sin guiones' : '9 dígitos, sin guiones' }}</mat-hint>
+            </mat-form-field>
+            @for (campo of [frmRegistro.tipo_identificacion, frmRegistro.cedula]; track $index) {
+                @if (campo().touched() && campo().invalid()) {
+                    @for (e of campo().errors(); track e.kind) {
+                        <p class="mensaje-error md:col-span-2">{{e.message}}</p>
+                    }
+                }
+            }
+
+            <mat-form-field appearance="outline" class="md:col-span-2">
                 <mat-label>Teléfono (####-####)</mat-label>
                 <input matInput [formField]="frmRegistro.telefono">
             </mat-form-field>
-            @for (campo of [frmRegistro.cedula, frmRegistro.telefono]; track $index) {
+            @for (campo of [frmRegistro.telefono]; track $index) {
                 @if (campo().touched() && campo().invalid()) {
                     @for (e of campo().errors(); track e.kind) {
                         <p class="mensaje-error md:col-span-2">{{e.message}}</p>

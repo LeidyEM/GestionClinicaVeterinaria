@@ -89,6 +89,8 @@ CREATE TABLE duenos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NULL UNIQUE,
     nombre_completo VARCHAR(150) NOT NULL,
+    -- NACIONAL: cédula física de 9 dígitos. DIMEX: documento de extranjeros de 11 o 12 dígitos
+    tipo_identificacion ENUM('NACIONAL', 'DIMEX') NOT NULL DEFAULT 'NACIONAL',
     cedula VARCHAR(20) NOT NULL UNIQUE,
     telefono VARCHAR(20),
     correo VARCHAR(120) UNIQUE,

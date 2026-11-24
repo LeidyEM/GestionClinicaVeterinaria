@@ -15,6 +15,7 @@ class Dueno extends Model {
     protected $fillable = [
         'usuario_id',
         'nombre_completo',
+        'tipo_identificacion',
         'cedula',
         'telefono',
         'correo',

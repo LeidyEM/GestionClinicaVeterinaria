@@ -135,7 +135,7 @@ final class Auth extends Tokens {
                 return $this->json($response, ['errors' => $errors], 422);
             }
 
-            $campos = ['nombre_completo', 'cedula', 'telefono', 'correo', 'direccion', 'username', 'password'];
+            $campos = ['nombre_completo', 'tipo_identificacion', 'cedula', 'telefono', 'correo', 'direccion', 'username', 'password'];
             $payload = array_intersect_key($data, array_flip($campos));
 
             $service = $this->container->get(DataService::class);

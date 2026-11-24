@@ -21,7 +21,7 @@ class Dueno {
         if (isset($args['id'])) {
             $row = DuenoModel::query()
             ->select([
-                'duenos.id', 'duenos.usuario_id', 'duenos.nombre_completo', 'duenos.cedula',
+                'duenos.id', 'duenos.usuario_id', 'duenos.nombre_completo', 'duenos.tipo_identificacion', 'duenos.cedula',
                 'duenos.telefono', 'duenos.correo', 'duenos.direccion',
                 'usuarios.username', 'usuarios.activo',
             ])
@@ -39,7 +39,7 @@ class Dueno {
         $params = $request->getQueryParams();
         $query = DuenoModel::query()
             ->select([
-                'duenos.id', 'duenos.usuario_id', 'duenos.nombre_completo', 'duenos.cedula',
+                'duenos.id', 'duenos.usuario_id', 'duenos.nombre_completo', 'duenos.tipo_identificacion', 'duenos.cedula',
                 'duenos.telefono', 'duenos.correo', 'duenos.direccion',
                 'usuarios.username', 'usuarios.activo',
             ])
@@ -81,7 +81,7 @@ class Dueno {
         $params = $request->getQueryParams();
         $query = DuenoModel::query()
             ->select([
-                'duenos.id', 'duenos.usuario_id', 'duenos.nombre_completo', 'duenos.cedula',
+                'duenos.id', 'duenos.usuario_id', 'duenos.nombre_completo', 'duenos.tipo_identificacion', 'duenos.cedula',
                 'duenos.telefono', 'duenos.correo', 'duenos.direccion',
                 'usuarios.username', 'usuarios.activo',
             ])
@@ -135,9 +135,17 @@ class Dueno {
         }
         $values['nombre_completo'] = $nombre_completo;
 
+        // NACIONAL: 9 dígitos. DIMEX: 11 o 12 dígitos. Si no se indica, se toma como NACIONAL.
+        $tipo = strtoupper(trim((string) ($data['tipo_identificacion'] ?? 'NACIONAL')));
+        if (!in_array($tipo, ['NACIONAL', 'DIMEX'], true)) {
+            $errors['tipo_identificacion'] = 'Debe ser NACIONAL o DIMEX.';
+        }
+        $values['tipo_identificacion'] = $tipo;
+
         $cedula = trim((string) ($data['cedula'] ?? ''));
-        if (preg_match('/^(?:[1-9][0-9]{8}|[1-9][0-9]{10,11})$/', $cedula) !== 1) {
-            $errors['cedula'] = 'Es obligatoria: 9 dígitos sin guiones o DIMEX de 11 a 12 dígitos.';
+        $errorCedula = $this->errorIdentificacion($tipo, $cedula);
+        if ($errorCedula !== null) {
+            $errors['cedula'] = $errorCedula;
         }
         $values['cedula'] = $cedula;
 
@@ -258,11 +266,19 @@ class Dueno {
             $values['nombre_completo'] = $nombre_completo;
         }
 
-        if (array_key_exists('cedula', $data)) {
-            $cedula = trim((string) ($data['cedula'] ?? ''));
-            if (preg_match('/^(?:[1-9][0-9]{8}|[1-9][0-9]{10,11})$/', $cedula) !== 1) {
-                $errors['cedula'] = 'Es obligatoria: 9 dígitos sin guiones o DIMEX de 11 a 12 dígitos.';
+        // Si cambia el tipo o la cédula, se valida la combinación (lo que no venga se toma del registro actual)
+        if (array_key_exists('tipo_identificacion', $data) || array_key_exists('cedula', $data)) {
+            $tipo = strtoupper(trim((string) ($data['tipo_identificacion'] ?? $row->tipo_identificacion ?? 'NACIONAL')));
+            $cedula = trim((string) ($data['cedula'] ?? $row->cedula ?? ''));
+            if (!in_array($tipo, ['NACIONAL', 'DIMEX'], true)) {
+                $errors['tipo_identificacion'] = 'Debe ser NACIONAL o DIMEX.';
+            } else {
+                $errorCedula = $this->errorIdentificacion($tipo, $cedula);
+                if ($errorCedula !== null) {
+                    $errors['cedula'] = $errorCedula;
+                }
             }
+            $values['tipo_identificacion'] = $tipo;
             $values['cedula'] = $cedula;
         }
 
@@ -411,6 +427,16 @@ class Dueno {
         }
 
         return $this->json($response, ['data' => $dueno->toArray()], 201);
+    }
+
+    // Revisa que la identificación tenga el formato de su tipo. Devuelve el mensaje de error o null.
+    private function errorIdentificacion(string $tipo, string $cedula): ?string {
+        if ($tipo === 'DIMEX') {
+            return preg_match('/^[1-9][0-9]{10,11}$/', $cedula) === 1
+                ? null : 'El DIMEX debe tener 11 o 12 dígitos sin guiones y no empezar con 0.';
+        }
+        return preg_match('/^[1-9][0-9]{8}$/', $cedula) === 1
+            ? null : 'La cédula nacional debe tener 9 dígitos sin guiones y no empezar con 0.';
     }
 
     private function json(Response $response, array $payload, int $status): Response {

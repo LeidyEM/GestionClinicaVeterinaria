@@ -5,10 +5,11 @@ import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../shared/services/auth-service';
 import { UiService } from '../../shared/services/ui-service';
-import { CEDULA, MENSAJE_CEDULA } from '../../shared/helpers/utilidades';
+import { FORMATO_IDENTIFICACION, TIPOS_IDENTIFICACION, TipoIdentificacion } from '../../shared/helpers/utilidades';
 
 interface RegistroForm {
   nombre_completo: string;
+  tipo_identificacion: TipoIdentificacion;
   cedula: string;
   telefono: string;
   correo: string;
@@ -40,8 +41,14 @@ export class RegistroComponent {
 
   enviando = signal(false);
 
+  readonly tipos = TIPOS_IDENTIFICACION;
+  // Formato de la identificación según el tipo elegido (cédula nacional o DIMEX)
+  formato() {
+    return FORMATO_IDENTIFICACION[this.objRegistro().tipo_identificacion];
+  }
+
   objRegistro = signal<RegistroForm>({
-    nombre_completo: '', cedula: '', telefono: '', correo: '',
+    nombre_completo: '', tipo_identificacion: 'NACIONAL', cedula: '', telefono: '', correo: '',
     direccion: '', username: '', password: '', confirmar: ''
   });
 
@@ -51,8 +58,14 @@ export class RegistroComponent {
     maxLength(s.nombre_completo, 150, { message: 'El nombre no puede tener más de 150 caracteres' });
     patron(s.nombre_completo, /^[A-Za-zÑñÁÉÍÓÚáéíóúÜü]{2,}(?: [A-Za-zÑñÁÉÍÓÚáéíóúÜü]{2,}){1,4}$/, 'Escriba nombre y apellidos, solo letras');
 
-    required(s.cedula, { message: 'La cédula es requerida' });
-    patron(s.cedula, CEDULA, MENSAJE_CEDULA);
+    required(s.tipo_identificacion, { message: 'Elija el tipo de identificación' });
+    required(s.cedula, { message: 'La identificación es requerida' });
+    // El formato depende del tipo elegido
+    validate(s.cedula, (context: any) => {
+      const valor = context.value();
+      const formato = FORMATO_IDENTIFICACION[this.objRegistro().tipo_identificacion];
+      return !valor || formato.patron.test(valor) ? null : { kind: 'pattern', message: formato.mensaje };
+    });
 
     patron(s.telefono, /^[2-9][0-9]{3}-[0-9]{4}$/, 'Formato ####-####', true);
     patron(s.correo, /^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Correo inválido', true);

@@ -8,15 +8,19 @@ import { DuenoService } from '../../shared/services/dueno-service';
 import { UiService } from '../../shared/services/ui-service';
 import { DuenoModel } from '../../shared/models/dueno-model';
 import { CampoForm } from '../../shared/models/interfaces';
-import { esActivo, CEDULA, MENSAJE_CEDULA } from '../../shared/helpers/utilidades';
+import { esActivo, CEDULA, MENSAJE_CEDULA, TIPOS_IDENTIFICACION } from '../../shared/helpers/utilidades';
 import { Router } from '@angular/router';
 import { AuthService } from '../../shared/services/auth-service';
 import { PERSONAL } from '../../shared/models/roles';
 const CAMPOS: CampoForm[] = [
   { nombre: 'nombre_completo', etiqueta: 'Nombre completo', tipo: 'text', requerido: true, max: 150,
     patron: /^[A-Za-zÑñÁÉÍÓÚáéíóúÜü]{2,}(?: [A-Za-zÑñÁÉÍÓÚáéíóúÜü]{2,}){1,4}$/, mensajePatron: 'Nombre y apellidos, solo letras' },
-  { nombre: 'cedula', etiqueta: 'Cédula', tipo: 'text', requerido: true,
-    patron: CEDULA, mensajePatron: MENSAJE_CEDULA, max: 12 },
+  { nombre: 'tipo_identificacion', etiqueta: 'Tipo de identificación', tipo: 'select', requerido: true,
+    opciones: TIPOS_IDENTIFICACION, porDefecto: 'NACIONAL' },
+  // La capa de negocio revisa que el número tenga el formato del tipo elegido
+  { nombre: 'cedula', etiqueta: 'Cédula o DIMEX', tipo: 'text', requerido: true,
+    patron: CEDULA, mensajePatron: MENSAJE_CEDULA, max: 12,
+    ayuda: 'Cédula nacional: 9 dígitos. DIMEX: 11 o 12 dígitos. Sin guiones.' },
   { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'text', patron: /^[2-9][0-9]{3}-[0-9]{4}$/, mensajePatron: 'Formato ####-####' },
   { nombre: 'correo', etiqueta: 'Correo', tipo: 'email', max: 120,
     patron: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, mensajePatron: 'Correo inválido' },
