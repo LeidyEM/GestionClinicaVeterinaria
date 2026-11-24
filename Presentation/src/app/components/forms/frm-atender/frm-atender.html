@@ -24,7 +24,46 @@
             <p class="vacio">No hay servicios activos.</p>
         }
     </div>
-    <p class="total">Total: {{total() | colones}}</p>
+
+    <h3 class="subtitulo">Receta (opcional)</h3>
+    @for (l of receta(); track $index; let i = $index) {
+        <div class="linea-receta">
+            <div class="fila">
+                <select class="campo" [ngModel]="l.medicamento_id" (ngModelChange)="cambiar(i, 'medicamento_id', $event)"
+                        aria-label="Medicamento">
+                    <option [ngValue]="null" disabled>Elija un medicamento…</option>
+                    @for (m of medicamentos(); track m.id) {
+                        <option [ngValue]="m.id">{{m.nombre}} {{m.contenido}} ({{m.marca}}) · {{m.precio | colones}} · quedan {{m.stock}}</option>
+                    }
+                </select>
+                <button type="button" class="btn-icono btn-eliminar" (click)="quitarMedicamento(i)" aria-label="Quitar medicamento">
+                    <mat-icon>close</mat-icon>
+                </button>
+            </div>
+            <div class="fila">
+                <input class="campo cantidad" type="number" min="1" max="1000" step="1" aria-label="Cantidad"
+                       [ngModel]="l.cantidad" (ngModelChange)="cambiar(i, 'cantidad', aNumero($event))">
+                <input class="campo" maxlength="255" placeholder="Dosis: 1 tableta cada 12 horas por 5 días" aria-label="Dosis"
+                       [ngModel]="l.dosis" (ngModelChange)="cambiar(i, 'dosis', $event)">
+                <label class="entregado">
+                    <input type="checkbox" [ngModel]="l.entregado" (ngModelChange)="cambiar(i, 'entregado', $event)">
+                    Se entrega aquí
+                </label>
+            </div>
+            @if (aviso(i); as mensaje) { <p class="mensaje-error">{{mensaje}}</p> }
+        </div>
+    } @empty {
+        <p class="nota">Sin medicamentos. Agregue uno si el tratamiento lo necesita.</p>
+    }
+    <button type="button" class="btn btn-sec mt-2" (click)="agregarMedicamento()">
+        <mat-icon>medication</mat-icon> Agregar medicamento
+    </button>
+
+    <div class="totales">
+        <span>Servicios: {{totalServicios() | colones}}</span>
+        <span>Medicamentos entregados: {{totalMedicamentos() | colones}}</span>
+        <strong>Total: {{total() | colones}}</strong>
+    </div>
 
     <h3 class="subtitulo">Remitir a un especialista (opcional)</h3>
     <mat-form-field appearance="outline" class="w-full">

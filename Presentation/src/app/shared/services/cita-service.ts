@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CrudService, limpiar } from './crud-service';
 import { CitaModel, CitaNueva, Disponibilidad } from '../models/cita-model';
+import { LineaReceta } from '../models/medicamento-model';
 import { Parametros, Respuesta, RespuestaLista } from '../models/interfaces';
 
 @Injectable({ providedIn: 'root' })
@@ -38,7 +39,8 @@ export class CitaService extends CrudService<CitaModel> {
         return this.http.put<any>(`${this.url}/${id}/no-asistio`, {});
     }
 
-    public atender(id: number, datos: { observaciones: string; servicios: number[]; especialidad_remitida?: string }) {
+    public atender(id: number, datos: { observaciones: string; servicios: number[]; medicamentos?: LineaReceta[];
+                                        especialidad_remitida?: string }) {
         return this.http.put<any>(`${this.url}/${id}/atender`, datos);
     }
 }

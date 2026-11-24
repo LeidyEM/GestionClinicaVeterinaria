@@ -51,3 +51,65 @@
     color: var(--primario);
     margin-top: 12px;
 }
+
+/* ========= RECETA ========= */
+.linea-receta {
+    display: grid;
+    gap: 6px;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 10px;
+    background: var(--lila-hover);
+}
+
+.fila {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.campo {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--primario-claro);
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
+}
+
+.campo:focus {
+    outline: 2px solid var(--primario);
+}
+
+.cantidad {
+    flex: 0 0 80px;
+}
+
+.entregado {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.nota {
+    font-size: 13px;
+    color: var(--texto);
+}
+
+.totales {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px 16px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--texto);
+}
+
+.totales strong {
+    color: var(--primario);
+}

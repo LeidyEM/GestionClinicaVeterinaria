@@ -159,7 +159,7 @@ export class CitasComponent implements OnInit {
   }
 
   atender(c: CitaModel) {
-    this.dialog.open(FrmAtender, { width: '95vw', maxWidth: '40rem', disableClose: true, data: { cita: c } })
+    this.dialog.open(FrmAtender, { width: '95vw', maxWidth: '46rem', disableClose: true, data: { cita: c } })
       .afterClosed().subscribe((d) => d && this.ejecutar(this.srv.atender(c.id, d), 'Atención registrada'));
   }
 
