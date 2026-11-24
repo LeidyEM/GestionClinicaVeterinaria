@@ -330,6 +330,12 @@ iframe:focus-visible {
     margin-top: 12px;
 }
 
+.nota a {
+    color: var(--primario);
+    font-weight: 600;
+    text-decoration: underline;
+}
+
 .ubicacion-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
