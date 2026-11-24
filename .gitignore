@@ -13,3 +13,5 @@ db_password.txt
 db_app_password.txt
 internal_key.txt
 jwt_key.txt
+
+CAMBIOS.md
