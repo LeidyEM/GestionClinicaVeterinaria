@@ -7,6 +7,7 @@ import { CitaService } from '../../../shared/services/cita-service';
 import { UiService } from '../../../shared/services/ui-service';
 import { ColonesPipe } from '../../../shared/helpers/pipes/colones-pipe';
 import { FechaPipe } from '../../../shared/helpers/pipes/fecha-pipe';
+import { esActivo } from '../../../shared/helpers/utilidades';
 
 @Component({
   imports: [MatDialogModule, MatDividerModule, MatButtonModule, ColonesPipe, FechaPipe],
@@ -20,12 +21,17 @@ export class DetalleCita implements OnInit {
   private readonly ui = inject(UiService);
 
   readonly cita = signal<CitaModel | null>(null);
+  readonly esActivo = esActivo;
 
   ngOnInit(): void {
     this.srvCita.obtener(this.data.id).subscribe({
       next: (r) => this.cita.set(r.data),
       error: (e) => this.ui.error(e),
     });
+  }
+
+  subtotal(cantidad: number | string, precio: number | string | null): number {
+    return Number(cantidad) * Number(precio ?? 0);
   }
 
   claseEstado(estado: string): string {

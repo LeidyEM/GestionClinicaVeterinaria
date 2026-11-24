@@ -19,6 +19,30 @@
                 @for (s of c.servicios; track s.servicio_id) {
                     <tr><td>{{s.servicio}}</td><td class="text-right">{{s.precio_cobrado | colones}}</td></tr>
                 }
+            </table>
+        }
+        @if (c.medicamentos?.length) {
+            <h3 class="subtitulo">Receta</h3>
+            <table class="lista">
+                @for (m of c.medicamentos; track m.medicamento_id) {
+                    <tr>
+                        <td>
+                            <strong>{{m.medicamento}} {{m.contenido}}</strong> <small>({{m.marca}}, {{m.presentacion}})</small>
+                            <small class="dosis">{{m.cantidad}} u. · {{m.dosis}}</small>
+                        </td>
+                        <td class="text-right">
+                            @if (esActivo(m.entregado)) {
+                                {{subtotal(m.cantidad, m.precio_unitario) | colones}}
+                            } @else {
+                                <small class="afuera">Compra afuera</small>
+                            }
+                        </td>
+                    </tr>
+                }
+            </table>
+        }
+        @if (c.servicios?.length || c.medicamentos?.length) {
+            <table class="lista">
                 <tr class="total"><td>Total</td><td class="text-right">{{c.total | colones}}</td></tr>
             </table>
         }

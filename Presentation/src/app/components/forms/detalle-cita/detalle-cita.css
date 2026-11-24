@@ -46,3 +46,13 @@
     font-weight: 700;
     color: var(--primario);
 }
+
+.dosis {
+    display: block;
+    color: var(--texto);
+}
+
+.afuera {
+    color: #777;
+    font-style: italic;
+}

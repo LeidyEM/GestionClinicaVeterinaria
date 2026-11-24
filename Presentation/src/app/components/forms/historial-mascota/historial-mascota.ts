@@ -8,7 +8,7 @@ import { UiService } from '../../../shared/services/ui-service';
 import { FechaPipe } from '../../../shared/helpers/pipes/fecha-pipe';
 import { ColonesPipe } from '../../../shared/helpers/pipes/colones-pipe';
 
-// GET /citas/mascota/{id}: "servicios" llega como texto separado por comas
+// GET /citas/mascota/{id}: "servicios" llega separado por comas y "medicamentos" por punto y coma
 interface CitaHistorial {
   id: number;
   fecha_hora: string;
@@ -17,6 +17,7 @@ interface CitaHistorial {
   observaciones: string | null;
   veterinario: string;
   servicios: string | null;
+  medicamentos: string | null;
   total: number | string;
 }
 
@@ -45,6 +46,11 @@ export class HistorialMascota implements OnInit {
         this.ui.error(e);
       },
     });
+  }
+
+  // Cada medicamento recetado en su propia línea
+  lista(texto: string): string[] {
+    return texto.split('; ');
   }
 
   claseEstado(estado: string): string {

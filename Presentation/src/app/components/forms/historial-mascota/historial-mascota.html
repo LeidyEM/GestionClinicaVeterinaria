@@ -15,9 +15,14 @@
                 <p><b>Veterinario:</b> {{c.veterinario}}</p>
                 @if (c.motivo) { <p><b>Motivo:</b> {{c.motivo}}</p> }
                 @if (c.observaciones) { <p><b>Observaciones:</b> {{c.observaciones}}</p> }
-                @if (c.servicios) {
-                    <p><b>Servicios:</b> {{c.servicios}} — <b>Total:</b> {{c.total | colones}}</p>
+                @if (c.servicios) { <p><b>Servicios:</b> {{c.servicios}}</p> }
+                @if (c.medicamentos) {
+                    <p><b>Medicamentos recetados:</b></p>
+                    <ul class="receta">
+                        @for (m of lista(c.medicamentos); track $index) { <li>{{m}}</li> }
+                    </ul>
                 }
+                @if (c.servicios || c.medicamentos) { <p><b>Total cobrado:</b> {{c.total | colones}}</p> }
             </article>
         } @empty {
             <p class="vacio">{{data.mascota.nombre}} aún no tiene citas.</p>
