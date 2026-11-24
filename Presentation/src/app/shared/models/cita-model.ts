@@ -1,3 +1,5 @@
+import { CitaMedicamento } from './medicamento-model';
+
 export type EstadoCita = 'Programada' | 'Atendida' | 'Cancelada' | 'No asistió';
 
 export interface CitaServicio {
@@ -23,6 +25,7 @@ export interface CitaModel {
     cita_origen_id?: number | null;          // cita de la que viene la remisión
     total?: number | string;
     servicios?: CitaServicio[];
+    medicamentos?: CitaMedicamento[];   // receta del veterinario
 }
 
 // Datos para agendar con el especialista a partir de una remisión

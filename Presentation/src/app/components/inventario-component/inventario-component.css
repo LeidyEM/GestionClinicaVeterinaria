@@ -1,0 +1,36 @@
+.detalle {
+    display: block;
+    color: var(--texto);
+    font-size: 12px;
+}
+
+.casilla-filtro {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    color: var(--texto);
+    cursor: pointer;
+}
+
+.stock {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+}
+
+.stock .mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+/* Por debajo del stock mínimo: hay que volver a pedir */
+.stock-bajo {
+    color: #c62828;
+}
+
+.fila-baja td {
+    background: #fdecea;
+}
