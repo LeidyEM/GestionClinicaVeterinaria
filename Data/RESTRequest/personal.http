@@ -1,0 +1,33 @@
+@host = http://localhost:8080/api
+@uri = {{host}}/personal
+
+GET {{uri}}
+###
+
+GET {{uri}}/filter/0/10?nombre=pab&rol=Recepcionista
+###
+
+//Agregar personal con rol de Administrador o Recepcionista
+POST {{uri}}
+Content-Type: application/json
+
+{
+    "nombre_completo": "Karla Méndez Ríos",
+    "cedula": "701110222",
+    "telefono": "8800-1103",
+    "correo": "karla.mendez@clinicavet.cr",
+    "username": "kmendez",
+    "password": "Clinica123*",
+    "rol": "Recepcionista"
+}
+###
+
+PUT {{uri}}/2
+Content-Type: application/json
+
+{
+    "telefono": "8800-9999"
+}
+###
+
+DELETE {{uri}}/3

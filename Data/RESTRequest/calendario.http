@@ -1,0 +1,57 @@
+@host = http://localhost:8080/api
+
+###Horario de la clínica
+GET {{host}}/horarios-atencion
+###
+
+GET {{host}}/horarios-atencion?dia_semana=6
+###
+
+POST {{host}}/horarios-atencion
+Content-Type: application/json
+
+{
+    "dia_semana": 6,
+    "hora_inicio": "13:00",
+    "hora_fin": "17:00"
+}
+###
+
+PUT {{host}}/horarios-atencion/1
+Content-Type: application/json
+
+{
+    "hora_inicio": "07:30"
+}
+###
+
+DELETE {{host}}/horarios-atencion/12
+###
+
+###Feriados
+GET {{host}}/feriados?anio=2026
+###
+
+GET {{host}}/feriados?fecha=2026-12-25
+###
+
+POST {{host}}/feriados
+Content-Type: application/json
+
+{
+    "fecha": "2026-08-02",
+    "nombre": "Día de la Virgen de los Ángeles",
+    "tipo": "Nacional",
+    "clinica_cierra": true
+}
+###
+
+PUT {{host}}/feriados/8
+Content-Type: application/json
+
+{
+    "clinica_cierra": true
+}
+###
+
+DELETE {{host}}/feriados/9

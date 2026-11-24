@@ -1,0 +1,81 @@
+@host = http://localhost:8080/api
+@uri = {{host}}/citas
+
+//Detalle de una cita con servicios y total
+GET {{uri}}/3
+###
+
+//Listado paginado con filtros
+GET {{uri}}/filter/0/10?desde=2026-09-01&hasta=2026-10-31&estado=Atendida&orden=asc
+###
+
+GET {{uri}}/mascota/1
+###
+
+GET {{uri}}/veterinario/2
+###
+
+GET {{uri}}/dueno/1
+###
+
+//Citas programadas de un día para calcular horas libres
+GET {{uri}}/agenda/2026-11-03
+###
+
+//Agendar, si hay un choque de hora o mascota con cita ese día devuelve 409
+POST {{uri}}
+Content-Type: application/json
+
+{
+    "mascota_id": 2,
+    "veterinario_id": 3,
+    "fecha_hora": "2026-11-04 10:00:00",
+    "motivo": "Control de dermatitis"
+}
+###
+
+//Reprogramar/reasignar
+PUT {{uri}}/12
+Content-Type: application/json
+
+{
+    "fecha_hora": "2026-11-06 10:30:00",
+    "veterinario_id": 3
+}
+###
+
+//Atender: estado + observaciones
+PUT {{uri}}/12
+Content-Type: application/json
+
+{
+    "estado": "Atendida",
+    "observaciones": "Mejoría. Continuar shampoo 15 días."
+}
+###
+
+//Marcar No asistió
+PUT {{uri}}/11
+Content-Type: application/json
+
+{
+    "estado": "No asistió"
+}
+###
+
+DELETE {{uri}}/12
+###
+
+###Servicios aplicados en la cita (el precio se copia del catálogo)
+GET {{uri}}/12/servicios
+###
+
+POST {{uri}}/12/servicios
+Content-Type: application/json
+
+{
+    "servicio_id": 1
+}
+###
+
+DELETE {{uri}}/12/servicios/1

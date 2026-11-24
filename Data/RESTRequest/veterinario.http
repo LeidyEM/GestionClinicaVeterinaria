@@ -1,0 +1,85 @@
+@host = http://localhost:8080/api
+@uri = {{host}}/veterinarios
+
+GET {{uri}}
+###
+
+GET {{uri}}/1
+###
+
+GET {{uri}}/filter/0/10?especialidad=ciru&activo=true
+###
+
+//Agregar un veterinario
+POST {{uri}}
+Content-Type: application/json
+
+{
+    "nombre_completo": "Luis Campos Ureña",
+    "cedula": "702220333",
+    "especialidad": "Animales exóticos",
+    "telefono": "8800-2204",
+    "correo": "luis.campos@clinicavet.cr",
+    "username": "lcampos",
+    "password": "Clinica123*"
+}
+###
+
+PUT {{uri}}/1
+Content-Type: application/json
+
+{
+    "especialidad": "Medicina Interna"
+}
+###
+
+//No se elimina si tiene citas
+DELETE {{uri}}/1
+###
+
+### Horarios del veterinario (1 = lunes ... 6 = sábado)
+GET {{host}}/horarios-veterinario?veterinario_id=1
+###
+
+POST {{host}}/horarios-veterinario
+Content-Type: application/json
+
+{
+    "veterinario_id": 1,
+    "dia_semana": 6,
+    "hora_inicio": "08:00",
+    "hora_fin": "12:00"
+}
+###
+
+PUT {{host}}/horarios-veterinario/1
+Content-Type: application/json
+
+{
+    "hora_fin": "11:30"
+}
+###
+
+DELETE {{host}}/horarios-veterinario/1
+###
+
+### Ausencias (vacaciones, incapacidades)
+GET {{host}}/ausencias-veterinario?veterinario_id=3
+###
+
+//Ausencias que cubren un día
+GET {{host}}/ausencias-veterinario?fecha=2026-12-15
+###
+
+POST {{host}}/ausencias-veterinario
+Content-Type: application/json
+
+{
+    "veterinario_id": 1,
+    "fecha_desde": "2026-11-16",
+    "fecha_hasta": "2026-11-20",
+    "motivo": "Vacaciones"
+}
+###
+
+DELETE {{host}}/ausencias-veterinario/3

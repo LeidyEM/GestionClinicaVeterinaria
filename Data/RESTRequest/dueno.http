@@ -1,0 +1,57 @@
+@host = http://localhost:8080/api
+@uri = {{host}}/duenos
+
+GET {{uri}}
+###
+
+GET {{uri}}/filter/0/10?nombre=mar
+###
+
+//Agregar un dueño sin usuario (mostrador)
+POST {{uri}}
+Content-Type: application/json
+
+{
+    "nombre_completo": "José Pérez Vega",
+    "cedula": "703330444",
+    "telefono": "8800-3304",
+    "direccion": "Pueblo Nuevo, Limón"
+}
+###
+
+//Registro de un cliente con usuario (web/app): username y password crean la cuenta con rol Cliente
+POST {{uri}}
+Content-Type: application/json
+
+{
+    "nombre_completo": "Ana Solano Ruiz",
+    "cedula": "704440555",
+    "telefono": "8800-3305",
+    "correo": "ana.solano@correo.cr",
+    "direccion": "Limón centro",
+    "username": "ana.solano",
+    "password": "Clinica123*"
+}
+###
+
+//Crear usuario a un dueño que no tiene
+POST {{uri}}/3/usuario
+Content-Type: application/json
+
+{
+    "username": "elena.brown",
+    "password": "Clinica123*"
+}
+###
+
+PUT {{uri}}/1
+Content-Type: application/json
+
+{
+    "telefono": "8800-0000",
+    "correo": "maria.nueva@correo.cr"
+}
+###
+
+//No se elimina si tiene mascotas
+DELETE {{uri}}/1

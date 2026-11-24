@@ -1,0 +1,38 @@
+@host = http://localhost:8080/api
+@uri = {{host}}/servicios
+
+GET {{uri}}
+###
+
+GET {{uri}}/filter/0/10?activo=true
+###
+
+POST {{uri}}
+Content-Type: application/json
+
+{
+    "nombre": "Corte de uñas",
+    "descripcion": "Corte y limado de uñas",
+    "precio": 3500
+}
+###
+
+PUT {{uri}}/1
+Content-Type: application/json
+
+{
+    "precio": 9000
+}
+###
+
+//Desactivar
+PUT {{uri}}/4
+Content-Type: application/json
+
+{
+    "activo": false
+}
+###
+
+//Solo se elimina si nunca se ha usado en una cita
+DELETE {{uri}}/10

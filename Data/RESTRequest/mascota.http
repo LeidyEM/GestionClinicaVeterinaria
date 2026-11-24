@@ -1,0 +1,70 @@
+@host = http://localhost:8080/api
+@uri = {{host}}/mascotas
+
+### Catálogos
+GET {{host}}/especies
+###
+
+POST {{host}}/especies
+Content-Type: application/json
+
+{
+    "nombre": "Cerdo"
+}
+###
+
+GET {{host}}/razas?especie_id=1
+###
+
+POST {{host}}/razas
+Content-Type: application/json
+
+{
+    "especie_id": 1,
+    "nombre": "Golden Retriever"
+}
+###
+
+### Mascotas
+GET {{uri}}
+###
+
+GET {{uri}}/filter/0/10?dueno_id=1
+###
+
+POST {{uri}}
+Content-Type: application/json
+
+{
+    "dueno_id": 1,
+    "raza_id": 1,
+    "nombre": "Toby",
+    "sexo": "Macho",
+    "fecha_nacimiento": "2024-05-20",
+    "color": "Café",
+    "peso_kg": 12.4
+}
+###
+
+PUT {{uri}}/1
+Content-Type: application/json
+
+{
+    "peso_kg": 29.1
+}
+###
+
+//Subir foto jpg, png o webp, máx. 5 MB
+POST {{uri}}/1/foto
+Content-Type: multipart/form-data; boundary=----clinica
+
+------clinica
+Content-Disposition: form-data; name="foto"; filename="max.jpg"
+Content-Type: image/jpeg
+
+< ./max.jpg
+------clinica--
+###
+
+//No se elimina si tiene citas
+DELETE {{uri}}/1

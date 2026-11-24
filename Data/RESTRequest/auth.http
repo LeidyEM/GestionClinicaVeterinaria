@@ -1,0 +1,34 @@
+@host = http://localhost:8080/api
+
+//Verificar credenciales (devuelve usuario, rol y perfil)
+POST {{host}}/auth/credentials
+Content-Type: application/json
+
+{
+    "username": "administrador",
+    "password": "Clinica123*"
+}
+###
+
+GET {{host}}/roles
+###
+
+GET {{host}}/usuarios/filter/0/10?rol_id=3&activo=true
+###
+
+//Desactivar una cuenta (no permite desactivar al último administrador activo)
+PUT {{host}}/usuarios/6
+Content-Type: application/json
+
+{
+    "activo": false
+}
+###
+
+//Restablecer contraseña
+PUT {{host}}/usuarios/6
+Content-Type: application/json
+
+{
+    "password": "NuevaClave123*"
+}
