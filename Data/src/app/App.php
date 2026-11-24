@@ -37,5 +37,6 @@ require_once "routes.php";
 require_once "config.php";
 require_once "conexion.php";
 require_once "eloquent.php";
+require_once "inasistencias.php";
 
 $app->run();
