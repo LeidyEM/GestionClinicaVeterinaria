@@ -516,6 +516,20 @@ class Citas {
                 }
             }
 
+            // Receta (opcional). Va primero: si algún medicamento no tiene existencias,
+            // la capa de datos no guarda nada y la cita sigue sin atender.
+            if (array_key_exists('medicamentos', $data)) {
+                $receta = $dataService->put('citas/' . rawurlencode($args['id']) . '/medicamentos',
+                    json_encode(['medicamentos' => $data['medicamentos'] ?? []], JSON_THROW_ON_ERROR));
+                if ($receta->getStatusCode() !== 200) {
+                    $response->getBody()->write((string) $receta->getBody());
+                    return $response
+                        ->withHeader(
+                            'Content-Type', $receta->getHeaderLine('Content-Type') ?: 'application/json; charset=utf-8')
+                        ->withStatus($receta->getStatusCode());
+                }
+            }
+
             $cambios = [
                 'estado' => 'Atendida',
                 'observaciones' => $data['observaciones'],

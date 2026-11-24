@@ -20,6 +20,12 @@ final class AtencionValidator {
                 'mensaje' => 'Los servicios deben ser una lista de identificadores positivos.',
                 'opcional' => true,
             ],
+            // Receta (opcional): lista de medicamentos con cantidad, dosis y si se entrega en la clínica
+            'medicamentos' => [
+                'regla' => fn($valor) => self::recetaValida($valor),
+                'mensaje' => 'Cada medicamento recetado necesita cantidad (1 a 1000), dosis (3 a 255 caracteres) e indicar si se entrega en la clínica; no se puede repetir.',
+                'opcional' => true,
+            ],
             // Remisión a un especialista (opcional): no puede ser Medicina General
             'especialidad_remitida' => [
                 'regla' => fn($valor) => is_string($valor) && Especialidades::existe($valor) && !Especialidades::esMedicinaGeneral($valor),
@@ -27,6 +33,29 @@ final class AtencionValidator {
                 'opcional' => true,
             ],
         ];
+    }
+
+    private static function recetaValida(mixed $valor): bool {
+        if (!is_array($valor) || !array_is_list($valor)) {
+            return false;
+        }
+        $ids = [];
+        foreach ($valor as $linea) {
+            if (!is_array($linea)) {
+                return false;
+            }
+            $id = $linea['medicamento_id'] ?? null;
+            $cantidad = $linea['cantidad'] ?? null;
+            $dosis = $linea['dosis'] ?? null;
+            if (!is_int($id) || $id < 1 || in_array($id, $ids, true)
+                || !is_int($cantidad) || $cantidad < 1 || $cantidad > 1000
+                || !is_string($dosis) || mb_strlen(trim($dosis)) < 3 || mb_strlen(trim($dosis)) > 255
+                || !is_bool($linea['entregado'] ?? null)) {
+                return false;
+            }
+            $ids[] = $id;
+        }
+        return true;
     }
 
     private function cumple(mixed $regla, mixed $valor): bool {

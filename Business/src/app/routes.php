@@ -92,6 +92,18 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Servicio::class . ':delete')->add(new Roles([ADMIN]));
     });
 
+    //Inventario de medicamentos: el administrador lo mantiene; recepción y veterinarios consultan
+    $api->get('/marcas', Medicamento::class . ':marcas')->add(new Roles([ADMIN]));
+
+    $api->group('/medicamentos', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('[/{id}]', Medicamento::class . ':read')->add(new Roles([ADMIN, RECEP, VET]));
+        $endpoint->get('/filter/{offset}/{size}', Medicamento::class . ':filter')->add(new Roles([ADMIN, RECEP, VET]));
+        $endpoint->post('', Medicamento::class . ':create')->add(new Roles([ADMIN]));
+        $endpoint->put('/{id}', Medicamento::class . ':update')->add(new Roles([ADMIN]));
+        $endpoint->put('/{id}/entrada', Medicamento::class . ':entrada')->add(new Roles([ADMIN]));
+        $endpoint->delete('/{id}', Medicamento::class . ':delete')->add(new Roles([ADMIN]));
+    });
+
     //Clientes (dueños de las mascotas)
     $api->group('/duenos', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Dueno::class . ':read')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
