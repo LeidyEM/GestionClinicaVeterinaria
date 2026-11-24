@@ -51,18 +51,6 @@ p {
     text-decoration: none;
 }
 
-.enlace-fuerte {
-    color: var(--primario);
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 4px;
-    text-decoration-thickness: 2px;
-}
-
-.enlace-fuerte:hover {
-    color: var(--primario-oscuro);
-}
-
 a:focus-visible,
 iframe:focus-visible {
     outline: 3px solid var(--primario);
