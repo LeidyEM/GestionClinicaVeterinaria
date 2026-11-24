@@ -14,10 +14,10 @@ export const CLINICA = {
     { dias: 'Domingos y feriados', horas: 'Cerrado' },
   ],
   redes: [
+    { nombre: 'WhatsApp', usuario: '8800-1100', icono: 'whatsapp' },
     { nombre: 'Facebook', usuario: 'Ailumi Clínica Veterinaria', icono: 'facebook' },
     { nombre: 'Instagram', usuario: '@ailumi.vet', icono: 'instagram' },
     { nombre: 'TikTok', usuario: '@ailumi.vet', icono: 'tiktok'},
-    { nombre: 'WhatsApp', usuario: '8800-1100', icono: 'whatsapp' },
   ],
   anio: 2026,
 } as const;
