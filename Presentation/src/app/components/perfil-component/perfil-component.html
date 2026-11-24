@@ -34,7 +34,7 @@
                     <input matInput type="password" [formField]="frmPassword.password_actual">
                     @if (frmPassword.password_actual().touched() && frmPassword.password_actual().invalid()) {
                         <mat-hint class="hint-error">
-                            @for (e of frmPassword.password_actual().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                            @for (e of frmPassword.password_actual().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                         </mat-hint>
                     }
                 </mat-form-field>
@@ -43,7 +43,7 @@
                     <input matInput type="password" [formField]="frmPassword.password_nueva">
                     @if (frmPassword.password_nueva().touched() && frmPassword.password_nueva().invalid()) {
                         <mat-hint class="hint-error">
-                            @for (e of frmPassword.password_nueva().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                            @for (e of frmPassword.password_nueva().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                         </mat-hint>
                     } @else { <mat-hint>Mayúscula, minúscula, número y símbolo (#$&#64;*)</mat-hint> }
                 </mat-form-field>
@@ -52,7 +52,7 @@
                     <input matInput type="password" [formField]="frmPassword.confirmar">
                     @if (frmPassword.confirmar().touched() && frmPassword.confirmar().invalid()) {
                         <mat-hint class="hint-error">
-                            @for (e of frmPassword.confirmar().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                            @for (e of frmPassword.confirmar().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                         </mat-hint>
                     }
                 </mat-form-field>

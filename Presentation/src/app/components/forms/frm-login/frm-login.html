@@ -12,7 +12,7 @@
                     <mat-icon matSuffix>person</mat-icon>
                     @if (frmLogin.username().touched() && frmLogin.username().invalid()) {
                         <mat-hint class="hint-error">
-                            @for (e of frmLogin.username().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                            @for (e of frmLogin.username().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                         </mat-hint>
                     }
                 </mat-form-field>
@@ -27,7 +27,7 @@
                     </button>
                     @if (frmLogin.password().touched() && frmLogin.password().invalid()) {
                         <mat-hint class="hint-error">
-                            @for (e of frmLogin.password().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                            @for (e of frmLogin.password().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                         </mat-hint>
                     }
                 </mat-form-field>

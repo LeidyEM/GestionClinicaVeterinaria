@@ -5,13 +5,13 @@
     </section>
 
     <div class="tarjeta formulario">
-        <form [formRoot]="frmRegistro" class="grid gap-x-4 gap-y-5 md:grid-cols-2">
+        <form [formRoot]="frmRegistro" class="grid items-start gap-x-4 gap-y-5 md:grid-cols-2">
             <mat-form-field appearance="outline" class="md:col-span-2">
                 <mat-label>Nombre completo</mat-label>
                 <input matInput [formField]="frmRegistro.nombre_completo">
                 @if (frmRegistro.nombre_completo().touched() && frmRegistro.nombre_completo().invalid()) {
                     <mat-hint class="hint-error">
-                        @for (e of frmRegistro.nombre_completo().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        @for (e of frmRegistro.nombre_completo().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                     </mat-hint>
                 }
             </mat-form-field>
@@ -25,7 +25,7 @@
                 </select>
                 @if (frmRegistro.tipo_identificacion().touched() && frmRegistro.tipo_identificacion().invalid()) {
                     <mat-hint class="hint-error">
-                        @for (e of frmRegistro.tipo_identificacion().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        @for (e of frmRegistro.tipo_identificacion().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                     </mat-hint>
                 }
             </mat-form-field>
@@ -35,7 +35,7 @@
                        [placeholder]="formato().ejemplo">
                 @if (frmRegistro.cedula().touched() && frmRegistro.cedula().invalid()) {
                     <mat-hint class="hint-error">
-                        @for (e of frmRegistro.cedula().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        @for (e of frmRegistro.cedula().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                     </mat-hint>
                 } @else { <mat-hint>{{ objRegistro().tipo_identificacion === 'DIMEX' ? '11 o 12 dígitos, sin guiones' : '9 dígitos, sin guiones' }}</mat-hint> }
             </mat-form-field>
@@ -45,7 +45,7 @@
                 <input matInput [formField]="frmRegistro.telefono">
                 @if (frmRegistro.telefono().touched() && frmRegistro.telefono().invalid()) {
                     <mat-hint class="hint-error">
-                        @for (e of frmRegistro.telefono().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        @for (e of frmRegistro.telefono().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                     </mat-hint>
                 }
             </mat-form-field>
@@ -55,7 +55,7 @@
                 <input matInput type="email" [formField]="frmRegistro.correo">
                 @if (frmRegistro.correo().touched() && frmRegistro.correo().invalid()) {
                     <mat-hint class="hint-error">
-                        @for (e of frmRegistro.correo().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        @for (e of frmRegistro.correo().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                     </mat-hint>
                 }
             </mat-form-field>
@@ -64,7 +64,7 @@
                 <input matInput [formField]="frmRegistro.direccion">
                 @if (frmRegistro.direccion().touched() && frmRegistro.direccion().invalid()) {
                     <mat-hint class="hint-error">
-                        @for (e of frmRegistro.direccion().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        @for (e of frmRegistro.direccion().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                     </mat-hint>
                 }
             </mat-form-field>
@@ -74,7 +74,7 @@
                 <input matInput [formField]="frmRegistro.username">
                 @if (frmRegistro.username().touched() && frmRegistro.username().invalid()) {
                     <mat-hint class="hint-error">
-                        @for (e of frmRegistro.username().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        @for (e of frmRegistro.username().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                     </mat-hint>
                 } @else { <mat-hint>8 a 16 letras minúsculas o números</mat-hint> }
             </mat-form-field>
@@ -84,7 +84,7 @@
                 <input matInput type="password" [formField]="frmRegistro.password">
                 @if (frmRegistro.password().touched() && frmRegistro.password().invalid()) {
                     <mat-hint class="hint-error">
-                        @for (e of frmRegistro.password().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        @for (e of frmRegistro.password().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                     </mat-hint>
                 }
             </mat-form-field>
@@ -93,7 +93,7 @@
                 <input matInput type="password" [formField]="frmRegistro.confirmar">
                 @if (frmRegistro.confirmar().touched() && frmRegistro.confirmar().invalid()) {
                     <mat-hint class="hint-error">
-                        @for (e of frmRegistro.confirmar().errors(); track e.kind) { <span class="block">{{e.message}}</span> }
+                        @for (e of frmRegistro.confirmar().errors(); track e.kind) { {{e.message}}@if (!$last) {<br>} }
                     </mat-hint>
                 }
             </mat-form-field>
