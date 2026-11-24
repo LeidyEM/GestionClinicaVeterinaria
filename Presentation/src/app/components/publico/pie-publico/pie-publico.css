@@ -14,13 +14,15 @@
     display: grid;
     grid-template-columns: 1.4fr 1fr 1fr 1fr;
     gap: 32px;
+    align-items: start;
 }
 
 .marca img {
-    width: 170px;
-    border-radius: 18px;
+    display: block;
+    width: 120px;
+    border-radius: 14px;
     background: #fff;
-    padding: 8px;
+    padding: 6px;
 }
 
 .marca p {
@@ -33,14 +35,20 @@ h2 {
     font-weight: 600;
     font-size: 1.15rem;
     color: #fff;
-    margin-bottom: 10px;
+    line-height: 1.2;
+    margin: 0 0 4px;
 }
 
-nav,
-.columnas > div:last-child {
+/* Todas las columnas con el mismo espaciado, para que queden alineadas */
+.columnas > nav,
+.columnas > div:not(.marca) {
     display: flex;
     flex-direction: column;
     gap: 6px;
+}
+
+.columnas > div:not(.marca) p {
+    margin: 0;
 }
 
 p {
