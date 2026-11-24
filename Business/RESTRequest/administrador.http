@@ -1,0 +1,146 @@
+@host = http://localhost:9090/api
+@token = eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJjbGluaWNhLXZldGVyaW5hcmlhLWJ1c2luZXNzIiwiaWF0IjoxNzkzNzcwNjQ3LCJleHAiOjE3OTM3NzQyNDcsInN1YiI6IjEiLCJ1c2VybmFtZSI6ImFkbWluIiwicm9sX2lkIjoxLCJyb2wiOiJBZG1pbmlzdHJhZG9yIiwicGVyZmlsX2lkIjoxfQ.GoM5SRSYhg6fh7SzsP8-RxQaTjORNCGXHD0qf2Gnk5A
+
+###Usuarios (activar/desactivar, restablecer contraseña)
+GET {{host}}/usuarios/filter/0/10?rol_id=3
+Authorization: Bearer {{token}}
+###
+
+PUT {{host}}/usuarios/6
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "activo": false
+}
+###
+
+PUT {{host}}/usuarios/6
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "password": "Restablecida123*"
+}
+###
+
+###Personal
+GET {{host}}/personal
+Authorization: Bearer {{token}}
+###
+
+POST {{host}}/personal
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre_completo": "Karla Mendez Rios",
+    "cedula": "701110222",
+    "telefono": "8800-1103",
+    "correo": "karla.mendez@clinicavet.cr",
+    "username": "kmendez01",
+    "password": "Clinica123*",
+    "rol": "Recepcionista"
+}
+###
+
+###Veterinarios
+POST {{host}}/veterinarios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre_completo": "Luis Campos Urena",
+    "cedula": "702220333",
+    "especialidad": "Animales exóticos",
+    "telefono": "8800-2204",
+    "correo": "luis.campos@clinicavet.cr",
+    "username": "lcampos01",
+    "password": "Clinica123*"
+}
+###
+
+POST {{host}}/horarios-veterinario
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "veterinario_id": 4,
+    "dia_semana": 1,
+    "hora_inicio": "08:00",
+    "hora_fin": "12:00"
+}
+###
+
+POST {{host}}/ausencias-veterinario
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "veterinario_id": 1,
+    "fecha_desde": "2026-11-16",
+    "fecha_hasta": "2026-11-20",
+    "motivo": "Vacaciones"
+}
+###
+
+###Horario de la clínica, feriados y servicios
+GET {{host}}/horarios-atencion
+Authorization: Bearer {{token}}
+###
+
+POST {{host}}/feriados
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "fecha": "2026-08-15",
+    "nombre": "Día de la Madre",
+    "tipo": "Nacional",
+    "clinica_cierra": true
+}
+###
+
+POST {{host}}/servicios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre": "Corte de uñas",
+    "descripcion": "Corte y limado de uñas",
+    "precio": 3500
+}
+###
+
+PUT {{host}}/servicios/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "precio": 9000
+}
+###
+
+###Dashboard y reportes
+GET {{host}}/dashboard
+Authorization: Bearer {{token}}
+###
+
+GET {{host}}/reportes/citas-periodo?desde=2026-07-01&hasta=2026-12-31&agrupacion=mes
+Authorization: Bearer {{token}}
+###
+
+GET {{host}}/reportes/servicios?desde=2026-01-01&hasta=2026-12-31
+Authorization: Bearer {{token}}
+###
+
+GET {{host}}/reportes/ingresos-mensuales?anio=2026
+Authorization: Bearer {{token}}
+###
+
+GET {{host}}/reportes/citas-veterinario?desde=2026-01-01&hasta=2026-12-31
+Authorization: Bearer {{token}}
+###
+
+GET {{host}}/reportes/mascotas-especie
+Authorization: Bearer {{token}}

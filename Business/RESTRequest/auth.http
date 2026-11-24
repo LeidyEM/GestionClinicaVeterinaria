@@ -1,0 +1,96 @@
+@host = http://localhost:9090/api
+
+//Iniciar sesión
+//Copiar el "token" de la respuesta a la variable del rol correspondiente (ver abajo)
+
+//Este es para ingresar como administrador
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "administrador",
+    "password": "Clinica123*"
+}
+###
+
+//Este es para ingresar como recepcionista
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "recepcion",
+    "password": "Clinica123*"
+}
+###
+
+//Este es para ingresar como veterinario
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "danielamora",
+    "password": "Clinica123*"
+}
+###
+
+//Este es para ingresar como cliente
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+    "username": "marialopez",
+    "password": "NuevaClave123*"
+}
+###
+
+//Maria ahora tiene de contraseña: Maria123*
+
+
+//Registro de un cliente nuevo (público)
+//El rol Cliente se asigna solo
+POST {{host}}/auth/register
+Content-Type: application/json
+
+{
+    "nombre_completo": "Ana Solano Ruiz",
+    "cedula": "704440555",
+    "telefono": "8800-3305",
+    "correo": "ana.solano@correo.cr",
+    "direccion": "Limón centro",
+    "username": "anasolano",
+    "password": "Clinica123*"
+}
+###
+
+@token = eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJjbGluaWNhLXZldGVyaW5hcmlhLWJ1c2luZXNzIiwiaWF0IjoxNzkzNzcwMDQwLCJleHAiOjE3OTM3NzM2NDAsInN1YiI6IjYiLCJ1c2VybmFtZSI6Im1hcmlhLmxvcGV6Iiwicm9sX2lkIjo0LCJyb2wiOiJDbGllbnRlIiwicGVyZmlsX2lkIjoxfQ.Gyp4wZKUBtzjvJCUofAdk_YrProg3jRkC_tj7gBIU5M
+
+GET {{host}}/auth/me
+Authorization: Bearer {{token}}
+###
+
+//Cambiar mi contraseña (cualquier rol, solo que arriba pongo el token del usuario que quiere cambiar su contraseña)
+PUT {{host}}/auth/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "password_actual": "Clinica123*",
+    "password_nueva": "NuevaClave123*"
+}
+
+//Ahora María lopez puede iniciar sesión con la nueva contraseña (NuevaClave123*)
+
+//Renovar la sesión (igual que CitasMedicas): se envía el "tkRef" que devolvió el login.
+//El número es el id del usuario. Devuelve un token y un tkRef nuevos; el anterior deja de servir.
+PATCH {{host}}/auth/refresh-session/1
+Content-Type: application/json
+
+{
+    "tkRef": "pegue-aqui-el-tkRef"
+}
+###
+
+//Cerrar sesión: borra el tkRef guardado. Exige el token y solo cierra la sesión propia.
+DELETE {{host}}/auth/loggout/1
+Authorization: Bearer pegue-aqui-el-token
+###

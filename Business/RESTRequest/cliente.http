@@ -1,0 +1,78 @@
+@host = http://localhost:9090/api
+@token = eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJjbGluaWNhLXZldGVyaW5hcmlhLWJ1c2luZXNzIiwiaWF0IjoxNzkzODQzNTM5LCJleHAiOjE3OTM4NDcxMzksInN1YiI6IjYiLCJ1c2VybmFtZSI6Im1hcmlhLmxvcGV6Iiwicm9sX2lkIjo0LCJyb2wiOiJDbGllbnRlIiwicGVyZmlsX2lkIjoxfQ.yeo84Fce54W__4fyFukNzGxxrBHwsS2QZ_FMVPwZ2GA
+
+//Mis datos (solo puedo ver y editar los míos: teléfono, correo y dirección)
+GET {{host}}/duenos/1
+Authorization: Bearer {{token}}
+###
+
+PUT {{host}}/duenos/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "telefono": "8800-0001",
+    "direccion": "Limón centro, a la par del parque"
+}
+###
+
+//Mis mascotas
+GET {{host}}/mascotas
+Authorization: Bearer {{token}}
+###
+
+POST {{host}}/mascotas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "raza_id": 1,
+    "nombre": "Toby",
+    "sexo": "Macho"
+}
+###
+
+//Foto (en la app, tomada con la cámara)
+POST {{host}}/mascotas/1/foto
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=----clinica
+
+------clinica
+Content-Disposition: form-data; name="foto"; filename="max.jpg"
+Content-Type: image/jpeg
+
+< ./max.jpg
+------clinica--
+###
+
+//Veterinarios (solo nombre y especialidad)
+GET {{host}}/veterinarios
+Authorization: Bearer {{token}}
+###
+
+//Horas libres para mi mascota
+GET {{host}}/citas/disponibilidad?fecha=2026-11-10&mascota_id=1
+Authorization: Bearer {{token}}
+###
+
+//Agendar (veterinario opcional)
+POST {{host}}/citas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "mascota_id": 1,
+    "fecha_hora": "2026-11-17 09:00:00",
+    "motivo": "Vacuna anual"
+}
+###
+
+//Mis citas próximas y pasadas, con servicios y total
+GET {{host}}/citas/filter/0/20?orden=desc
+Authorization: Bearer {{token}}
+###
+
+//Cancelar (hasta 2 horas antes)
+//No se pueden modificar: se cancela y se agenda otra
+PUT {{host}}/citas/13/cancelar
+Authorization: Bearer {{token}}

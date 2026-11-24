@@ -1,0 +1,34 @@
+@host = http://localhost:9090/api
+@token = eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJjbGluaWNhLXZldGVyaW5hcmlhLWJ1c2luZXNzIiwiaWF0IjoxNzkzNzcwODI4LCJleHAiOjE3OTM3NzQ0MjgsInN1YiI6IjMiLCJ1c2VybmFtZSI6ImRyYS5tb3JhIiwicm9sX2lkIjozLCJyb2wiOiJWZXRlcmluYXJpbyIsInBlcmZpbF9pZCI6MX0.p4lyJkZjPVuYXyfNpsT67tImw0UuklZbfK1lKgefKmQ
+//Mi agenda (el veterinario solo ve sus citas)
+GET {{host}}/citas/filter/0/20?desde=2026-11-01&orden=asc
+Authorization: Bearer {{token}}
+###
+
+GET {{host}}/dashboard
+Authorization: Bearer {{token}}
+###
+
+//Historial de citas de una mascota (solo consulta)
+GET {{host}}/citas/mascota/1
+Authorization: Bearer {{token}}
+###
+
+//Mi horario y mis ausencias
+GET {{host}}/horarios-veterinario
+Authorization: Bearer {{token}}
+###
+
+GET {{host}}/ausencias-veterinario
+Authorization: Bearer {{token}}
+###
+
+//Atender una cita propia: estado Atendida + diagnóstico/tratamiento + servicios aplicados
+PUT {{host}}/citas/10/atender
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "observaciones": "Diagnóstico: dermatitis alérgica. Tratamiento: shampoo medicado cada 3 días.",
+    "servicios": [1, 3]
+}

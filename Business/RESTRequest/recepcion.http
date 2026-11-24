@@ -1,0 +1,114 @@
+@host = http://localhost:9090/api
+@token = eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJjbGluaWNhLXZldGVyaW5hcmlhLWJ1c2luZXNzIiwiaWF0IjoxNzkzNzcwNzcyLCJleHAiOjE3OTM3NzQzNzIsInN1YiI6IjIiLCJ1c2VybmFtZSI6InJlY2VwY2lvbiIsInJvbF9pZCI6Miwicm9sIjoiUmVjZXBjaW9uaXN0YSIsInBlcmZpbF9pZCI6Mn0.NRzZcgY_hfYMGl6WZ8bJBejr7VRzleMyuzxPmWfq3OQ
+
+### Clientes
+GET {{host}}/duenos/filter/0/10?nombre=mar
+Authorization: Bearer {{token}}
+###
+
+POST {{host}}/duenos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre_completo": "Jose Perez Vega",
+    "cedula": "703330444",
+    "telefono": "8800-3304",
+    "direccion": "Pueblo Nuevo, Limón"
+}
+###
+
+//Crearle usuario para la app
+POST {{host}}/duenos/3/usuario
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "username": "elenabrown",
+    "password": "Clinica123*"
+}
+###
+
+### Mascotas
+POST {{host}}/mascotas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "dueno_id": 1,
+    "raza_id": 1,
+    "nombre": "Toby",
+    "sexo": "Macho",
+    "fecha_nacimiento": "2024-05-20",
+    "color": "Café",
+    "peso_kg": 12.4
+}
+###
+
+### Agenda: horas libres (con veterinario opcional)
+GET {{host}}/citas/disponibilidad?fecha=2026-11-10&mascota_id=1
+Authorization: Bearer {{token}}
+###
+
+GET {{host}}/citas/disponibilidad?fecha=2026-11-10&veterinario_id=2
+Authorization: Bearer {{token}}
+###
+
+//Agendar sin veterinario: el sistema asigna el que esté libre y tenga menos citas ese día
+POST {{host}}/citas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "mascota_id": 2,
+    "fecha_hora": "2026-11-10 10:00:00",
+    "motivo": "Control de dermatitis"
+}
+###
+
+//Agendar con veterinario
+POST {{host}}/citas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "mascota_id": 3,
+    "veterinario_id": 2,
+    "fecha_hora": "2026-11-11 14:00:00",
+    "motivo": "Revisión"
+}
+###
+
+PUT {{host}}/citas/12/reprogramar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "fecha_hora": "2026-11-12 09:30:00"
+}
+###
+
+PUT {{host}}/citas/12/reasignar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "veterinario_id": 1
+}
+###
+
+PUT {{host}}/citas/12/cancelar
+Authorization: Bearer {{token}}
+###
+
+//Solo si la hora de la cita ya pasó
+PUT {{host}}/citas/10/no-asistio
+Authorization: Bearer {{token}}
+###
+
+GET {{host}}/citas/filter/0/10?desde=2026-11-01&estado=Programada&orden=asc
+Authorization: Bearer {{token}}
+###
+
+GET {{host}}/dashboard
+Authorization: Bearer {{token}}

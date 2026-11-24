@@ -1,0 +1,2213 @@
+openapi: 3.0.3
+info:
+  title: API de Ailumi Clínica Veterinaria (capa de negocio)
+  version: 1.0.0
+  description: "API REST de la capa de negocio. Todas las rutas exigen el JWT en la cabecera Authorization (Bearer), salvo las marcadas como públicas. Cada ruta indica los roles que pueden usarla. Si se crea una cita sin veterinario, la capa de negocio asigna uno de Medicina General; el médico puede remitir la mascota a un especialista al atenderla."
+servers:
+  - url: http://localhost:9090
+    description: Docker Compose local
+  - url: /
+    description: Mismo dominio (detrás del nginx de la capa de presentación)
+security:
+  - bearerAuth: []
+paths:
+  "/api/ausencias-veterinario":
+    get:
+      tags: ["ausencias-veterinario"]
+      summary: "Consultar (uno o todos)"
+      operationId: "ausenciaVeterinarioRead"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    post:
+      tags: ["ausencias-veterinario"]
+      summary: "Crear"
+      operationId: "ausenciaVeterinarioCreate"
+      description: "Roles: Administrador"
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/ausencias-veterinario/filter/{offset}/{size}":
+    get:
+      tags: ["ausencias-veterinario"]
+      summary: "Lista paginada con filtros"
+      operationId: "ausenciaVeterinarioFilter"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/ausencias-veterinario/{id}":
+    get:
+      tags: ["ausencias-veterinario"]
+      summary: "Consultar (uno o todos)"
+      operationId: "ausenciaVeterinarioReadUno"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    put:
+      tags: ["ausencias-veterinario"]
+      summary: "Actualizar"
+      operationId: "ausenciaVeterinarioUpdate"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    delete:
+      tags: ["ausencias-veterinario"]
+      summary: "Eliminar"
+      operationId: "ausenciaVeterinarioDelete"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/auth/loggout/{id}":
+    delete:
+      tags: ["auth"]
+      summary: "Cerrar sesión (borra el token de refresco)"
+      operationId: "authLoggout"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/auth/login":
+    post:
+      tags: ["auth"]
+      summary: "Iniciar sesión (devuelve token y tkRef)"
+      operationId: "authCredentials"
+      description: "Pública (no exige token)."
+      security: []
+      requestBody:
+        required: true
+        description: "Usuario y contraseña"
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoginForm'}
+      responses:
+        '200':
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Tokens'}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '429':
+          description: Demasiados intentos fallidos
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/auth/me":
+    get:
+      tags: ["auth"]
+      summary: "Datos de la sesión actual"
+      operationId: "authMe"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/auth/password":
+    put:
+      tags: ["auth"]
+      summary: "Cambiar la contraseña propia"
+      operationId: "authPassword"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      requestBody:
+        required: true
+        description: "Contraseña actual y nueva"
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CambioPassword'}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/auth/refresh-session/{id}":
+    patch:
+      tags: ["auth"]
+      summary: "Renovar la sesión con el token de refresco"
+      operationId: "authRefreshSession"
+      description: "Pública (no exige token)."
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        description: "Token de refresco recibido al iniciar sesión"
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/TokenRefresco'}
+      responses:
+        '200':
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Tokens'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/auth/register":
+    post:
+      tags: ["auth"]
+      summary: "Registro público de clientes"
+      operationId: "authRegister"
+      description: "Pública (no exige token)."
+      security: []
+      requestBody:
+        required: true
+        description: "Datos del cliente y su cuenta"
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegistroCliente'}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/citas":
+    post:
+      tags: ["citas"]
+      summary: "Crear"
+      operationId: "citasCreate"
+      description: "Roles: Administrador, Recepcionista, Cliente"
+      requestBody:
+        required: true
+        description: "Si no se envía veterinario_id se asigna uno de Medicina General"
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CitaNueva'}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '409':
+          description: Choque de agenda o sin veterinarios disponibles
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/citas/disponibilidad":
+    get:
+      tags: ["citas"]
+      summary: "Horas libres de una fecha"
+      operationId: "citasDisponibilidad"
+      description: "Roles: Administrador, Recepcionista, Cliente"
+      parameters:
+        - name: fecha
+          in: query
+          required: true
+          schema: {type: string}
+          description: "Y-m-d"
+        - name: veterinario_id
+          in: query
+          required: false
+          schema: {type: integer}
+        - name: mascota_id
+          in: query
+          required: false
+          schema: {type: integer}
+        - name: especialidad
+          in: query
+          required: false
+          schema: {type: string}
+          description: "Sin veterinario: Medicina General o la de la remisión"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/citas/dueno/{id}":
+    get:
+      tags: ["citas"]
+      summary: "Citas de un dueño"
+      operationId: "citasReadDueno"
+      description: "Roles: Administrador, Recepcionista, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/citas/filter/{offset}/{size}":
+    get:
+      tags: ["citas"]
+      summary: "Lista paginada con filtros"
+      operationId: "citasFilter"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/citas/mascota/{id}":
+    get:
+      tags: ["citas"]
+      summary: "Citas de una mascota"
+      operationId: "citasReadMascota"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/citas/veterinario/{id}":
+    get:
+      tags: ["citas"]
+      summary: "Citas de un veterinario"
+      operationId: "citasReadVeterinario"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/citas/{id}":
+    get:
+      tags: ["citas"]
+      summary: "Consultar (uno o todos)"
+      operationId: "citasReadUno"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/citas/{id}/atender":
+    put:
+      tags: ["citas"]
+      summary: "Registrar la atención (y remisión opcional)"
+      operationId: "citasAtender"
+      description: "Roles: Administrador, Veterinario"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        description: "Observaciones, servicios y remisión opcional"
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Atencion'}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/citas/{id}/cancelar":
+    put:
+      tags: ["citas"]
+      summary: "Cancelar una cita"
+      operationId: "citasCancelar"
+      description: "Roles: Administrador, Recepcionista, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/citas/{id}/no-asistio":
+    put:
+      tags: ["citas"]
+      summary: "Marcar que no asistió"
+      operationId: "citasNoAsistio"
+      description: "Roles: Administrador, Recepcionista"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/citas/{id}/reasignar":
+    put:
+      tags: ["citas"]
+      summary: "Reasignar el veterinario"
+      operationId: "citasReasignar"
+      description: "Roles: Administrador, Recepcionista"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Reasignacion'}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '409':
+          description: Choque de agenda o sin veterinarios disponibles
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/citas/{id}/reprogramar":
+    put:
+      tags: ["citas"]
+      summary: "Reprogramar una cita"
+      operationId: "citasReprogramar"
+      description: "Roles: Administrador, Recepcionista"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Reprogramacion'}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '409':
+          description: Choque de agenda o sin veterinarios disponibles
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/dashboard":
+    get:
+      tags: ["dashboard"]
+      summary: "Consultar (uno o todos)"
+      operationId: "dashboardRead"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/duenos":
+    get:
+      tags: ["duenos"]
+      summary: "Consultar (uno o todos)"
+      operationId: "duenoRead"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    post:
+      tags: ["duenos"]
+      summary: "Crear"
+      operationId: "duenoCreate"
+      description: "Roles: Administrador, Recepcionista"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Dueno'}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/duenos/filter/{offset}/{size}":
+    get:
+      tags: ["duenos"]
+      summary: "Lista paginada con filtros"
+      operationId: "duenoFilter"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/duenos/{id}":
+    get:
+      tags: ["duenos"]
+      summary: "Consultar (uno o todos)"
+      operationId: "duenoReadUno"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    put:
+      tags: ["duenos"]
+      summary: "Actualizar"
+      operationId: "duenoUpdate"
+      description: "Roles: Administrador, Recepcionista, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Dueno'}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    delete:
+      tags: ["duenos"]
+      summary: "Eliminar"
+      operationId: "duenoDelete"
+      description: "Roles: Administrador, Recepcionista"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/duenos/{id}/usuario":
+    post:
+      tags: ["duenos"]
+      summary: "Crear la cuenta web de un dueño"
+      operationId: "duenoCreateAccount"
+      description: "Roles: Administrador, Recepcionista"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/especialidades":
+    get:
+      tags: ["especialidades"]
+      summary: "Lista fija de especialidades"
+      operationId: "veterinarioEspecialidades"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+  "/api/especies":
+    get:
+      tags: ["especies"]
+      summary: "Consultar (uno o todos)"
+      operationId: "especieRead"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    post:
+      tags: ["especies"]
+      summary: "Crear"
+      operationId: "especieCreate"
+      description: "Roles: Administrador, Recepcionista"
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/especies/filter/{offset}/{size}":
+    get:
+      tags: ["especies"]
+      summary: "Lista paginada con filtros"
+      operationId: "especieFilter"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/especies/{id}":
+    get:
+      tags: ["especies"]
+      summary: "Consultar (uno o todos)"
+      operationId: "especieReadUno"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    put:
+      tags: ["especies"]
+      summary: "Actualizar"
+      operationId: "especieUpdate"
+      description: "Roles: Administrador, Recepcionista"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    delete:
+      tags: ["especies"]
+      summary: "Eliminar"
+      operationId: "especieDelete"
+      description: "Roles: Administrador, Recepcionista"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/feriados":
+    get:
+      tags: ["feriados"]
+      summary: "Consultar (uno o todos)"
+      operationId: "feriadoRead"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    post:
+      tags: ["feriados"]
+      summary: "Crear"
+      operationId: "feriadoCreate"
+      description: "Roles: Administrador"
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/feriados/filter/{offset}/{size}":
+    get:
+      tags: ["feriados"]
+      summary: "Lista paginada con filtros"
+      operationId: "feriadoFilter"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/feriados/{id}":
+    get:
+      tags: ["feriados"]
+      summary: "Consultar (uno o todos)"
+      operationId: "feriadoReadUno"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    put:
+      tags: ["feriados"]
+      summary: "Actualizar"
+      operationId: "feriadoUpdate"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    delete:
+      tags: ["feriados"]
+      summary: "Eliminar"
+      operationId: "feriadoDelete"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/horarios-atencion":
+    get:
+      tags: ["horarios-atencion"]
+      summary: "Consultar (uno o todos)"
+      operationId: "horarioAtencionRead"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    post:
+      tags: ["horarios-atencion"]
+      summary: "Crear"
+      operationId: "horarioAtencionCreate"
+      description: "Roles: Administrador"
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/horarios-atencion/filter/{offset}/{size}":
+    get:
+      tags: ["horarios-atencion"]
+      summary: "Lista paginada con filtros"
+      operationId: "horarioAtencionFilter"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/horarios-atencion/{id}":
+    get:
+      tags: ["horarios-atencion"]
+      summary: "Consultar (uno o todos)"
+      operationId: "horarioAtencionReadUno"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    put:
+      tags: ["horarios-atencion"]
+      summary: "Actualizar"
+      operationId: "horarioAtencionUpdate"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    delete:
+      tags: ["horarios-atencion"]
+      summary: "Eliminar"
+      operationId: "horarioAtencionDelete"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/horarios-veterinario":
+    get:
+      tags: ["horarios-veterinario"]
+      summary: "Consultar (uno o todos)"
+      operationId: "horarioVeterinarioRead"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    post:
+      tags: ["horarios-veterinario"]
+      summary: "Crear"
+      operationId: "horarioVeterinarioCreate"
+      description: "Roles: Administrador"
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/horarios-veterinario/filter/{offset}/{size}":
+    get:
+      tags: ["horarios-veterinario"]
+      summary: "Lista paginada con filtros"
+      operationId: "horarioVeterinarioFilter"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/horarios-veterinario/{id}":
+    get:
+      tags: ["horarios-veterinario"]
+      summary: "Consultar (uno o todos)"
+      operationId: "horarioVeterinarioReadUno"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    put:
+      tags: ["horarios-veterinario"]
+      summary: "Actualizar"
+      operationId: "horarioVeterinarioUpdate"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    delete:
+      tags: ["horarios-veterinario"]
+      summary: "Eliminar"
+      operationId: "horarioVeterinarioDelete"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/mascotas":
+    get:
+      tags: ["mascotas"]
+      summary: "Consultar (uno o todos)"
+      operationId: "mascotaRead"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    post:
+      tags: ["mascotas"]
+      summary: "Crear"
+      operationId: "mascotaCreate"
+      description: "Roles: Administrador, Recepcionista, Cliente"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Mascota'}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/mascotas/filter/{offset}/{size}":
+    get:
+      tags: ["mascotas"]
+      summary: "Lista paginada con filtros"
+      operationId: "mascotaFilter"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/mascotas/{id}":
+    get:
+      tags: ["mascotas"]
+      summary: "Consultar (uno o todos)"
+      operationId: "mascotaReadUno"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    put:
+      tags: ["mascotas"]
+      summary: "Actualizar"
+      operationId: "mascotaUpdate"
+      description: "Roles: Administrador, Recepcionista, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Mascota'}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    delete:
+      tags: ["mascotas"]
+      summary: "Eliminar"
+      operationId: "mascotaDelete"
+      description: "Roles: Administrador, Recepcionista, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/mascotas/{id}/foto":
+    post:
+      tags: ["mascotas"]
+      summary: "Subir la foto (multipart, campo \"foto\")"
+      operationId: "mascotaUploadPhoto"
+      description: "Roles: Administrador, Recepcionista, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                foto: {type: string, format: binary}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/personal":
+    get:
+      tags: ["personal"]
+      summary: "Consultar (uno o todos)"
+      operationId: "personalRead"
+      description: "Roles: Administrador"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    post:
+      tags: ["personal"]
+      summary: "Crear"
+      operationId: "personalCreate"
+      description: "Roles: Administrador"
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/personal/filter/{offset}/{size}":
+    get:
+      tags: ["personal"]
+      summary: "Lista paginada con filtros"
+      operationId: "personalFilter"
+      description: "Roles: Administrador"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/personal/{id}":
+    get:
+      tags: ["personal"]
+      summary: "Consultar (uno o todos)"
+      operationId: "personalReadUno"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    put:
+      tags: ["personal"]
+      summary: "Actualizar"
+      operationId: "personalUpdate"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    delete:
+      tags: ["personal"]
+      summary: "Eliminar"
+      operationId: "personalDelete"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/razas":
+    get:
+      tags: ["razas"]
+      summary: "Consultar (uno o todos)"
+      operationId: "razaRead"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    post:
+      tags: ["razas"]
+      summary: "Crear"
+      operationId: "razaCreate"
+      description: "Roles: Administrador, Recepcionista"
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/razas/filter/{offset}/{size}":
+    get:
+      tags: ["razas"]
+      summary: "Lista paginada con filtros"
+      operationId: "razaFilter"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/razas/{id}":
+    get:
+      tags: ["razas"]
+      summary: "Consultar (uno o todos)"
+      operationId: "razaReadUno"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    put:
+      tags: ["razas"]
+      summary: "Actualizar"
+      operationId: "razaUpdate"
+      description: "Roles: Administrador, Recepcionista"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    delete:
+      tags: ["razas"]
+      summary: "Eliminar"
+      operationId: "razaDelete"
+      description: "Roles: Administrador, Recepcionista"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/reportes/citas-periodo":
+    get:
+      tags: ["reportes"]
+      summary: "Reporte: citas por período"
+      operationId: "reporteCitasPeriodo"
+      description: "Roles: Administrador"
+      parameters:
+        - name: desde
+          in: query
+          required: true
+          schema: {type: string}
+          description: "Y-m-d"
+        - name: hasta
+          in: query
+          required: true
+          schema: {type: string}
+          description: "Y-m-d"
+        - name: agrupacion
+          in: query
+          required: false
+          schema: {type: string}
+          description: "dia o mes"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/reportes/citas-veterinario":
+    get:
+      tags: ["reportes"]
+      summary: "Reporte: citas por veterinario"
+      operationId: "reporteCitasVeterinario"
+      description: "Roles: Administrador"
+      parameters:
+        - name: desde
+          in: query
+          required: true
+          schema: {type: string}
+        - name: hasta
+          in: query
+          required: true
+          schema: {type: string}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/reportes/ingresos-mensuales":
+    get:
+      tags: ["reportes"]
+      summary: "Reporte: ingresos por mes"
+      operationId: "reporteIngresosMensuales"
+      description: "Roles: Administrador"
+      parameters:
+        - name: anio
+          in: query
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/reportes/mascotas-especie":
+    get:
+      tags: ["reportes"]
+      summary: "Reporte: mascotas por especie"
+      operationId: "reporteMascotasEspecie"
+      description: "Roles: Administrador"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/reportes/servicios":
+    get:
+      tags: ["reportes"]
+      summary: "Reporte: servicios más solicitados"
+      operationId: "reporteServicios"
+      description: "Roles: Administrador"
+      parameters:
+        - name: desde
+          in: query
+          required: true
+          schema: {type: string}
+        - name: hasta
+          in: query
+          required: true
+          schema: {type: string}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/servicios":
+    get:
+      tags: ["servicios"]
+      summary: "Consultar (uno o todos)"
+      operationId: "servicioRead"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    post:
+      tags: ["servicios"]
+      summary: "Crear"
+      operationId: "servicioCreate"
+      description: "Roles: Administrador"
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/servicios/filter/{offset}/{size}":
+    get:
+      tags: ["servicios"]
+      summary: "Lista paginada con filtros"
+      operationId: "servicioFilter"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/servicios/{id}":
+    get:
+      tags: ["servicios"]
+      summary: "Consultar (uno o todos)"
+      operationId: "servicioReadUno"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    put:
+      tags: ["servicios"]
+      summary: "Actualizar"
+      operationId: "servicioUpdate"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    delete:
+      tags: ["servicios"]
+      summary: "Eliminar"
+      operationId: "servicioDelete"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/usuarios":
+    get:
+      tags: ["usuarios"]
+      summary: "Consultar (uno o todos)"
+      operationId: "usuariosRead"
+      description: "Roles: Administrador"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/usuarios/filter/{offset}/{size}":
+    get:
+      tags: ["usuarios"]
+      summary: "Lista paginada con filtros"
+      operationId: "usuariosFilter"
+      description: "Roles: Administrador"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/usuarios/{id}":
+    get:
+      tags: ["usuarios"]
+      summary: "Consultar (uno o todos)"
+      operationId: "usuariosReadUno"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    put:
+      tags: ["usuarios"]
+      summary: "Actualizar"
+      operationId: "usuariosUpdate"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/veterinarios":
+    get:
+      tags: ["veterinarios"]
+      summary: "Consultar (uno o todos)"
+      operationId: "veterinarioRead"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    post:
+      tags: ["veterinarios"]
+      summary: "Crear"
+      operationId: "veterinarioCreate"
+      description: "Roles: Administrador"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Veterinario'}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/veterinarios/filter/{offset}/{size}":
+    get:
+      tags: ["veterinarios"]
+      summary: "Lista paginada con filtros"
+      operationId: "veterinarioFilter"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/veterinarios/{id}":
+    get:
+      tags: ["veterinarios"]
+      summary: "Consultar (uno o todos)"
+      operationId: "veterinarioReadUno"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    put:
+      tags: ["veterinarios"]
+      summary: "Actualizar"
+      operationId: "veterinarioUpdate"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Veterinario'}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    delete:
+      tags: ["veterinarios"]
+      summary: "Eliminar"
+      operationId: "veterinarioDelete"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/uploads/mascotas/{archivo}":
+    get:
+      tags: ["archivos"]
+      summary: "Foto de una mascota"
+      operationId: "archivosMascota"
+      description: "Pública (no exige token)."
+      security: []
+      parameters:
+        - name: archivo
+          in: path
+          required: true
+          schema: {type: string}
+      responses:
+        '200':
+          description: Imagen
+          content:
+            image/jpeg: {}
+        '502': {$ref: '#/components/responses/SinDatos'}
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    NoAutenticado:
+      description: Token inválido, vencido o ausente
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    SinPermiso:
+      description: El rol no tiene permiso para esta acción
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+    Validacion:
+      description: Datos inválidos (un mensaje por campo)
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErroresValidacion'}
+    SinDatos:
+      description: La capa de datos no respondió
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Error'}
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: {type: string, example: Credenciales inválidas}
+    ErroresValidacion:
+      type: object
+      properties:
+        errors:
+          type: object
+          additionalProperties: {type: string}
+          example: {cedula: "La cédula es obligatoria: 9 dígitos sin guiones (ej. 701230456) o DIMEX de 11 a 12 dígitos."}
+    LoginForm:
+      type: object
+      required: [username, password]
+      properties:
+        username: {type: string, example: administrador}
+        password: {type: string, format: password, example: "Clave123#"}
+    TokenRefresco:
+      type: object
+      required: [tkRef]
+      properties:
+        tkRef: {type: string, description: Token de refresco}
+    Tokens:
+      type: object
+      properties:
+        token: {type: string, description: "JWT de acceso (HS256), vence en JWT_TTL segundos"}
+        tkRef: {type: string, description: "Token de refresco; en la base se guarda su SHA-256"}
+        expires_in: {type: integer, example: 3600}
+        user:
+          type: object
+          properties:
+            id: {type: integer}
+            username: {type: string}
+            rol_id: {type: integer}
+            rol: {type: string, enum: [Administrador, Recepcionista, Veterinario, Cliente]}
+            perfil_id: {type: integer, nullable: true}
+            nombre_completo: {type: string, nullable: true}
+    CambioPassword:
+      type: object
+      required: [password_actual, password_nueva]
+      properties:
+        password_actual: {type: string, format: password}
+        password_nueva: {type: string, format: password, description: "8 a 64 caracteres, mayúscula, minúscula, número y símbolo (#$@*)"}
+    Dueno:
+      type: object
+      required: [nombre_completo, cedula]
+      properties:
+        nombre_completo: {type: string, example: María López Fernández}
+        cedula: {type: string, pattern: '^(?:[1-9][0-9]{8}|[1-9][0-9]{10,11})$', example: "706780901"}
+        telefono: {type: string, pattern: '^[2-9][0-9]{3}-[0-9]{4}$', example: 8800-3301}
+        correo: {type: string, format: email}
+        direccion: {type: string, maxLength: 255}
+    RegistroCliente:
+      allOf:
+        - {$ref: '#/components/schemas/Dueno'}
+        - type: object
+          required: [username, password]
+          properties:
+            username: {type: string, pattern: '^[a-z0-9]{8,16}$'}
+            password: {type: string, format: password}
+    Veterinario:
+      type: object
+      required: [nombre_completo, cedula, especialidad, correo]
+      properties:
+        nombre_completo: {type: string}
+        cedula: {type: string, pattern: '^(?:[1-9][0-9]{8}|[1-9][0-9]{10,11})$'}
+        especialidad: {type: string, enum: [Medicina General, Cirugía, Dermatología, Cardiología, Odontología, Oftalmología, Traumatología, Animales exóticos]}
+        telefono: {type: string}
+        correo: {type: string, format: email}
+        username: {type: string}
+        password: {type: string, format: password}
+    Mascota:
+      type: object
+      required: [dueno_id, raza_id, nombre, sexo]
+      properties:
+        dueno_id: {type: integer}
+        raza_id: {type: integer}
+        nombre: {type: string}
+        sexo: {type: string, enum: [Macho, Hembra]}
+        fecha_nacimiento: {type: string, format: date}
+        color: {type: string}
+        peso_kg: {type: number}
+    CitaNueva:
+      type: object
+      required: [mascota_id, fecha_hora]
+      properties:
+        mascota_id: {type: integer}
+        veterinario_id: {type: integer, description: "Opcional. Sin él se asigna un veterinario de Medicina General (o de la especialidad de la remisión)"}
+        fecha_hora: {type: string, example: "2026-12-07 09:00:00"}
+        motivo: {type: string, maxLength: 1000}
+        cita_origen_id: {type: integer, description: "Cita atendida que tiene la remisión al especialista"}
+    Reprogramacion:
+      type: object
+      required: [fecha_hora]
+      properties:
+        fecha_hora: {type: string, example: "2026-12-08 10:30:00"}
+        veterinario_id: {type: integer}
+    Reasignacion:
+      type: object
+      required: [veterinario_id]
+      properties:
+        veterinario_id: {type: integer}
+    Atencion:
+      type: object
+      required: [observaciones]
+      properties:
+        observaciones: {type: string, minLength: 3, maxLength: 5000}
+        servicios: {type: array, items: {type: integer}}
+        especialidad_remitida: {type: string, description: "Especialidad a la que se remite (no puede ser Medicina General); vacío = sin remisión"}
+
