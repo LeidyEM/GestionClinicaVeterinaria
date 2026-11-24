@@ -1,0 +1,79 @@
+# Ailumi Clínica Veterinaria (GestionClinicaVeterinaria)
+
+Proyecto final de IF0009 Desarrollo de Software IV. Sigue la misma estructura del proyecto de clase
+**CitasMedicas**: capa de datos (Slim + Eloquent), capa de negocio (Slim + JWT), capa de presentación
+(Angular + Capacitor) y MySQL, cada una en su contenedor.
+
+```
+GestionClinicaVeterinaria/
+├─ Data/            capa de datos   (PHP 8.5, Slim 4, Eloquent)          sin puerto publicado
+├─ Business/        capa de negocio (PHP 8.5, Slim 4, Guzzle, JWT)       http://localhost:9090/api
+│  ├─ tests/        pruebas unitarias (PHPUnit)
+│  └─ public/docs/  documentación de la API (Swagger / OpenAPI)          http://localhost:9090/docs/
+├─ Presentation/    Angular 22 + Material + Capacitor (Android)          http://localhost:4201
+├─ db_dump/         scripts.sql (tablas, procedimientos, datos) y usuario_app.sql
+├─ docker-compose.yml        entorno local
+├─ docker-compose.prod.yml   producción en una VM (con Caddy y HTTPS)
+└─ render.yaml               despliegue en Render (nube)
+```
+
+## Levantar el sistema
+
+```bash
+docker compose up -d --build
+```
+
+> Si ya tenía la carpeta `mysql/` de una versión anterior, bórrela antes de levantar: la base se
+> vuelve a crear con `db_dump/scripts.sql` (ahora tiene columnas nuevas y el usuario `clinica_app`).
+
+Usuarios de prueba (contraseña `Clinica123*`): `administrador`, `recepcion`, `danielamora`
+(veterinaria de Medicina General), `andresvargas`, `sofiachaves`, `marialopez` y `carlosrojas` (clientes).
+
+## Pruebas unitarias
+
+```bash
+docker compose exec webnegocio composer test
+```
+
+## Seguridad
+
+| Control | Dónde |
+|---|---|
+| JWT HS256 (1 hora) + token de refresco (`tkRef`, 8 horas) como en CitasMedicas | `Business/src/controllers/Tokens.php`, `Auth.php` |
+| El `tkRef` se guarda como SHA-256 y se borra al cerrar sesión | `Data/src/controllers/Auth.php` |
+| Roles por ruta (401 sin token, 403 sin permiso) y datos propios para el cliente | `Business/src/Middleware/Roles.php`, controladores |
+| Máximo 5 intentos fallidos de inicio de sesión cada 15 minutos (429) | `Business/src/Services/LimiteIntentos.php` |
+| Validación en las dos capas (cédula: 9 dígitos sin guiones o DIMEX de 11–12) | `Business/src/Validators`, `Data/src/controllers` |
+| Contraseñas con `password_hash` (bcrypt) | capa de datos |
+| La capa de datos solo acepta peticiones con `X-Internal-Key` | `Data/docker-entrypoint.sh` |
+| La capa de datos no publica puerto; MySQL solo en 127.0.0.1 | `docker-compose.yml` |
+| La aplicación usa el usuario `clinica_app`, no `root` | `db_dump/usuario_app.sql` |
+| Llaves fuera de la imagen: el `.env` lo genera el entrypoint con secretos de Docker | `*/docker-entrypoint.sh`, `*.txt` |
+| CORS con lista de orígenes y cabeceras de seguridad | `Business/src/app/App.php`, `Presentation/nginx` |
+| Errores sin detalles internos | `addErrorMiddleware(false, …)` |
+
+## Citas: Medicina General y remisión
+
+Si al agendar no se elige veterinario, la capa de negocio asigna uno de **Medicina General**
+(`AgendaService::asignarVeterinario`). Al atender, el médico puede **remitir** la mascota a una
+especialidad; luego la recepción o el dueño agendan con el especialista desde la cita atendida
+(botón "Agendar con …"). La cita nueva guarda `cita_origen_id`.
+
+## App Android
+
+```bash
+cd Presentation
+pnpm install
+npx cap add android        # solo la primera vez
+pnpm run android           # compila con environment.android.ts, sincroniza y abre Android Studio
+```
+
+En el emulador la API es `http://10.0.2.2:9090/api`; en un celular físico cambie esa IP en
+`src/environments/environment.android.ts`. En la app, el botón de la cámara de cada mascota abre la
+cámara del teléfono para tomar la foto.
+
+## Despliegue en la nube
+
+- **VM con Docker** (Oracle Cloud, Google Cloud…): `cp .env.prod.example .env.prod`, editar y
+  `docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build`.
+- **Render + Aiven**: `render.yaml` crea los tres servicios; la base MySQL va en Aiven.

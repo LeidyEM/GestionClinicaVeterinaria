@@ -1,0 +1,15 @@
+mysql/
+**/vendor/
+**/node_modules/
+**/RESTRequest/*.jpg
+Presentation/dist/
+Presentation/.angular/
+Presentation/android/app/build/
+Business/.phpunit.cache/
+.env.prod
+
+# Credenciales (no subir)
+db_password.txt
+db_app_password.txt
+internal_key.txt
+jwt_key.txt
