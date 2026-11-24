@@ -84,15 +84,38 @@
 
 .cantidad {
     flex: 0 0 80px;
+    width: 80px;
+}
+
+.etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--texto);
 }
 
 .entregado {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    margin-left: auto;
     font-size: 13px;
-    white-space: nowrap;
     cursor: pointer;
+}
+
+/* Dosis: ocupa todo el ancho y crece si el texto es largo */
+.dosis {
+    width: 100%;
+    box-sizing: border-box;
+    resize: vertical;
+    min-height: 56px;
+    font-family: inherit;
+    line-height: 1.4;
+}
+
+.fila {
+    flex-wrap: wrap;
 }
 
 .nota {
