@@ -1,0 +1,7 @@
+# Proxy público con HTTPS automático (Let's Encrypt), igual que en CitasMedicas.
+# DOMAIN viene de .env.prod; si está vacío, compose pasa ":80" (solo HTTP).
+{$DOMAIN} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy webpresentacion:80
+}

@@ -1,0 +1,90 @@
+# ==========================================================================
+#  Ailumi Clínica Veterinaria - entorno local
+#    docker compose up -d --build
+#
+#  - Presentación: http://localhost:4201  (nginx reenvía /api y /uploads a la capa de negocio)
+#  - Negocio (API): http://localhost:9090/api   (también la usan ng serve y la app Android)
+#  - Datos: sin puerto publicado; solo la capa de negocio la usa por la red interna
+#  - MySQL: 127.0.0.1:3307, solo desde esta computadora (para Workbench)
+# ==========================================================================
+services:
+  db:
+    image: mysql:9.7
+    container_name: base_datos_vet
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_DATABASE: clinica_veterinaria
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - ./db_dump:/docker-entrypoint-initdb.d   # scripts.sql y usuario_app.sql (solo con ./mysql vacía)
+      - ./mysql:/var/lib/mysql
+    secrets:
+      - db_password
+      - db_app_password
+
+  webdatos:
+    container_name: web_datos_vet
+    build:
+      context: .
+      dockerfile: ./Data/Dockerfile
+    environment:
+      DB_HOST: db
+      DB_NAME: clinica_veterinaria
+      DB_USER: clinica_app                         # usuario propio, no root
+      DB_PASSWORD_FILE: /run/secrets/db_app_password
+      INTERNAL_KEY_FILE: /run/secrets/internal_key # solo acepta peticiones de la capa de negocio
+    volumes:
+      - ./Data/public:/var/www/html/public         # aquí quedan las fotos de las mascotas
+      - ./Data/src:/var/www/html/src
+    secrets:
+      - db_app_password
+      - internal_key
+    depends_on:
+      - db
+
+  webnegocio:
+    container_name: web_negocio_vet
+    build:
+      context: .
+      dockerfile: ./Business/Dockerfile
+    environment:
+      KEY_FILE: /run/secrets/jwt_key
+      INTERNAL_KEY_FILE: /run/secrets/internal_key
+      API_DATA: http://webdatos/api
+      JWT_TTL: "3600"
+      REFRESH_TTL: "28800"
+      CORS_ALLOWED_ORIGINS: http://localhost:4201,http://127.0.0.1:4201,http://localhost,https://localhost,capacitor://localhost
+    volumes:
+      - ./Business/public:/var/www/html/public
+      - ./Business/src:/var/www/html/src
+      - ./Business/tests:/var/www/html/tests
+    ports:
+      - 9090:80
+    secrets:
+      - jwt_key
+      - internal_key
+    depends_on:
+      - webdatos
+
+  webpresentacion:
+    container_name: web_presentacion_vet
+    build:
+      context: ./Presentation
+      dockerfile: Dockerfile
+    environment:
+      BUSINESS_URL: http://webnegocio
+    ports:
+      - 4201:80
+    depends_on:
+      - webnegocio
+
+secrets:
+  db_password:
+    file: ./db_password.txt
+  db_app_password:
+    file: ./db_app_password.txt
+  jwt_key:
+    file: ./jwt_key.txt
+  internal_key:
+    file: ./internal_key.txt
