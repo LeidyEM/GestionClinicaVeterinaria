@@ -32,3 +32,64 @@
 .total-anual {
     color: var(--primario);
 }
+
+/* ========= IMPRESIÓN ========= */
+.encabezado-impresion {
+    display: none;
+}
+
+@media print {
+    .no-imprimir {
+        display: none !important;
+    }
+
+    .encabezado-impresion {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+        border-bottom: 2px solid var(--primario);
+    }
+
+    .encabezado-impresion img {
+        width: 80px;
+        height: auto;
+    }
+
+    .encabezado-impresion h1 {
+        color: var(--primario);
+        font-size: 1.4rem;
+        font-weight: 700;
+    }
+
+    .nombre-clinica {
+        color: var(--primario);
+        font-weight: 600;
+    }
+
+    .generado {
+        font-size: 12px;
+        color: #666;
+    }
+
+    /* Las pestañas no se imprimen: solo el contenido de la que está abierta */
+    :host ::ng-deep .mat-mdc-tab-header {
+        display: none;
+    }
+
+    :host ::ng-deep .mat-mdc-tab-body-wrapper,
+    :host ::ng-deep .mat-mdc-tab-body-content,
+    .tabla-contenedor {
+        overflow: visible !important;
+    }
+
+    .tabla-simple tr,
+    .barra-fila {
+        break-inside: avoid;
+    }
+
+    .tabla-simple tr:hover td {
+        background: none;
+    }
+}

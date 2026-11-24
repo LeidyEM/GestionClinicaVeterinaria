@@ -1,11 +1,11 @@
 <div class="pagina">
-    <section class="encabezado">
+    <section class="encabezado no-imprimir">
         <h1>Reportes</h1>
         <p>Citas, servicios más solicitados, ingresos y carga de trabajo de la clínica.</p>
     </section>
 
     <div class="tarjeta">
-        <div class="filtros">
+        <div class="filtros no-imprimir">
             <label class="rango">Desde <input type="date" [(ngModel)]="filtro.desde"></label>
             <label class="rango">Hasta <input type="date" [(ngModel)]="filtro.hasta"></label>
             <select [(ngModel)]="filtro.agrupacion">
@@ -13,9 +13,24 @@
                 <option value="dia">Agrupar por día</option>
             </select>
             <button class="btn" (click)="consultar()"><mat-icon>query_stats</mat-icon> Consultar</button>
+            <span class="flex-1"></span>
+            <button class="btn btn-sec" (click)="imprimir()" matTooltip="Imprime o guarda en PDF el reporte de la pestaña abierta">
+                <mat-icon>print</mat-icon> Imprimir
+            </button>
         </div>
 
-        <mat-tab-group>
+        <!-- Encabezado que solo aparece en la hoja impresa -->
+        <div class="encabezado-impresion">
+            <img [src]="clinica.logo" alt="Logo de Ailumi Clínica Veterinaria">
+            <div>
+                <p class="nombre-clinica">{{clinica.nombre}} {{clinica.subtitulo}}</p>
+                <h1>{{titulos[pestana()]}}</h1>
+                @if (detalleImpresion()) { <p>{{detalleImpresion()}}</p> }
+                <p class="generado">Generado el {{fechaImpresion()}}</p>
+            </div>
+        </div>
+
+        <mat-tab-group [selectedIndex]="pestana()" (selectedIndexChange)="pestana.set($event)">
             <!-- 1) Citas por período -->
             <mat-tab label="Citas por período">
                 <div class="tabla-contenedor mt-4">
@@ -81,7 +96,7 @@
 
             <!-- 4) Ingresos mensuales (por año, no usa el rango) -->
             <mat-tab label="Ingresos mensuales">
-                <div class="filtros mt-4">
+                <div class="filtros mt-4 no-imprimir">
                     <label class="rango">Año <input type="number" class="w-28" [(ngModel)]="filtro.anio"></label>
                     <button class="btn" (click)="consultarAnio()"><mat-icon>search</mat-icon> Ver año</button>
                     <span class="flex-1"></span>

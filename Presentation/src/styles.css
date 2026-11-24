@@ -337,3 +337,51 @@ table.tabla tr.mat-mdc-row:hover {
     box-shadow: none;
     border-radius: 20px;
 }
+
+/* ========= IMPRESIÓN (se usa en Reportes) =========
+   Solo se imprime el contenido de la página: sin barra superior, menú lateral, pie ni fondo */
+@media print {
+    @page {
+        margin: 12mm;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    body::before,
+    .header,
+    .footer,
+    mat-sidenav,
+    .mat-drawer-backdrop {
+        display: none !important;
+    }
+
+    mat-sidenav-container,
+    mat-sidenav-content {
+        position: static !important;
+        overflow: visible !important;
+        height: auto !important;
+        margin-left: 0 !important;
+        background: none !important;
+    }
+
+    .pagina {
+        width: 100%;
+        max-width: none;
+        padding: 0;
+    }
+
+    .tarjeta {
+        padding: 0;
+        border-radius: 0;
+        box-shadow: none;
+        backdrop-filter: none;
+        background: #fff;
+    }
+}

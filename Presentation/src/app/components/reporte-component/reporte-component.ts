@@ -2,9 +2,11 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { DashboardService } from '../../shared/services/dashboard-service';
 import { UiService } from '../../shared/services/ui-service';
 import { ColonesPipe } from '../../shared/helpers/pipes/colones-pipe';
+import { CLINICA } from '../../shared/models/clinica';
 
 const MESES = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio',
   'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -12,7 +14,7 @@ const MESES = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio
 // Reportes del administrador: los datos salen de procedimientos almacenados de la capa de datos.
 // Las barras se dibujan con CSS (ancho proporcional al valor máximo), como en el proyecto original.
 @Component({
-  imports: [FormsModule, MatIconModule, MatTabsModule, ColonesPipe],
+  imports: [FormsModule, MatIconModule, MatTabsModule, MatTooltipModule, ColonesPipe],
   selector: 'app-reporte-component',
   styleUrl: './reporte-component.css',
   templateUrl: './reporte-component.html',
@@ -22,6 +24,15 @@ export class ReporteComponent implements OnInit {
   private readonly ui = inject(UiService);
 
   readonly meses = MESES;
+  readonly clinica = CLINICA;
+
+  // Impresión: se imprime la pestaña abierta, con el rango que realmente se consultó
+  readonly titulos = ['Citas por período', 'Servicios más solicitados', 'Citas por veterinario',
+    'Ingresos mensuales', 'Mascotas por especie'];
+  readonly pestana = signal(0);
+  readonly fechaImpresion = signal('');
+  private readonly rangoConsultado = signal({ desde: '', hasta: '', agrupacion: 'mes' });
+  private readonly anioConsultado = signal(0);
   private readonly anioActual = new Date().getFullYear();
 
   filtro = {
@@ -60,6 +71,7 @@ export class ReporteComponent implements OnInit {
       return;
     }
     const rango = { desde: this.filtro.desde, hasta: this.filtro.hasta };
+    this.rangoConsultado.set({ ...rango, agrupacion: this.filtro.agrupacion });
     this.srv.reporte('citas-periodo', { ...rango, agrupacion: this.filtro.agrupacion }).subscribe({
       next: (r) => this.citasPeriodo.set(r.data),
       error: (e) => this.ui.error(e),
@@ -75,6 +87,7 @@ export class ReporteComponent implements OnInit {
   }
 
   consultarAnio() {
+    this.anioConsultado.set(this.filtro.anio);
     this.srv.reporte('ingresos-mensuales', { anio: this.filtro.anio }).subscribe({
       next: (r) => {
         this.ingresos.set(r.data);
@@ -82,6 +95,30 @@ export class ReporteComponent implements OnInit {
       },
       error: (e) => this.ui.error(e),
     });
+  }
+
+  // Texto bajo el título de la hoja impresa, según la pestaña
+  readonly detalleImpresion = computed(() => {
+    const r = this.rangoConsultado();
+    const periodo = `Del ${this.fechaCorta(r.desde)} al ${this.fechaCorta(r.hasta)}`;
+    switch (this.pestana()) {
+      case 0: return `${periodo} · Agrupado por ${r.agrupacion === 'dia' ? 'día' : 'mes'}`;
+      case 1:
+      case 2: return periodo;
+      case 3: return `Año ${this.anioConsultado()} · Total: ${new ColonesPipe().transform(this.totalAnual())}`;
+      default: return 'Todas las mascotas registradas';
+    }
+  });
+
+  imprimir() {
+    this.fechaImpresion.set(new Date().toLocaleString('es-CR', { dateStyle: 'long', timeStyle: 'short' }));
+    // Se espera a que Angular pinte la fecha antes de abrir la ventana de impresión
+    setTimeout(() => window.print());
+  }
+
+  private fechaCorta(fecha: string): string {
+    const [a, m, d] = fecha.split('-');
+    return a && m && d ? `${d}/${m}/${a}` : fecha;
   }
 
   porcentaje(valor: unknown, maximo: number): number {
