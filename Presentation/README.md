@@ -25,6 +25,7 @@ src/
    │  ├─ citas-component    agenda / mis citas (todas las acciones de la cita)
    │  ├─ mascota-component  mascotas, foto e historial
    │  ├─ dueno-component    dueños y cuenta web
+   │  ├─ inventario-component  medicamentos: existencias, stock bajo y entradas
    │  ├─ veterinario-component, servicio-, horario-, feriado-, personal-, usuario-,
    │  ├─ catalogo-component (especies y razas), reporte-component
    │  └─ login-, registro-, perfil-, error403-, error404-component
@@ -54,9 +55,9 @@ Los datos de contacto (teléfono, correo, dirección, redes) están en
 
 | Rol | Menú |
 |---|---|
-| Administrador | Inicio (dashboard con ingresos), Citas, Dueños, Mascotas, Especies y razas, Veterinarios (con horario y ausencias), Servicios, Horario clínica, Feriados, Personal, Usuarios, Reportes |
-| Recepcionista | Inicio, Citas (agendar, reprogramar, reasignar, cancelar, no asistió), Dueños, Mascotas, Especies y razas |
-| Veterinario | Inicio, Mi agenda (atender: observaciones + servicios), Dueños y Mascotas (solo consulta) |
+| Administrador | Inicio (dashboard con ingresos), Citas, Dueños, Mascotas, Especies y razas, Veterinarios (con horario y ausencias), Servicios, Inventario (medicamentos, precios y entradas de existencias), Horario clínica, Feriados, Personal, Usuarios, Reportes |
+| Recepcionista | Inicio, Citas (agendar, reprogramar, reasignar, cancelar, no asistió), Dueños, Mascotas, Especies y razas, Inventario (solo consulta) |
+| Veterinario | Inicio, Mi agenda (atender: observaciones, servicios y receta de medicamentos), Dueños y Mascotas (solo consulta) |
 | Cliente | Inicio, Mis citas (agendar y cancelar), Mis mascotas (con foto), Mi perfil |
 
 El cliente se registra solo en **/registro** (la cuenta queda con rol Cliente).

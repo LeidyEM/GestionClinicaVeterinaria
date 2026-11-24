@@ -36,6 +36,17 @@ docker compose up -d --build
 Usuarios de prueba (contraseña `Clinica123*`): `administrador`, `recepcion`, `danielamora`
 (veterinaria de Medicina General), `andresvargas`, `sofiachaves`, `marialopez` y `carlosrojas` (clientes).
 
+## Inventario de medicamentos
+
+- `marcas`, `medicamentos` y `cita_medicamentos` (receta de cada cita) en `db_dump/scripts.sql`.
+- Al atender, el veterinario puede recetar medicamentos (opcional) con cantidad y dosis, e indicar si se
+  **entregan en la clínica** (rebajan el inventario y se cobran en la cita) o si el dueño los compra afuera.
+  La receta se guarda en una sola transacción: si algún medicamento no tiene existencias, no se guarda nada.
+- El administrador mantiene el inventario (precios, stock mínimo y entradas de existencias); recepción y
+  veterinarios lo consultan. El total de la cita y el reporte de ingresos suman servicios y medicamentos entregados.
+- Pendiente para una siguiente versión: venta de medicamentos sin cita (`ventas` y `venta_detalles`,
+  con el mismo catálogo e inventario).
+
 ## Pruebas unitarias
 
 ```bash
