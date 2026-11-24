@@ -24,6 +24,7 @@ export class FrmLogin {
 
   public mostrarError = signal('');
   public cargando = signal(false);
+  public ocultarPassword = signal(true);
 
   objLogin = signal<LoginForm>({
     username: '',

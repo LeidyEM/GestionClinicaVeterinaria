@@ -18,8 +18,13 @@
                 }
                 <mat-form-field appearance="outline" class="mt-2 mx-5">
                     <mat-label>Contraseña</mat-label>
-                    <input type="password" matInput [formField]="frmLogin.password" (focus)="mostrarError.set('')">
-                    <mat-icon matSuffix>lock</mat-icon>
+                    <input [type]="ocultarPassword() ? 'password' : 'text'" matInput [formField]="frmLogin.password" (focus)="mostrarError.set('')">
+                    <button mat-icon-button matSuffix type="button"
+                            (click)="ocultarPassword.set(!ocultarPassword())"
+                            [attr.aria-label]="ocultarPassword() ? 'Mostrar contraseña' : 'Ocultar contraseña'"
+                            [attr.aria-pressed]="!ocultarPassword()">
+                        <mat-icon>{{ ocultarPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    </button>
                 </mat-form-field>
                 @if (frmLogin.password().touched() && frmLogin.password().invalid()) {
                     @for (error of frmLogin.password().errors(); track error.kind) {
