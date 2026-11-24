@@ -478,17 +478,20 @@ JOIN (
     SELECT 'Reptil', 'Iguana'
 ) r ON r.especie = e.nombre;
 
+-- Precios en colones. Nunca por debajo de las tarifas mínimas recomendadas por el Colegio de
+-- Médicos Veterinarios de Costa Rica (vigentes desde enero 2025) y un poco más bajos que lo
+-- que cobra una clínica privada promedio, sobre todo en la GAM.
 INSERT INTO servicios (nombre, descripcion, precio) VALUES
-    ('Consulta general',      'Revisión clínica completa de la mascota',        8500.00),
-    ('Vacunación',            'Aplicación de vacuna según esquema',            12000.00),
-    ('Desparasitación',       'Tratamiento antiparasitario interno o externo',  6000.00),
-    ('Baño y peluquería',     'Baño medicado y corte de pelo',                 10000.00),
-    ('Cirugía menor',         'Procedimientos quirúrgicos ambulatorios',       45000.00),
-    ('Limpieza dental',       'Profilaxis dental con ultrasonido',             30000.00),
-    ('Examen de laboratorio', 'Hemograma y química sanguínea',                 18000.00),
-    ('Esterilización',        'Castración u ovariohisterectomía',              55000.00),
-    ('Radiografía',           'Estudio radiográfico digital',                  25000.00),
-    ('Microchip',             'Implante e inscripción de microchip',           15000.00);
+    ('Consulta general',      'Revisión clínica completa de la mascota',        22000.00),
+    ('Vacunación',            'Vacuna múltiple o antirrábica según esquema',    20000.00),
+    ('Desparasitación',       'Tratamiento antiparasitario interno o externo',   8000.00),
+    ('Baño y peluquería',     'Baño medicado y corte de pelo',                  14000.00),
+    ('Cirugía menor',         'Procedimientos quirúrgicos ambulatorios',        55000.00),
+    ('Limpieza dental',       'Profilaxis dental con ultrasonido',              50000.00),
+    ('Examen de laboratorio', 'Hemograma y química sanguínea',                  72000.00),
+    ('Esterilización',        'Castración u ovariohisterectomía',               68000.00),
+    ('Radiografía',           'Estudio radiográfico digital',                   40000.00),
+    ('Microchip',             'Implante e inscripción de microchip',            20000.00);
 
 INSERT INTO duenos (usuario_id, nombre_completo, cedula, telefono, correo, direccion) VALUES
     (6,    'María López Fernández', '706780901', '8800-3301', 'maria.lopez@correo.cr',  'Limón centro, 200 m norte del Parque Vargas'),
@@ -524,10 +527,10 @@ INSERT INTO citas (mascota_id, veterinario_id, fecha_hora, motivo, estado, obser
     (3, 2, '2026-11-05 14:30:00', 'Control posoperatorio',     'Programada', NULL);
 
 INSERT INTO cita_servicios (cita_id, servicio_id, precio_cobrado) VALUES
-    (1, 1, 8500.00),  (1, 2, 12000.00),
-    (2, 1, 8500.00),  (2, 3, 6000.00),
-    (3, 1, 8500.00),  (3, 9, 25000.00),
-    (5, 1, 8500.00),
-    (7, 6, 30000.00),
-    (8, 1, 8500.00),
-    (9, 7, 18000.00), (9, 8, 55000.00);
+    (1, 1, 22000.00), (1, 2, 20000.00),
+    (2, 1, 22000.00), (2, 3, 8000.00),
+    (3, 1, 22000.00), (3, 9, 40000.00),
+    (5, 1, 22000.00),
+    (7, 6, 50000.00),
+    (8, 1, 22000.00),
+    (9, 7, 72000.00), (9, 8, 68000.00);
