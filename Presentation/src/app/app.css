@@ -64,11 +64,11 @@
 }
 
 .saludo-icono {
-    width: 56px;
-    height: 56px;
+    width: 96px;
+    height: 96px;
     border-radius: 50%;
     object-fit: cover;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
 }
 
 .saludo small {
