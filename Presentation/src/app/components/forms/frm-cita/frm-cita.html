@@ -1,0 +1,92 @@
+<h2 mat-dialog-title class="titulo">
+    <img src="imagenes/cita.jpg" alt="" class="icono">
+    {{reprogramando ? 'Reprogramar cita de ' + data.cita?.mascota
+      : remision ? 'Cita con ' + especialidad + ' para ' + remision.mascota : 'Agendar cita'}}
+</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    <div class="grid gap-1 pt-3">
+        @if (remision) {
+            <p class="aviso">Remisión de la cita #{{remision.cita_origen_id}}: {{remision.mascota}} debe ser atendida en {{especialidad}}.</p>
+        }
+        @if (!reprogramando && !remision) {
+            <mat-form-field appearance="outline">
+                <mat-label>Mascota</mat-label>
+                <select matNativeControl [ngModel]="mascotaId()" (ngModelChange)="cambiar('mascota', $event)">
+                    <option value="">Seleccione…</option>
+                    @for (m of mascotas(); track m.id) {
+                        <option [value]="m.id">{{m.nombre}} ({{m.especie}}){{m.dueno ? ' — ' + m.dueno : ''}}</option>
+                    }
+                </select>
+                @if (!mascotas().length) { <mat-hint>Primero registre una mascota.</mat-hint> }
+            </mat-form-field>
+        }
+
+        <mat-form-field appearance="outline">
+            <mat-label>Veterinario</mat-label>
+            <select matNativeControl [ngModel]="veterinarioId()" (ngModelChange)="cambiar('veterinario', $event)">
+                @if (!reprogramando) { <option value="">Cualquier veterinario de {{especialidad}}</option> }
+                @for (v of veterinarios(); track v.id) {
+                    <option [value]="v.id">{{v.nombre_completo}} — {{v.especialidad}}</option>
+                }
+            </select>
+            @if (!reprogramando && !remision && !veterinarioId()) {
+                <mat-hint>Se asigna un médico general; si hace falta, él la remite al especialista.</mat-hint>
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+            <mat-label>Fecha</mat-label>
+            <input matInput type="date" [min]="hoy" [ngModel]="fecha()" (ngModelChange)="cambiar('fecha', $event)">
+            <mat-hint>Lunes a sábado. Domingos y feriados la clínica está cerrada.</mat-hint>
+        </mat-form-field>
+
+        <section class="bloque-horas">
+            <h3>Horas disponibles</h3>
+            @let d = disponibilidad();
+            @if (!fecha()) {
+                <p class="vacio">Seleccione una fecha.</p>
+            } @else if (consultando()) {
+                <p class="vacio">Consultando disponibilidad…</p>
+            } @else if (d) {
+                @if (!d.abierto || !d.horas.length) {
+                    <p class="mensaje-error">{{d.motivo || 'No hay horas libres ese día. Pruebe otra fecha u otro veterinario.'}}</p>
+                } @else {
+                    <div class="horas">
+                        @for (h of horas(); track h) {
+                            @if (ocupadaPorMascota(h)) {
+                                <button type="button" class="hora ocupada" disabled
+                                    [title]="nombreMascota() + ' ya tiene una cita a esta hora'">{{h}}</button>
+                            } @else {
+                                <button type="button" class="hora" [class.seleccionada]="h === hora()"
+                                    [title]="veterinarioId() ? '' : vetsDeHora(h)" (click)="hora.set(h)">{{h}}</button>
+                            }
+                        }
+                    </div>
+                    @if (horasMascota().length) {
+                        <p class="aviso">{{nombreMascota()}} ya tiene cita este día a las {{horasMascota().join(', ')}}.
+                            Esa hora aparece tachada; elija otra.</p>
+                    }
+                    @if (hora() && !veterinarioId()) {
+                        <p class="nota">Disponible con: {{vetsDeHora(hora())}}. Se asignará uno automáticamente.</p>
+                    }
+                }
+            }
+        </section>
+
+        @if (!reprogramando) {
+            <mat-form-field appearance="outline">
+                <mat-label>Motivo de la consulta</mat-label>
+                <textarea matInput rows="3" maxlength="1000" [ngModel]="motivo()" (ngModelChange)="motivo.set($event)"></textarea>
+                <mat-hint align="end">{{motivo().length}}/1000</mat-hint>
+            </mat-form-field>
+        }
+    </div>
+</mat-dialog-content>
+<mat-divider></mat-divider>
+<mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
+    <button mat-flat-button type="button" [disabled]="!valido()" (click)="guardar()">
+        {{reprogramando ? 'Reprogramar' : 'Agendar'}}
+    </button>
+</mat-dialog-actions>

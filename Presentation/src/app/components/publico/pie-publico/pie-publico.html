@@ -1,0 +1,33 @@
+<footer class="pie">
+    <div class="columnas">
+        <div class="marca">
+            <img [src]="clinica.logo" alt="Logo de Ailumi Clínica Veterinaria">
+            <p>Atención veterinaria con cariño, en el corazón de Limón.</p>
+        </div>
+
+        <nav aria-label="Enlaces del pie de página">
+            <h2>La clínica</h2>
+            @for (s of secciones; track s.id) {
+                <a routerLink="/" [fragment]="s.id">{{s.texto}}</a>
+            }
+        </nav>
+
+        <div>
+            <h2>Contacto</h2>
+            <p>Tel. {{clinica.telefono}}</p>
+            <p>WhatsApp {{clinica.whatsapp}}</p>
+            <p>{{clinica.correo}}</p>
+        </div>
+
+        <div>
+            <h2>Clientes</h2>
+            <a routerLink="/login">Iniciar sesión</a>
+            <a routerLink="/registro">Crear una cuenta</a>
+        </div>
+    </div>
+
+    <p class="derechos">
+        © {{clinica.anio}} {{clinica.nombre}} {{clinica.subtitulo}}. Todos los derechos reservados.
+        <span>Limón, Costa Rica</span>
+    </p>
+</footer>

@@ -1,0 +1,174 @@
+<!-- Portada -->
+<section class="portada">
+    <div class="contenedor portada-grid">
+        <div class="portada-texto">
+            <h1>Cuidamos a quienes lo esperan en casa</h1>
+            <p class="entrada">
+                En {{clinica.nombre}} atendemos perros, gatos y otras mascotas en Limón centro.
+                Agende la cita en línea, escoja la hora que le sirve y llegue sin hacer fila.
+            </p>
+            <div class="portada-acciones">
+                <a routerLink="/login" class="btn btn-grande"><mat-icon>event_available</mat-icon> Agendar una cita</a>
+                <a routerLink="/registro" class="enlace-fuerte">Crear mi cuenta</a>
+            </div>
+            <ul class="datos">
+                <li><mat-icon>schedule</mat-icon> Lunes a sábado de 8:00 a. m. a 5:00 p. m.</li>
+                <li><mat-icon>stethoscope</mat-icon> Medicina general, cirugía y dermatología</li>
+                <li><mat-icon>location_on</mat-icon> A pasos del Parque Vargas</li>
+            </ul>
+        </div>
+        <div class="portada-foto">
+            <!-- <img src="imagenes/hero-mascotas.jpg" alt="Un perro golden retriever y un gato atigrado acostados juntos en la clínica"> -->
+            <img src="imagenes/animales.jpg" alt="Ilustración de un perro y un gato juntos">
+        </div>
+    </div>
+</section>
+
+<!-- Quiénes somos -->
+<section id="quienes-somos" class="seccion">
+    <div class="contenedor quienes-grid">
+        <figure class="logo-grande">
+            <img [src]="clinica.logo" alt="Logo de Ailumi Clínica Veterinaria">
+        </figure>
+        <div>
+            <h2>Quiénes somos</h2>
+            <p>
+                {{clinica.nombre}} nació en Limón con una idea sencilla: que cada mascota reciba la atención que le
+                daríamos a la nuestra. Somos un equipo de veterinarios y recepcionistas que conoce a sus pacientes
+                por nombre y explica cada diagnóstico con calma.
+            </p>
+            <p>
+                Llevamos el historial de cada mascota en un solo lugar, para que usted y el veterinario sepan
+                siempre qué vacunas, tratamientos y servicios ha recibido.
+            </p>
+            <dl class="principios">
+                <div>
+                    <dt><mat-icon>pets</mat-icon> Misión</dt>
+                    <dd>Cuidar la salud de las mascotas de Limón con atención cercana, honesta y a tiempo.</dd>
+                </div>
+                <div>
+                    <dt><mat-icon>visibility</mat-icon> Visión</dt>
+                    <dd>Ser la clínica de confianza de las familias del Caribe costarricense.</dd>
+                </div>
+                <div>
+                    <dt><mat-icon>favorite</mat-icon> Valores</dt>
+                    <dd>Cariño por los animales, respeto por su tiempo y claridad en cada cobro.</dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+</section>
+
+<!-- Servicios -->
+<section id="servicios" class="seccion seccion-lila">
+    <div class="contenedor">
+        <h2>Servicios</h2>
+        <p class="intro">El precio de cada servicio se confirma en la consulta y queda anotado en la cita.</p>
+        <ul class="servicios">
+            @for (s of servicios; track s.nombre) {
+                <li>
+                    <mat-icon>{{s.icono}}</mat-icon>
+                    <div>
+                        <h3>{{s.nombre}}</h3>
+                        <p>{{s.texto}}</p>
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
+</section>
+
+<!-- Cómo agendar: es una secuencia real, por eso va numerada -->
+<section class="seccion">
+    <div class="contenedor">
+        <h2>Agende en tres pasos</h2>
+        <ol class="pasos">
+            @for (p of pasos; track p.titulo; let i = $index) {
+                <li>
+                    <span class="numero-paso" aria-hidden="true">{{i + 1}}</span>
+                    <img [src]="p.imagen" alt="">
+                    <h3>{{p.titulo}}</h3>
+                    <p>{{p.texto}}</p>
+                </li>
+            }
+        </ol>
+        <div class="centrado">
+            <a routerLink="/registro" class="btn btn-grande"><mat-icon>person_add</mat-icon> Crear mi cuenta</a>
+        </div>
+    </div>
+</section>
+
+<!-- Ubicación y horario -->
+<section id="ubicacion" class="seccion seccion-lila">
+    <div class="contenedor ubicacion-grid">
+        <div>
+            <h2>Ubicación</h2>
+            <p class="direccion"><mat-icon>location_on</mat-icon> {{clinica.direccion}}</p>
+
+            <h3 class="subtitulo">Horario</h3>
+            <table class="horario">
+                @for (h of clinica.horario; track $index) {
+                    <tr><th scope="row">{{h.dias}}</th><td>{{h.horas}}</td></tr>
+                }
+            </table>
+            <p class="nota">También cerramos los feriados nacionales y los asuetos de Limón.</p>
+        </div>
+
+        <figure class="ubicacion-foto">
+            <img src="imagenes/edificio.jpg" alt="Fachada de la clínica Ailumi en Limón">
+        </figure>
+    </div>
+</section>
+
+<!-- Contacto y redes sociales -->
+<section id="contacto" class="banda">
+    <div class="contenedor banda-grid">
+        <div>
+            <h2>Contacto</h2>
+            <ul class="contacto">
+                <li><mat-icon>call</mat-icon> {{clinica.telefono}}</li>
+                <li><mat-icon>chat</mat-icon> WhatsApp {{clinica.whatsapp}}</li>
+                <li><mat-icon>mail</mat-icon> {{clinica.correo}}</li>
+            </ul>
+        </div>
+        <div>
+            <h2>Redes sociales</h2>
+            <ul class="redes">
+                @for (r of clinica.redes; track r.nombre) {
+                    <li>
+                        <div class="red">
+                            <span class="red-icono">
+                                @switch (r.icono) {
+                                    @case ('facebook') {
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M14 8h2V5h-2.5C11 5 10 6.6 10 8.7V10H8v3h2v7h3v-7h2.3l.4-3H13V9c0-.6.3-1 1-1z" />
+                                        </svg>
+                                    }
+                                    @case ('instagram') {
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="2" />
+                                            <circle cx="12" cy="12" r="3.6" fill="none" stroke="currentColor" stroke-width="2" />
+                                            <circle cx="17" cy="7" r="1.2" />
+                                        </svg>
+                                    }
+                                    @case ('tiktok') {
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M14 4h2.6c.3 1.9 1.6 3.2 3.4 3.4V10c-1.3 0-2.5-.4-3.4-1v6.2A5 5 0 1 1 11.6 10v2.7a2.3 2.3 0 1 0 2.4 2.3V4z" />
+                                        </svg>
+                                    }
+                                    @default {
+                                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                                            <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" />
+                                            <path d="M9 7.8c-.4 3.6 3.6 7.6 7.2 7.2l.6-1.7-2.1-1-1 .9a5 5 0 0 1-2.4-2.4l.9-1-1-2.1z" />
+                                        </svg>
+                                    }
+                                }
+                            </span>
+                            <span class="red-texto"><strong>{{r.nombre}}</strong> {{r.usuario}}</span>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</section>

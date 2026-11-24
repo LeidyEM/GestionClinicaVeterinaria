@@ -1,0 +1,57 @@
+.tarjeta-login {
+    border-radius: 20px;
+    padding-bottom: 8px;
+}
+
+.cabecera {
+    text-align: center;
+    padding: 24px 16px 4px;
+}
+
+.cabecera h2 {
+    font-family: 'Fredoka', Roboto, sans-serif;
+    color: var(--primario);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.cabecera p {
+    color: #444;
+}
+
+.logo {
+    width: 170px;
+    height: auto;
+    margin: 0 auto 4px;
+}
+
+.enlace {
+    background: none;
+    border: none;
+    color: var(--primario);
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.volver .mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+/* Botón arriba y los enlaces debajo, centrados */
+.acciones-login.mat-mdc-card-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 0 16px 16px;
+}

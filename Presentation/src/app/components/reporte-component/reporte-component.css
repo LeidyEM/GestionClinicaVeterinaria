@@ -1,0 +1,34 @@
+.rango {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--texto);
+    font-size: 14px;
+}
+
+.tabla-simple {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.tabla-simple th {
+    background: var(--primario);
+    color: #fff;
+    text-align: left;
+    padding: 8px 10px;
+    white-space: nowrap;
+}
+
+.tabla-simple td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--lila-suave);
+}
+
+.tabla-simple tr:hover td {
+    background: var(--lila-hover);
+}
+
+.total-anual {
+    color: var(--primario);
+}

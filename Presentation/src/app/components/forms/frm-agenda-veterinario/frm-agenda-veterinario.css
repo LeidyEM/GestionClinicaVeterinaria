@@ -1,0 +1,27 @@
+.titulo {
+    color: var(--primario);
+}
+
+.barra-acciones {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 16px 0 12px;
+}
+
+.lista {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.lista th {
+    background: var(--primario);
+    color: #fff;
+    text-align: left;
+    padding: 8px 10px;
+}
+
+.lista td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--lila-suave);
+}

@@ -1,0 +1,63 @@
+<div class="pagina">
+    <section class="encabezado">
+        <h1>Servicios</h1>
+        <p>Servicios que ofrece la clínica y su precio.</p>
+    </section>
+
+    <div class="tarjeta">
+        <div class="filtros">
+            <input placeholder="Buscar por nombre" [(ngModel)]="filtro.nombre" (keyup.enter)="buscar()">
+            <select [(ngModel)]="filtro.activo" (change)="buscar()">
+                <option value="">Todos</option>
+                <option value="true">Activos</option>
+                <option value="false">Inactivos</option>
+            </select>
+            <button class="btn" (click)="buscar()"><mat-icon>search</mat-icon> Buscar</button>
+            <button class="btn btn-sec" (click)="limpiar()">Limpiar</button>
+            <span class="flex-1"></span>
+            <button class="btn" (click)="nuevo()"><mat-icon>add</mat-icon> Nuevo servicio</button>
+        </div>
+
+        <div class="tabla-contenedor">
+            <table mat-table [dataSource]="datos()" class="tabla">
+                <ng-container matColumnDef="nombre">
+                    <th mat-header-cell *matHeaderCellDef>Nombre</th>
+                    <td mat-cell *matCellDef="let s">{{s.nombre}}</td>
+                </ng-container>
+                <ng-container matColumnDef="descripcion">
+                    <th mat-header-cell *matHeaderCellDef>Descripción</th>
+                    <td mat-cell *matCellDef="let s">{{s.descripcion}}</td>
+                </ng-container>
+                <ng-container matColumnDef="precio">
+                    <th mat-header-cell *matHeaderCellDef>Precio</th>
+                    <td mat-cell *matCellDef="let s">{{s.precio | colones}}</td>
+                </ng-container>
+                <ng-container matColumnDef="activo">
+                    <th mat-header-cell *matHeaderCellDef>Estado</th>
+                    <td mat-cell *matCellDef="let s">
+                        <span [class]="esActivo(s.activo) ? 'etiqueta-activo' : 'etiqueta-inactivo'">{{esActivo(s.activo) ? 'Activo' : 'Inactivo'}}</span>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="botonera">
+                    <th mat-header-cell *matHeaderCellDef class="text-center!">Acciones</th>
+                    <td mat-cell *matCellDef="let s">
+                        <div class="acciones">
+                            <button class="btn-icono btn-editar" matTooltip="Editar" (click)="editar(s)"><mat-icon>edit</mat-icon></button>
+                            <button class="btn-icono btn-alerta" [matTooltip]="esActivo(s.activo) ? 'Desactivar' : 'Activar'" (click)="cambiarEstado(s)">
+                                <mat-icon>{{esActivo(s.activo) ? 'toggle_off' : 'toggle_on'}}</mat-icon>
+                            </button>
+                            <button class="btn-icono btn-eliminar" matTooltip="Eliminar" (click)="eliminar(s)"><mat-icon>delete</mat-icon></button>
+                        </div>
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+                <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+            </table>
+            @if (!datos().length && !srv.lista.isLoading()) {
+                <p class="vacio">No hay servicios registrados con ese filtro.</p>
+            }
+        </div>
+        <mat-paginator [length]="total()" [pageSize]="size" [pageIndex]="pagina"
+            [pageSizeOptions]="[5, 10, 25]" (page)="cambiarPagina($event)"></mat-paginator>
+    </div>
+</div>

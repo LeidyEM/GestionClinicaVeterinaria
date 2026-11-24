@@ -1,0 +1,9 @@
+.formulario {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.enlace {
+    color: var(--primario);
+    text-decoration: underline;
+}

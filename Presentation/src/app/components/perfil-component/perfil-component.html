@@ -1,0 +1,58 @@
+<div class="pagina">
+    <section class="encabezado">
+        <h1>Mi perfil</h1>
+        <p>{{usuario().nombre_completo ?? usuario().username}} · {{usuario().rol}}</p>
+    </section>
+
+    <div class="grid gap-6" [class.dos-columnas]="esCliente()" [class.una-columna]="!esCliente()">
+        @if (esCliente()) {
+            <div class="tarjeta">
+                <h2>Mis datos</h2>
+                @if (misDatos(); as d) {
+                    <dl class="datos">
+                        <dt>Nombre</dt><dd>{{d.nombre_completo}}</dd>
+                        <dt>Cédula</dt><dd>{{d.cedula}}</dd>
+                        <dt>Teléfono</dt><dd>{{d.telefono || '—'}}</dd>
+                        <dt>Correo</dt><dd>{{d.correo || '—'}}</dd>
+                        <dt>Dirección</dt><dd>{{d.direccion || '—'}}</dd>
+                        <dt>Usuario</dt><dd>{{usuario().username}}</dd>
+                    </dl>
+                    <button class="btn mt-4" (click)="editarMisDatos()">
+                        <mat-icon>edit</mat-icon> Actualizar mis datos
+                    </button>
+                } @else {
+                    <p class="vacio">Cargando…</p>
+                }
+            </div>
+        }
+
+        <div class="tarjeta">
+            <h2>Cambiar contraseña</h2>
+            <form [formRoot]="frmPassword" class="flex flex-col gap-1">
+                <mat-form-field appearance="outline">
+                    <mat-label>Contraseña actual</mat-label>
+                    <input matInput type="password" [formField]="frmPassword.password_actual">
+                </mat-form-field>
+                <mat-form-field appearance="outline">
+                    <mat-label>Nueva contraseña</mat-label>
+                    <input matInput type="password" [formField]="frmPassword.password_nueva">
+                    <mat-hint>Mayúscula, minúscula, número y símbolo (#$&#64;*)</mat-hint>
+                </mat-form-field>
+                <mat-form-field appearance="outline" class="mt-2">
+                    <mat-label>Confirmar nueva contraseña</mat-label>
+                    <input matInput type="password" [formField]="frmPassword.confirmar">
+                </mat-form-field>
+                @for (campo of [frmPassword.password_actual, frmPassword.password_nueva, frmPassword.confirmar]; track $index) {
+                    @if (campo().touched() && campo().invalid()) {
+                        @for (e of campo().errors(); track e.kind) {
+                            <p class="mensaje-error">{{e.message}}</p>
+                        }
+                    }
+                }
+                <button type="submit" class="btn mt-2" [disabled]="frmPassword().invalid() || guardando()">
+                    Guardar contraseña
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

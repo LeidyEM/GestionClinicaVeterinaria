@@ -1,0 +1,10 @@
+<figure class="marco">
+    <button type="button" class="cerrar" mat-dialog-close matTooltip="Cerrar" aria-label="Cerrar">
+        <mat-icon>close</mat-icon>
+    </button>
+    <img [src]="data.url" [alt]="'Foto de ' + data.nombre">
+    <figcaption>
+        <strong>{{data.nombre}}</strong>
+        @if (data.detalle) { <span>{{data.detalle}}</span> }
+    </figcaption>
+</figure>

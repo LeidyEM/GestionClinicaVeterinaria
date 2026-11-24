@@ -1,0 +1,28 @@
+<header class="encabezado-publico">
+    <div class="barra-publica">
+        <a routerLink="/" class="marca" (click)="cerrarMenu()" [attr.aria-label]="clinica.nombre + ', ir al inicio'">
+            <img [src]="clinica.logo" alt="" class="marca-logo">
+            <span class="marca-texto">
+                <span class="marca-nombre">{{clinica.nombre}}</span>
+                <span class="marca-sub">{{clinica.subtitulo}}</span>
+            </span>
+        </a>
+
+        <button type="button" class="boton-menu" (click)="menuAbierto.set(!menuAbierto())"
+            [attr.aria-expanded]="menuAbierto()" aria-controls="nav-publica"
+            [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'">
+            <mat-icon>{{menuAbierto() ? 'close' : 'menu'}}</mat-icon>
+        </button>
+
+        <nav id="nav-publica" class="nav" [class.abierta]="menuAbierto()" aria-label="Secciones">
+            @for (s of secciones; track s.id) {
+                <a routerLink="/" [fragment]="s.id" (click)="cerrarMenu()"
+                   [class.activa]="activa() === s.id"
+                   [attr.aria-current]="activa() === s.id ? 'location' : null">{{s.texto}}</a>
+            }
+            <a routerLink="/login" class="boton-sesion" (click)="cerrarMenu()">
+                <mat-icon>login</mat-icon> Iniciar sesión
+            </a>
+        </nav>
+    </div>
+</header>

@@ -1,0 +1,48 @@
+<div class="pagina">
+    <section class="encabezado">
+        <h1>Especies y razas</h1>
+        <p>Catálogo que se usa al registrar las mascotas.</p>
+    </section>
+
+    <div class="columnas">
+        <div class="tarjeta">
+            <div class="cabecera">
+                <h2>Especies</h2>
+                <button class="btn" (click)="nuevaEspecie()"><mat-icon>add</mat-icon> Nueva</button>
+            </div>
+            <ul class="lista">
+                @for (e of especies(); track e.id) {
+                    <li [class.activa]="e.id === seleccionada()?.id" (click)="seleccionar(e)">
+                        <span>{{e.nombre}}</span>
+                        <span class="acciones">
+                            <button class="btn-icono btn-editar" matTooltip="Editar" (click)="$event.stopPropagation(); editarEspecie(e)"><mat-icon>edit</mat-icon></button>
+                            <button class="btn-icono btn-eliminar" matTooltip="Eliminar" (click)="$event.stopPropagation(); eliminarEspecie(e)"><mat-icon>delete</mat-icon></button>
+                        </span>
+                    </li>
+                } @empty {
+                    <p class="vacio">No hay especies registradas.</p>
+                }
+            </ul>
+        </div>
+
+        <div class="tarjeta">
+            <div class="cabecera">
+                <h2>Razas {{titulo() ? 'de ' + titulo() : ''}}</h2>
+                <button class="btn" [disabled]="!seleccionada()" (click)="nuevaRaza()"><mat-icon>add</mat-icon> Nueva</button>
+            </div>
+            <ul class="lista">
+                @for (r of razas(); track r.id) {
+                    <li>
+                        <span>{{r.nombre}}</span>
+                        <span class="acciones">
+                            <button class="btn-icono btn-editar" matTooltip="Editar" (click)="editarRaza(r)"><mat-icon>edit</mat-icon></button>
+                            <button class="btn-icono btn-eliminar" matTooltip="Eliminar" (click)="eliminarRaza(r)"><mat-icon>delete</mat-icon></button>
+                        </span>
+                    </li>
+                } @empty {
+                    <p class="vacio">{{seleccionada() ? 'Esta especie no tiene razas.' : 'Seleccione una especie.'}}</p>
+                }
+            </ul>
+        </div>
+    </div>
+</div>

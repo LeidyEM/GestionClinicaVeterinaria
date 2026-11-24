@@ -1,0 +1,32 @@
+<h2 mat-dialog-title class="titulo"><img src="imagenes/cita.jpg" alt="" class="icono"> Detalle de la cita</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    @if (cita(); as c) {
+        <dl class="datos">
+            <dt>Fecha y hora</dt><dd>{{c.fecha_hora | fecha}}</dd>
+            <dt>Estado</dt><dd><span [class]="claseEstado(c.estado)">{{c.estado}}</span></dd>
+            <dt>Mascota</dt><dd>{{c.mascota}}</dd>
+            <dt>Dueño</dt><dd>{{c.dueno}}</dd>
+            <dt>Veterinario</dt><dd>{{c.veterinario}}{{c.especialidad ? ' — ' + c.especialidad : ''}}</dd>
+            <dt>Motivo</dt><dd>{{c.motivo || '—'}}</dd>
+            <dt>Observaciones</dt><dd class="multilinea">{{c.observaciones || '—'}}</dd>
+            @if (c.especialidad_remitida) { <dt>Remitida a</dt><dd>{{c.especialidad_remitida}}</dd> }
+            @if (c.cita_origen_id) { <dt>Viene de</dt><dd>Remisión de la cita #{{c.cita_origen_id}}</dd> }
+        </dl>
+        @if (c.servicios?.length) {
+            <h3 class="subtitulo">Servicios</h3>
+            <table class="lista">
+                @for (s of c.servicios; track s.servicio_id) {
+                    <tr><td>{{s.servicio}}</td><td class="text-right">{{s.precio_cobrado | colones}}</td></tr>
+                }
+                <tr class="total"><td>Total</td><td class="text-right">{{c.total | colones}}</td></tr>
+            </table>
+        }
+    } @else {
+        <p class="vacio">Cargando…</p>
+    }
+</mat-dialog-content>
+<mat-divider></mat-divider>
+<mat-dialog-actions align="end">
+    <button mat-flat-button mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>

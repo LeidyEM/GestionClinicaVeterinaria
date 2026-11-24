@@ -1,0 +1,121 @@
+<div class="pagina">
+    <section class="encabezado">
+        <h1>¡Bienvenido, {{nombre()}}!</h1>
+        @if (esCliente()) {
+            <p>Administre sus mascotas y sus citas desde un solo lugar.</p>
+        } @else {
+            <p>Administra los dueños, mascotas, citas y servicios de la clínica desde un solo sistema.</p>
+        }
+    </section>
+
+    @if (!esCliente() && dashboard(); as d) {
+        <!-- Resumen del día -->
+        <section class="tarjetas mb-8">
+            <div class="card-inicio"><div class="numero">{{d.resumen_hoy.total}}</div><p>Citas hoy</p></div>
+            <div class="card-inicio"><div class="numero">{{d.resumen_hoy.programadas}}</div><p>Programadas</p></div>
+            <div class="card-inicio"><div class="numero">{{d.resumen_hoy.atendidas}}</div><p>Atendidas</p></div>
+            <div class="card-inicio"><div class="numero">{{d.resumen_hoy.canceladas + d.resumen_hoy.no_asistio}}</div><p>Canceladas / no asistió</p></div>
+        </section>
+
+        @if (esAdmin() && d.totales) {
+            <section class="tarjetas mb-8">
+                <div class="card-inicio"><div class="numero">{{d.totales.duenos}}</div><p>Dueños</p></div>
+                <div class="card-inicio"><div class="numero">{{d.totales.mascotas}}</div><p>Mascotas</p></div>
+                <div class="card-inicio"><div class="numero">{{d.totales.veterinarios_activos}}</div><p>Veterinarios activos</p></div>
+                <div class="card-inicio"><div class="numero">{{d.mes.ingresos | colones}}</div><p>Ingresos del mes ({{d.mes.citas_atendidas}} citas)</p></div>
+            </section>
+        }
+
+        <div class="grid gap-6 lg:grid-cols-2">
+            <div class="tarjeta">
+                <h2>Citas de hoy</h2>
+                @if (d.citas_hoy.length) {
+                    <div class="tabla-contenedor">
+                        <table mat-table [dataSource]="d.citas_hoy" class="tabla">
+                            <ng-container matColumnDef="hora">
+                                <th mat-header-cell *matHeaderCellDef>Hora</th>
+                                <td mat-cell *matCellDef="let c">{{c.fecha_hora | fecha:true}}</td>
+                            </ng-container>
+                            <ng-container matColumnDef="mascota">
+                                <th mat-header-cell *matHeaderCellDef>Mascota</th>
+                                <td mat-cell *matCellDef="let c">{{c.mascota}}</td>
+                            </ng-container>
+                            <ng-container matColumnDef="dueno">
+                                <th mat-header-cell *matHeaderCellDef>Dueño</th>
+                                <td mat-cell *matCellDef="let c">{{c.dueno}}</td>
+                            </ng-container>
+                            <ng-container matColumnDef="veterinario">
+                                <th mat-header-cell *matHeaderCellDef>Veterinario</th>
+                                <td mat-cell *matCellDef="let c">{{c.veterinario}}</td>
+                            </ng-container>
+                            <ng-container matColumnDef="estado">
+                                <th mat-header-cell *matHeaderCellDef>Estado</th>
+                                <td mat-cell *matCellDef="let c"><span [class]="claseEstado(c.estado)">{{c.estado}}</span></td>
+                            </ng-container>
+                            <tr mat-header-row *matHeaderRowDef="columnasHoy"></tr>
+                            <tr mat-row *matRowDef="let row; columns: columnasHoy;"></tr>
+                        </table>
+                    </div>
+                } @else {
+                    <p class="vacio">No hay citas para hoy.</p>
+                }
+            </div>
+
+            <div class="tarjeta">
+                <h2>Próximas citas</h2>
+                @for (c of d.proximas; track c.id) {
+                    <div class="proxima">
+                        <mat-icon>event</mat-icon>
+                        <div>
+                            <strong>{{c.fecha_hora | fecha}}</strong> · {{c.mascota}} ({{c.dueno}})
+                            <div class="texto-suave">{{c.veterinario}}</div>
+                        </div>
+                    </div>
+                } @empty {
+                    <p class="vacio">No hay citas programadas en los próximos días.</p>
+                }
+            </div>
+        </div>
+
+        @if (esAdmin() && d.servicios_mas_solicitados?.length) {
+            <div class="tarjeta">
+                <h2>Servicios más solicitados del mes</h2>
+                @for (s of d.servicios_mas_solicitados; track s.servicio_id) {
+                    <div class="barra-fila">
+                        <span>{{s.servicio}}</span>
+                        <div class="barra-fondo"><div class="barra" [style.width.%]="100 * s.veces_solicitado / maxServicio()"></div></div>
+                        <span>{{s.veces_solicitado}} · {{s.ingresos | colones}}</span>
+                    </div>
+                }
+            </div>
+        }
+    }
+
+    @if (esCliente()) {
+        <div class="tarjeta">
+            <h2>Mis próximas citas</h2>
+            @for (c of misCitas(); track c.id) {
+                <div class="proxima">
+                    <mat-icon>event</mat-icon>
+                    <div>
+                        <strong>{{c.fecha_hora | fecha}}</strong> · {{c.mascota}}
+                        <div class="texto-suave">Con {{c.veterinario}}</div>
+                    </div>
+                </div>
+            } @empty {
+                <p class="vacio">No tiene citas programadas.</p>
+            }
+        </div>
+    }
+
+    <!-- Accesos rápidos (tarjetas del proyecto original) -->
+    <section class="tarjetas mt-4">
+        @for (a of accesos(); track a.titulo) {
+            <div class="card-inicio" (click)="ir(a.ruta)">
+                <img [src]="'imagenes/' + a.imagen" class="icono" alt="">
+                <h3>{{a.titulo}}</h3>
+                <p>{{a.texto}}</p>
+            </div>
+        }
+    </section>
+</div>

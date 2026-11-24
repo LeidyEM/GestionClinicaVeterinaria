@@ -1,0 +1,61 @@
+<div class="pagina">
+    <section class="encabezado">
+        <h1>Dueños</h1>
+        <p>Clientes de la clínica y sus mascotas.</p>
+    </section>
+
+    <div class="tarjeta">
+        <div class="filtros">
+            <input placeholder="Nombre" [(ngModel)]="filtro.nombre_completo" (keyup.enter)="buscar()">
+            <input placeholder="Cédula" [(ngModel)]="filtro.cedula" (keyup.enter)="buscar()">
+            <input placeholder="Teléfono" [(ngModel)]="filtro.telefono" (keyup.enter)="buscar()">
+            <button class="btn" (click)="buscar()"><mat-icon>search</mat-icon> Buscar</button>
+            <button class="btn btn-sec" (click)="limpiar()">Limpiar</button>
+            <span class="flex-1"></span>
+            @if (puedeEditar()) { <button class="btn" (click)="nuevo()"><mat-icon>add</mat-icon> Nuevo dueño</button> }
+        </div>
+
+        <div class="tabla-contenedor">
+            <table mat-table [dataSource]="datos()" class="tabla">
+                <ng-container matColumnDef="nombre_completo">
+                    <th mat-header-cell *matHeaderCellDef>Nombre</th>
+                    <td mat-cell *matCellDef="let item">{{item.nombre_completo}}</td>
+                </ng-container>
+                <ng-container matColumnDef="cedula">
+                    <th mat-header-cell *matHeaderCellDef>Cédula</th>
+                    <td mat-cell *matCellDef="let item">{{item.cedula}}</td>
+                </ng-container>
+                <ng-container matColumnDef="telefono">
+                    <th mat-header-cell *matHeaderCellDef>Teléfono</th>
+                    <td mat-cell *matCellDef="let item">{{item.telefono}}</td>
+                </ng-container>
+                <ng-container matColumnDef="correo">
+                    <th mat-header-cell *matHeaderCellDef>Correo</th>
+                    <td mat-cell *matCellDef="let item">{{item.correo}}</td>
+                </ng-container>
+                <ng-container matColumnDef="username">
+                    <th mat-header-cell *matHeaderCellDef>Cuenta web</th>
+                    <td mat-cell *matCellDef="let item">{{item.username || 'Sin cuenta'}}</td>
+                </ng-container>
+                <ng-container matColumnDef="botonera">
+                    <th mat-header-cell *matHeaderCellDef class="text-center!">Acciones</th>
+                    <td mat-cell *matCellDef="let item">
+                        <div class="acciones">
+                            <button class="btn-icono btn-ver" [matTooltip]="'Ver mascotas'" (click)="verMascotas(item)"><mat-icon>pets</mat-icon></button>
+                            @if (puedeEditar()) { <button class="btn-icono btn-editar" [matTooltip]="'Editar'" (click)="editar(item)"><mat-icon>edit</mat-icon></button> }
+                            @if (puedeEditar() && !item.usuario_id) { <button class="btn-icono btn-extra" [matTooltip]="'Crear cuenta web'" (click)="crearCuenta(item)"><mat-icon>person_add</mat-icon></button> }
+                            @if (puedeEditar()) { <button class="btn-icono btn-eliminar" [matTooltip]="'Eliminar'" (click)="eliminar(item)"><mat-icon>delete</mat-icon></button> }
+                        </div>
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+                <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+            </table>
+            @if (!datos().length && !srv.lista.isLoading()) {
+                <p class="vacio">No hay registros con ese filtro.</p>
+            }
+        </div>
+        <mat-paginator [length]="total()" [pageSize]="size" [pageIndex]="pagina"
+            [pageSizeOptions]="[5, 10, 25]" (page)="cambiarPagina($event)"></mat-paginator>
+    </div>
+</div>

@@ -1,0 +1,70 @@
+.titulo {
+    color: var(--primario);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.instrucciones {
+    text-align: center;
+    color: var(--texto);
+    font-size: 14px;
+    margin: 12px 0;
+}
+
+.visor {
+    position: relative;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 16px;
+    background: var(--lila-suave);
+    cursor: grab;
+    touch-action: none;        /* el dedo mueve la foto, no la página */
+    user-select: none;
+    outline-offset: 3px;
+}
+
+.visor:active {
+    cursor: grabbing;
+}
+
+.visor:focus-visible {
+    outline: 3px solid var(--primario);
+}
+
+.visor img {
+    position: absolute;
+    max-width: none;
+    pointer-events: none;
+}
+
+/* Oscurece las esquinas y marca el círculo que se verá en la tabla */
+.guia {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 999px rgba(44, 10, 64, 0.55);
+    border: 3px solid #fff;
+    pointer-events: none;
+}
+
+.controles {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 280px;
+    margin: 16px auto 8px;
+    color: var(--primario);
+}
+
+.controles input {
+    flex: 1;
+    accent-color: var(--primario);
+}
+
+.acciones-foto {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}

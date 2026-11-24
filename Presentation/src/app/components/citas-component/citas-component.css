@@ -1,0 +1,40 @@
+.rango {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--texto);
+    font-size: 14px;
+}
+
+.motivo {
+    max-width: 260px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Botones de acciones en filas de 3 (6 botones = 3 y 3, 5 = 3 y 2).
+   Ancho = 3 botones de 34px + 2 espacios de 6px */
+.acciones {
+    width: 114px;       /* ancho fijo: la columna no puede encogerlo a 2 por fila */
+    max-width: 114px;
+    margin: 0 auto;
+}
+
+/* Con dos filas de botones la fila de la tabla crece en vez de encimarse */
+.tabla tr.mat-mdc-row {
+    height: auto;
+}
+
+.tabla td.mat-mdc-cell {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+/* Remisión a especialista, debajo del estado */
+.remision {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--primario-oscuro);
+}

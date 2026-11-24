@@ -1,0 +1,339 @@
+/* Estilos globales: diseño del proyecto original de la clínica (XAMPP)
+   adaptado a Angular Material + Tailwind, con la paleta lila del logo de Ailumi */
+
+@import 'tailwindcss';
+
+:root {
+    /* Paleta tomada del logo y los íconos (morado #66218b y lilas) */
+    --primario: #66218b;
+    --primario-oscuro: #4a1766;
+    --primario-medio: #8e4fb3;
+    --primario-claro: #e4cdf2;
+    --lila-suave: #f3e8fa;
+    --lila-hover: #f9f3fd;
+    --acento: #b591c4;
+    --capa: rgba(243, 232, 250, 0.45);
+    --texto: #4a4152;
+}
+
+html, body {
+    font-family: Roboto, Arial, sans-serif;
+}
+
+/* Necesario para que el encabezado público quede fijo (sticky) */
+app-root {
+    display: block;
+}
+
+/* ========= FONDO (igual que global.css) ========= */
+body {
+    background-image: url('/imagenes/fondo.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+}
+
+/* Capa translúcida lila sobre el fondo */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: var(--capa);
+    z-index: -1;
+}
+
+/* ========= CONTENEDOR DE CADA PÁGINA ========= */
+.pagina {
+    width: 95%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 0 40px;
+}
+
+.encabezado {
+    text-align: center;
+    padding: 10px 0 20px;
+}
+
+.encabezado h1 {
+    color: var(--primario);
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.encabezado p {
+    color: var(--texto);
+}
+
+/* ========= TARJETA BLANCA (formulario / contenido) ========= */
+.tarjeta {
+    padding: 24px;
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    margin-bottom: 24px;
+}
+
+.tarjeta h2 {
+    color: var(--primario);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+/* ========= TARJETAS DE INICIO (index.css) ========= */
+.tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 250px));
+    justify-content: center;
+    gap: 27px;
+}
+
+.card-inicio {
+    padding: 18px;
+    border-radius: 20px;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    transition: 0.4s;
+    cursor: pointer;
+}
+
+.card-inicio:hover {
+    transform: translateY(-10px);
+}
+
+.card-inicio .icono {
+    width: 70px;
+    height: 70px;
+    margin: 0 auto 12px;
+    object-fit: contain;
+}
+
+.card-inicio h3 {
+    color: var(--primario);
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.card-inicio p,
+.card-inicio .numero-texto {
+    color: var(--texto);
+}
+
+.numero {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primario);
+}
+
+/* ========= BOTONES (duenos.css) ========= */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border: none;
+    border-radius: 10px;
+    background: var(--primario);
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: var(--primario-oscuro);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-sec {
+    background: var(--lila-suave);
+    color: var(--primario);
+}
+
+.btn-sec:hover {
+    background: var(--primario-claro);
+}
+
+/* Botones pequeños de la tabla (iconos) */
+.btn-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.btn-icono .mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+}
+
+.btn-icono:hover {
+    filter: brightness(0.9);
+}
+
+.btn-ver { background: var(--primario-medio); }
+.btn-editar { background: var(--primario); }
+.btn-extra { background: #4f6bb8; }
+.btn-alerta { background: #e09f3e; }
+.btn-eliminar { background: #c0392b; }
+
+/* ========= FILTROS ========= */
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.filtros input,
+.filtros select {
+    padding: 10px 12px;
+    border: none;
+    border-radius: 10px;
+    outline: none;
+    background: var(--primario-claro);
+    font-size: 14px;
+}
+
+.filtros input:focus,
+.filtros select:focus {
+    outline: 2px solid var(--primario);
+}
+
+/* ========= TABLAS ========= */
+.tabla-contenedor {
+    overflow-x: auto;
+    border-radius: 12px;
+}
+
+table.tabla {
+    width: 100%;
+}
+
+table.tabla th.mat-mdc-header-cell {
+    background: var(--primario);
+    color: #fff;
+    font-weight: 700;
+}
+
+table.tabla td.mat-mdc-cell {
+    color: #333;
+}
+
+table.tabla tr.mat-mdc-row:hover {
+    background: var(--lila-hover);
+}
+
+.acciones {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.vacio {
+    text-align: center;
+    padding: 24px;
+    color: #777;
+}
+
+/* ========= ESTADOS DE CITA ========= */
+.estado {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.estado-Programada { background: #e3f2fd; color: #1565c0; }
+.estado-Atendida { background: #e8f5e9; color: #2e7d32; }
+.estado-Cancelada { background: #fdecea; color: #c62828; }
+.estado-No { background: #fff3e0; color: #e65100; }
+
+.etiqueta-activo { color: #2e7d32; font-weight: 700; }
+.etiqueta-inactivo { color: #c62828; font-weight: 700; }
+
+/* ========= REPORTES: barras horizontales ========= */
+.barra-fila {
+    display: grid;
+    grid-template-columns: 180px 1fr 110px;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.barra-fondo {
+    background: var(--lila-suave);
+    border-radius: 6px;
+    height: 18px;
+    overflow: hidden;
+}
+
+.barra {
+    background: var(--primario);
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.4s;
+}
+
+/* ========= HORAS DISPONIBLES ========= */
+.horas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hora {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--primario);
+    background: #fff;
+    color: var(--primario);
+    cursor: pointer;
+}
+
+.hora.seleccionada {
+    background: var(--primario);
+    color: #fff;
+}
+
+.foto-mascota {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--primario-claro);
+}
+
+.mensaje-error {
+    color: #c62828;
+    font-size: 13px;
+}
+
+/* Diálogo de la foto en grande: sin relleno, solo la tarjeta de la foto */
+.dialogo-foto .mat-mdc-dialog-surface {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 20px;
+}

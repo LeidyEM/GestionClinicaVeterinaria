@@ -1,0 +1,37 @@
+// Tema de Angular Material en morado/lila, los colores del logo de Ailumi (#66218b)
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$violet-palette,
+        tertiary: mat.$magenta-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+
+  // Ajuste fino al morado exacto del logo (botones, campos, pestañas, paginador…)
+  @include mat.theme-overrides(
+    (
+      primary: #66218b,
+      on-primary: #ffffff,
+      primary-container: #f0dbff,
+      on-primary-container: #2c0a40,
+      secondary-container: #ecdcf5,
+      on-secondary-container: #3d1f4f,
+      surface-tint: #66218b,
+    )
+  );
+}
+
+body {
+  color-scheme: light;
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}

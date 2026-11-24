@@ -1,0 +1,53 @@
+import { User } from './User';
+
+// Respuesta de POST /auth/login y de PATCH /auth/refresh-session/{id}
+export interface IToken {
+    token: string;
+    tkRef: string;          // token de refresco
+    expires_in: number;
+    user: User;
+}
+
+export interface LoginForm {
+    username: string;
+    password: string;
+}
+
+export interface Paginacion {
+    offset: number;
+    limit: number;
+    total: number;
+}
+
+export interface RespuestaLista<T> {
+    data: T[];
+    pagination?: Paginacion;
+}
+
+export interface Respuesta<T> {
+    data: T;
+    message?: string;
+}
+
+export type Parametros = Record<string, string | number | boolean | null | undefined>;
+
+// Configuración de un campo del formulario genérico (FrmGenerico)
+export interface Opcion {
+    valor: string | number;
+    texto: string;
+}
+
+export interface CampoForm {
+    nombre: string;
+    etiqueta: string;
+    tipo: 'text' | 'email' | 'password' | 'number' | 'date' | 'time' | 'textarea' | 'select' | 'checkbox';
+    requerido?: boolean;
+    max?: number;              // máximo de caracteres
+    patron?: RegExp;
+    mensajePatron?: string;
+    opciones?: Opcion[];       // para select
+    numerico?: boolean;        // el valor del select se envía como número
+    soloCrear?: boolean;       // solo se muestra al crear (usuario, contraseña…)
+    porDefecto?: string | number | boolean;
+    ayuda?: string;
+}

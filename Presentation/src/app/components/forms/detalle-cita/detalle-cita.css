@@ -1,0 +1,48 @@
+.titulo {
+    color: var(--primario);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.icono {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.datos {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 6px 12px;
+    margin-top: 12px;
+}
+
+.datos dt {
+    font-weight: 700;
+    color: var(--primario);
+}
+
+.multilinea {
+    white-space: pre-line;
+}
+
+.subtitulo {
+    color: var(--primario);
+    font-weight: 700;
+    margin: 16px 0 6px;
+}
+
+.lista {
+    width: 100%;
+}
+
+.lista td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--lila-suave);
+}
+
+.lista .total td {
+    font-weight: 700;
+    color: var(--primario);
+}

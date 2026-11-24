@@ -1,0 +1,40 @@
+<h2 mat-dialog-title class="titulo"><mat-icon>crop</mat-icon> Acomodar la foto de {{data.nombre}}</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    @if (error()) {
+        <p class="mensaje-error text-center py-6">{{error()}}</p>
+    } @else {
+        <p class="instrucciones">Arrastre la foto para centrar a su mascota y use el zoom para acercarla.</p>
+
+        <div class="visor" tabindex="0" role="img" [attr.aria-label]="'Vista previa de la foto de ' + data.nombre"
+            [style.width.px]="visor" [style.height.px]="visor"
+            (pointerdown)="iniciarArrastre($event)" (pointermove)="arrastrar($event)"
+            (pointerup)="terminarArrastre()" (pointercancel)="terminarArrastre()"
+            (wheel)="rueda($event)" (keydown)="teclado($event)">
+            @if (src()) {
+                <img [src]="src()" alt="" draggable="false"
+                    [style.width.px]="anchoVisible()" [style.height.px]="altoVisible()"
+                    [style.left.px]="izquierda()" [style.top.px]="arriba()">
+            }
+            <!-- Guía circular: así se verá en la lista -->
+            <div class="guia"></div>
+        </div>
+
+        <div class="controles">
+            <mat-icon>zoom_out</mat-icon>
+            <input type="range" min="1" max="3" step="0.01" aria-label="Zoom"
+                [value]="zoom()" (input)="cambiarZoom(+$any($event.target).value)">
+            <mat-icon>zoom_in</mat-icon>
+        </div>
+
+        <div class="acciones-foto">
+            <button type="button" class="btn btn-sec" (click)="girar()"><mat-icon>rotate_right</mat-icon> Girar</button>
+            <button type="button" class="btn btn-sec" (click)="centrar()"><mat-icon>center_focus_strong</mat-icon> Centrar</button>
+        </div>
+    }
+</mat-dialog-content>
+<mat-divider></mat-divider>
+<mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="null">Cancelar</button>
+    <button mat-flat-button type="button" [disabled]="!src()" (click)="guardar()">Guardar foto</button>
+</mat-dialog-actions>

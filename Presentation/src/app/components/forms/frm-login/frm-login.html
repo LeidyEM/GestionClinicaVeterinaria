@@ -1,0 +1,47 @@
+<form [formRoot]="frmLogin">
+    <mat-card class="tarjeta-login">
+        <div class="cabecera">
+            <img src="imagenes/logo.jpeg" alt="Ailumi Clínica Veterinaria" class="logo">
+            <h2>Iniciar sesión</h2>
+        </div>
+        <mat-card-content>
+            <div class="flex flex-col">
+                <mat-form-field appearance="outline" class="mt-4 mx-5">
+                    <mat-label>Usuario</mat-label>
+                    <input type="text" matInput [formField]="frmLogin.username" (focus)="mostrarError.set('')">
+                    <mat-icon matSuffix>person</mat-icon>
+                </mat-form-field>
+                @if (frmLogin.username().touched() && frmLogin.username().invalid()) {
+                    @for (error of frmLogin.username().errors(); track error.kind) {
+                        <p class="mensaje-error ml-5">{{error.message}}</p>
+                    }
+                }
+                <mat-form-field appearance="outline" class="mt-2 mx-5">
+                    <mat-label>Contraseña</mat-label>
+                    <input type="password" matInput [formField]="frmLogin.password" (focus)="mostrarError.set('')">
+                    <mat-icon matSuffix>lock</mat-icon>
+                </mat-form-field>
+                @if (frmLogin.password().touched() && frmLogin.password().invalid()) {
+                    @for (error of frmLogin.password().errors(); track error.kind) {
+                        <p class="mensaje-error ml-5">{{error.message}}</p>
+                    }
+                }
+            </div>
+            @if (mostrarError()) {
+                <p class="mensaje-error text-center">{{mostrarError()}}</p>
+            }
+        </mat-card-content>
+
+        <mat-card-actions class="acciones-login">
+            <button type="submit" class="btn w-[85%]" [disabled]="frmLogin().invalid() || cargando()">
+                {{ cargando() ? 'Ingresando…' : 'Iniciar sesión' }}
+            </button>
+            <button type="button" class="enlace" (click)="irARegistro()">
+                ¿Es cliente nuevo? Regístrese aquí
+            </button>
+            <button type="button" class="enlace volver" (click)="irAInicio()">
+                <mat-icon>arrow_back</mat-icon> Volver a la página de inicio
+            </button>
+        </mat-card-actions>
+    </mat-card>
+</form>

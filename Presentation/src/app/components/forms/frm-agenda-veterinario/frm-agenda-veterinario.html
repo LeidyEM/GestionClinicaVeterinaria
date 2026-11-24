@@ -1,0 +1,62 @@
+<h2 mat-dialog-title class="titulo">Agenda de {{data.veterinario.nombre_completo}}</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    <mat-tab-group>
+        <mat-tab label="Horario semanal">
+            <div class="barra-acciones">
+                <button class="btn" (click)="nuevoHorario()"><mat-icon>add</mat-icon> Agregar bloque</button>
+                @if (!horarios().length) {
+                    <button class="btn btn-sec" (click)="horarioBase()"><mat-icon>auto_fix_high</mat-icon> Horario base</button>
+                }
+            </div>
+            @if (horarios().length) {
+                <table class="lista">
+                    <thead><tr><th>Día</th><th>Desde</th><th>Hasta</th><th></th></tr></thead>
+                    <tbody>
+                        @for (h of horarios(); track h.id) {
+                            <tr>
+                                <td>{{dias[h.dia_semana]}}</td>
+                                <td>{{h.hora_inicio.slice(0, 5)}}</td>
+                                <td>{{h.hora_fin.slice(0, 5)}}</td>
+                                <td class="text-right">
+                                    <button class="btn-icono btn-eliminar" matTooltip="Eliminar" (click)="eliminarHorario(h)"><mat-icon>delete</mat-icon></button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            } @else {
+                <p class="vacio">Este veterinario aún no tiene horario: no aparecerá al agendar citas.</p>
+            }
+        </mat-tab>
+
+        <mat-tab label="Ausencias">
+            <div class="barra-acciones">
+                <button class="btn" (click)="nuevaAusencia()"><mat-icon>event_busy</mat-icon> Registrar ausencia</button>
+            </div>
+            @if (ausencias().length) {
+                <table class="lista">
+                    <thead><tr><th>Desde</th><th>Hasta</th><th>Motivo</th><th></th></tr></thead>
+                    <tbody>
+                        @for (a of ausencias(); track a.id) {
+                            <tr>
+                                <td>{{a.fecha_desde | fecha}}</td>
+                                <td>{{a.fecha_hasta | fecha}}</td>
+                                <td>{{a.motivo}}</td>
+                                <td class="text-right">
+                                    <button class="btn-icono btn-eliminar" matTooltip="Eliminar" (click)="eliminarAusencia(a)"><mat-icon>delete</mat-icon></button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            } @else {
+                <p class="vacio">Sin ausencias registradas.</p>
+            }
+        </mat-tab>
+    </mat-tab-group>
+</mat-dialog-content>
+<mat-divider></mat-divider>
+<mat-dialog-actions align="end">
+    <button mat-flat-button mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>

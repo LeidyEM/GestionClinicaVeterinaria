@@ -1,0 +1,61 @@
+<div class="pagina">
+    <section class="encabezado">
+        <h1>Usuarios</h1>
+        <p>Cuentas de acceso: activar, desactivar y restablecer contraseñas.</p>
+    </section>
+
+    <div class="tarjeta">
+        <div class="filtros">
+            <input placeholder="Usuario" [(ngModel)]="filtro.username" (keyup.enter)="buscar()">
+            <select [(ngModel)]="filtro.rol_id" (change)="buscar()">
+                <option value="">Todos los roles</option>
+                <option value="1">Administrador</option>
+                <option value="2">Recepcionista</option>
+                <option value="3">Veterinario</option>
+                <option value="4">Cliente</option>
+            </select>
+            <select [(ngModel)]="filtro.activo" (change)="buscar()">
+                <option value="">Todos</option>
+                <option value="true">Activos</option>
+                <option value="false">Inactivos</option>
+            </select>
+            <button class="btn" (click)="buscar()"><mat-icon>search</mat-icon> Buscar</button>
+            <button class="btn btn-sec" (click)="limpiar()">Limpiar</button>
+            <span class="flex-1"></span>
+
+        </div>
+
+        <div class="tabla-contenedor">
+            <table mat-table [dataSource]="datos()" class="tabla">
+                <ng-container matColumnDef="username">
+                    <th mat-header-cell *matHeaderCellDef>Usuario</th>
+                    <td mat-cell *matCellDef="let item">{{item.username}}</td>
+                </ng-container>
+                <ng-container matColumnDef="rol">
+                    <th mat-header-cell *matHeaderCellDef>Rol</th>
+                    <td mat-cell *matCellDef="let item">{{item.rol}}</td>
+                </ng-container>
+                <ng-container matColumnDef="activo">
+                    <th mat-header-cell *matHeaderCellDef>Estado</th>
+                    <td mat-cell *matCellDef="let item"><span [class]="esActivo(item.activo) ? 'etiqueta-activo' : 'etiqueta-inactivo'">{{esActivo(item.activo) ? 'Activo' : 'Inactivo'}}</span></td>
+                </ng-container>
+                <ng-container matColumnDef="botonera">
+                    <th mat-header-cell *matHeaderCellDef class="text-center!">Acciones</th>
+                    <td mat-cell *matCellDef="let item">
+                        <div class="acciones">
+                            <button class="btn-icono btn-extra" [matTooltip]="'Restablecer contraseña'" (click)="editar(item)"><mat-icon>key</mat-icon></button>
+                            <button class="btn-icono btn-alerta" [matTooltip]="esActivo(item.activo) ? 'Desactivar cuenta' : 'Activar cuenta'" (click)="cambiarEstado(item)"><mat-icon>{{esActivo(item.activo) ? 'person_off' : 'person_check'}}</mat-icon></button>
+                        </div>
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+                <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+            </table>
+            @if (!datos().length && !srv.lista.isLoading()) {
+                <p class="vacio">No hay registros con ese filtro.</p>
+            }
+        </div>
+        <mat-paginator [length]="total()" [pageSize]="size" [pageIndex]="pagina"
+            [pageSizeOptions]="[5, 10, 25]" (page)="cambiarPagina($event)"></mat-paginator>
+    </div>
+</div>

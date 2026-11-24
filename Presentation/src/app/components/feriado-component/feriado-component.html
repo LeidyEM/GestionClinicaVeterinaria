@@ -1,0 +1,58 @@
+<div class="pagina">
+    <section class="encabezado">
+        <h1>Feriados</h1>
+        <p>Feriados de Costa Rica y asuetos de Limón. Los días en que la clínica cierra no se pueden agendar citas.</p>
+    </section>
+
+    <div class="tarjeta">
+        <div class="filtros">
+            <input type="number" placeholder="Año" [(ngModel)]="filtro.anio" (keyup.enter)="buscar()" class="w-28">
+            <select [(ngModel)]="filtro.tipo" (change)="buscar()">
+                <option value="">Todos los tipos</option>
+                <option value="Nacional">Nacional</option>
+                <option value="Asueto Limón">Asueto Limón</option>
+            </select>
+            <button class="btn" (click)="buscar()"><mat-icon>search</mat-icon> Buscar</button>
+            <button class="btn btn-sec" (click)="limpiar()">Limpiar</button>
+            <span class="flex-1"></span>
+            <button class="btn" (click)="nuevo()"><mat-icon>add</mat-icon> Nuevo feriado</button>
+        </div>
+
+        <div class="tabla-contenedor">
+            <table mat-table [dataSource]="datos()" class="tabla">
+                <ng-container matColumnDef="fecha">
+                    <th mat-header-cell *matHeaderCellDef>Fecha</th>
+                    <td mat-cell *matCellDef="let item">{{item.fecha | fecha}}</td>
+                </ng-container>
+                <ng-container matColumnDef="nombre">
+                    <th mat-header-cell *matHeaderCellDef>Feriado</th>
+                    <td mat-cell *matCellDef="let item">{{item.nombre}}</td>
+                </ng-container>
+                <ng-container matColumnDef="tipo">
+                    <th mat-header-cell *matHeaderCellDef>Tipo</th>
+                    <td mat-cell *matCellDef="let item">{{item.tipo}}</td>
+                </ng-container>
+                <ng-container matColumnDef="clinica_cierra">
+                    <th mat-header-cell *matHeaderCellDef>Clínica</th>
+                    <td mat-cell *matCellDef="let item"><span [class]="esActivo(item.clinica_cierra) ? 'etiqueta-inactivo' : 'etiqueta-activo'">{{esActivo(item.clinica_cierra) ? 'Cerrada' : 'Abierta'}}</span></td>
+                </ng-container>
+                <ng-container matColumnDef="botonera">
+                    <th mat-header-cell *matHeaderCellDef class="text-center!">Acciones</th>
+                    <td mat-cell *matCellDef="let item">
+                        <div class="acciones">
+                            <button class="btn-icono btn-editar" [matTooltip]="'Editar'" (click)="editar(item)"><mat-icon>edit</mat-icon></button>
+                            <button class="btn-icono btn-eliminar" [matTooltip]="'Eliminar'" (click)="eliminar(item)"><mat-icon>delete</mat-icon></button>
+                        </div>
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+                <tr mat-row *matRowDef="let row; columns: columnas;"></tr>
+            </table>
+            @if (!datos().length && !srv.lista.isLoading()) {
+                <p class="vacio">No hay registros con ese filtro.</p>
+            }
+        </div>
+        <mat-paginator [length]="total()" [pageSize]="size" [pageIndex]="pagina"
+            [pageSizeOptions]="[5, 10, 25]" (page)="cambiarPagina($event)"></mat-paginator>
+    </div>
+</div>

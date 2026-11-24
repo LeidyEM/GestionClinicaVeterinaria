@@ -1,0 +1,53 @@
+.titulo {
+    color: var(--primario);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.icono {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.resumen {
+    margin: 4px 0;
+    color: var(--texto);
+}
+
+.subtitulo {
+    color: var(--primario);
+    font-weight: 700;
+    margin: 8px 0;
+}
+
+.servicios {
+    display: grid;
+    gap: 4px;
+}
+
+.servicio {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.servicio:hover {
+    background: var(--lila-hover);
+}
+
+.precio {
+    color: var(--texto);
+}
+
+.total {
+    text-align: right;
+    font-weight: 700;
+    color: var(--primario);
+    margin-top: 12px;
+}

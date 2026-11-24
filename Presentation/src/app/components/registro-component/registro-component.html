@@ -1,0 +1,84 @@
+<div class="pagina">
+    <section class="encabezado">
+        <h1>Registro de clientes</h1>
+        <p>Cree su cuenta para registrar a sus mascotas y agendar citas sin ir a la clínica.</p>
+    </section>
+
+    <div class="tarjeta formulario">
+        <form [formRoot]="frmRegistro" class="grid gap-1 md:grid-cols-2 md:gap-x-4">
+            <mat-form-field appearance="outline" class="md:col-span-2">
+                <mat-label>Nombre completo</mat-label>
+                <input matInput [formField]="frmRegistro.nombre_completo">
+            </mat-form-field>
+            @if (frmRegistro.nombre_completo().touched() && frmRegistro.nombre_completo().invalid()) {
+                @for (e of frmRegistro.nombre_completo().errors(); track e.kind) {
+                    <p class="mensaje-error md:col-span-2">{{e.message}}</p>
+                }
+            }
+
+            <mat-form-field appearance="outline">
+                <mat-label>Cédula</mat-label>
+                <input matInput [formField]="frmRegistro.cedula" inputmode="numeric" placeholder="701230456">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+                <mat-label>Teléfono (####-####)</mat-label>
+                <input matInput [formField]="frmRegistro.telefono">
+            </mat-form-field>
+            @for (campo of [frmRegistro.cedula, frmRegistro.telefono]; track $index) {
+                @if (campo().touched() && campo().invalid()) {
+                    @for (e of campo().errors(); track e.kind) {
+                        <p class="mensaje-error md:col-span-2">{{e.message}}</p>
+                    }
+                }
+            }
+
+            <mat-form-field appearance="outline">
+                <mat-label>Correo</mat-label>
+                <input matInput type="email" [formField]="frmRegistro.correo">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+                <mat-label>Dirección</mat-label>
+                <input matInput [formField]="frmRegistro.direccion">
+            </mat-form-field>
+            @if (frmRegistro.correo().touched() && frmRegistro.correo().invalid()) {
+                @for (e of frmRegistro.correo().errors(); track e.kind) {
+                    <p class="mensaje-error md:col-span-2">{{e.message}}</p>
+                }
+            }
+
+            <mat-form-field appearance="outline" class="md:col-span-2">
+                <mat-label>Usuario</mat-label>
+                <input matInput [formField]="frmRegistro.username">
+                <mat-hint>8 a 16 letras minúsculas o números</mat-hint>
+            </mat-form-field>
+            @if (frmRegistro.username().touched() && frmRegistro.username().invalid()) {
+                @for (e of frmRegistro.username().errors(); track e.kind) {
+                    <p class="mensaje-error md:col-span-2">{{e.message}}</p>
+                }
+            }
+
+            <mat-form-field appearance="outline">
+                <mat-label>Contraseña</mat-label>
+                <input matInput type="password" [formField]="frmRegistro.password">
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+                <mat-label>Confirmar contraseña</mat-label>
+                <input matInput type="password" [formField]="frmRegistro.confirmar">
+            </mat-form-field>
+            @for (campo of [frmRegistro.password, frmRegistro.confirmar]; track $index) {
+                @if (campo().touched() && campo().invalid()) {
+                    @for (e of campo().errors(); track e.kind) {
+                        <p class="mensaje-error md:col-span-2">{{e.message}}</p>
+                    }
+                }
+            }
+
+            <div class="md:col-span-2 flex flex-col items-center gap-3 mt-3">
+                <button type="submit" class="btn w-full md:w-1/2" [disabled]="frmRegistro().invalid() || enviando()">
+                    {{ enviando() ? 'Creando cuenta…' : 'Crear cuenta' }}
+                </button>
+                <a routerLink="/login" class="enlace">Ya tengo cuenta, iniciar sesión</a>
+            </div>
+        </form>
+    </div>
+</div>

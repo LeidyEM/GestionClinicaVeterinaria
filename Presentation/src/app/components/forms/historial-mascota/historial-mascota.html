@@ -1,0 +1,30 @@
+<h2 mat-dialog-title class="titulo">
+    <img src="imagenes/historial.jpg" alt="" class="icono"> Historial de {{data.mascota.nombre}}
+</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    @if (cargando()) {
+        <p class="vacio">Cargando…</p>
+    } @else {
+        @for (c of citas(); track c.id) {
+            <article class="cita">
+                <header>
+                    <strong>{{c.fecha_hora | fecha}}</strong>
+                    <span [class]="claseEstado(c.estado)">{{c.estado}}</span>
+                </header>
+                <p><b>Veterinario:</b> {{c.veterinario}}</p>
+                @if (c.motivo) { <p><b>Motivo:</b> {{c.motivo}}</p> }
+                @if (c.observaciones) { <p><b>Observaciones:</b> {{c.observaciones}}</p> }
+                @if (c.servicios) {
+                    <p><b>Servicios:</b> {{c.servicios}} — <b>Total:</b> {{c.total | colones}}</p>
+                }
+            </article>
+        } @empty {
+            <p class="vacio">{{data.mascota.nombre}} aún no tiene citas.</p>
+        }
+    }
+</mat-dialog-content>
+<mat-divider></mat-divider>
+<mat-dialog-actions align="end">
+    <button mat-flat-button mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>

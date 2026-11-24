@@ -1,0 +1,76 @@
+<!-- Sin sesión: página pública con su propio encabezado y pie (inicio, login, registro) -->
+@if (!authService.sesionActiva()) {
+    <app-encabezado-publico />
+    <main class="publico">
+        <router-outlet />
+    </main>
+    <app-pie-publico />
+} @else {
+    <mat-toolbar class="header">
+        <button matIconButton (click)="sidenav.toggle()"
+            [matTooltip]="sidenav.opened ? 'Cerrar menú' : 'Abrir menú'" matTooltipPosition="right"
+            [disabled]="!authService.sesionActiva()">
+            <mat-icon>menu</mat-icon>
+        </button>
+
+        <a routerLink="/home" class="marca">
+            <img src="imagenes/mascota.jpg" alt="" class="marca-logo">
+            <span class="marca-texto">Ailumi <small>Clínica Veterinaria</small></span>
+        </a>
+
+        <span class="flex-1"></span>
+
+        @if (authService.sesionActiva()) {
+            <span class="usuario hidden md:inline">{{nombre()}} · {{authService.rol()}}</span>
+        }
+        <button matIconButton [matMenuTriggerFor]="menuUsuario" matTooltip="Cuenta">
+            <mat-icon>person</mat-icon>
+        </button>
+        <mat-menu #menuUsuario="matMenu">
+            @if (authService.sesionActiva()) {
+                <button mat-menu-item routerLink="/perfil">
+                    <mat-icon>account_circle</mat-icon> Mi perfil y contraseña
+                </button>
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="loggout()">
+                    <mat-icon>logout</mat-icon> Cerrar sesión
+                </button>
+            } @else {
+                <button mat-menu-item routerLink="/login">
+                    <mat-icon>login</mat-icon> Iniciar sesión
+                </button>
+                <button mat-menu-item routerLink="/registro">
+                    <mat-icon>person_add</mat-icon> Registrarme
+                </button>
+            }
+        </mat-menu>
+    </mat-toolbar>
+
+    <mat-sidenav-container class="container">
+        <mat-sidenav #sidenav class="sidenav"
+            [mode]="pantallaChica() ? 'over' : 'side'"
+            [opened]="authService.sesionActiva() && !pantallaChica()">
+            <div class="saludo">
+                <img src="imagenes/dueno.jpg" alt="" class="saludo-icono">
+                <strong>{{nombre()}}</strong>
+                <small>{{authService.rol()}}</small>
+            </div>
+            <mat-nav-list>
+                @for (item of menu(); track item.label) {
+                    <a mat-list-item [routerLink]="item.route" routerLinkActive="activo"
+                       (click)="pantallaChica() && sidenav.close()">
+                        <mat-icon matListItemIcon>{{item.icon}}</mat-icon>
+                        <span matListItemTitle>{{item.label}}</span>
+                    </a>
+                }
+            </mat-nav-list>
+        </mat-sidenav>
+
+        <mat-sidenav-content class="contenido">
+            <router-outlet />
+            <footer class="footer">
+                © 2026 Ailumi Clínica Veterinaria. Todos los derechos reservados. Limón, Costa Rica.
+            </footer>
+        </mat-sidenav-content>
+    </mat-sidenav-container>
+}

@@ -1,0 +1,43 @@
+<h2 mat-dialog-title class="titulo">
+    <img src="imagenes/historial.jpg" alt="" class="icono"> Atender a {{data.cita.mascota}}
+</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    <p class="resumen">{{data.cita.fecha_hora | fecha}} · Dueño: {{data.cita.dueno}}</p>
+    @if (data.cita.motivo) { <p class="resumen"><b>Motivo:</b> {{data.cita.motivo}}</p> }
+
+    <mat-form-field appearance="outline" class="w-full mt-3">
+        <mat-label>Observaciones (diagnóstico y tratamiento)</mat-label>
+        <textarea matInput rows="5" [ngModel]="observaciones()" (ngModelChange)="observaciones.set($event)"></textarea>
+        @if (!valido()) { <mat-hint>Mínimo 3 caracteres</mat-hint> }
+    </mat-form-field>
+
+    <h3 class="subtitulo">Servicios realizados</h3>
+    <div class="servicios">
+        @for (s of servicios(); track s.id) {
+            <label class="servicio">
+                <input type="checkbox" [checked]="elegidos().includes(s.id!)" (change)="alternar(s.id!, $any($event.target).checked)">
+                <span>{{s.nombre}}</span>
+                <span class="precio">{{s.precio | colones}}</span>
+            </label>
+        } @empty {
+            <p class="vacio">No hay servicios activos.</p>
+        }
+    </div>
+    <p class="total">Total: {{total() | colones}}</p>
+
+    <h3 class="subtitulo">Remitir a un especialista (opcional)</h3>
+    <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Especialidad</mat-label>
+        <select matNativeControl [ngModel]="remitirA()" (ngModelChange)="remitirA.set($event)">
+            <option value="">Sin remisión</option>
+            @for (e of especialistas; track e) { <option [value]="e">{{e}}</option> }
+        </select>
+        <mat-hint>Si elige una, el dueño o la recepción podrán agendar la cita con ese especialista.</mat-hint>
+    </mat-form-field>
+</mat-dialog-content>
+<mat-divider></mat-divider>
+<mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
+    <button mat-flat-button type="button" [disabled]="!valido()" (click)="guardar()">Guardar atención</button>
+</mat-dialog-actions>

@@ -1,0 +1,122 @@
+/* Barra superior en el morado del logo */
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    background: linear-gradient(90deg, var(--primario-oscuro), var(--primario));
+    color: #fff;
+    gap: 8px;
+}
+
+.header button {
+    color: #fff;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.marca-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+}
+
+.usuario {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.container {
+    position: absolute;
+    top: 64px;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: transparent;
+}
+
+/* Menú lateral blanco translúcido, como el <nav> del proyecto original */
+.sidenav {
+    width: 230px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(8px);
+    border-right: none;
+}
+
+.saludo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 10px 10px;
+    border-bottom: 1px solid var(--lila-suave);
+    color: var(--primario);
+    text-align: center;
+}
+
+.saludo-icono {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 6px;
+}
+
+.saludo small {
+    color: #444;
+}
+
+.activo {
+    background: var(--primario-claro) !important;
+    border-radius: 10px;
+}
+
+.contenido {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+}
+
+.footer {
+    margin-top: auto;
+    text-align: center;
+    padding: 20px;
+    color: #444;
+    font-size: 13px;
+}
+
+.marca-texto {
+    font-family: 'Fredoka', Roboto, sans-serif;
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+.marca-texto small {
+    font-family: Roboto, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 400;
+    opacity: 0.85;
+    margin-left: 4px;
+}
+
+@media (max-width: 480px) {
+    .marca-texto small {
+        display: none;
+    }
+}
+
+/* Páginas públicas: el contenido ocupa el alto para que el pie quede abajo */
+.publico {
+    display: block;
+    min-height: calc(100vh - 80px);
+}

@@ -1,0 +1,27 @@
+.datos {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 8px 12px;
+}
+
+.datos dt {
+    color: var(--primario);
+    font-weight: 700;
+}
+
+.datos dd {
+    color: #333;
+}
+
+/* Personal (admin, recepción, veterinario): una sola tarjeta centrada */
+.una-columna {
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+/* Cliente: "Mis datos" y "Cambiar contraseña" lado a lado en pantalla grande */
+@media (min-width: 1024px) {
+    .dos-columnas {
+        grid-template-columns: 1fr 1fr;
+    }
+}

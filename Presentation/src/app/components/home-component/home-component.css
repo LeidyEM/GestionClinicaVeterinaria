@@ -1,0 +1,17 @@
+.proxima {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--lila-suave);
+    color: #333;
+}
+
+.proxima mat-icon {
+    color: var(--primario);
+}
+
+.texto-suave {
+    color: #666;
+    font-size: 13px;
+}

@@ -1,0 +1,43 @@
+.titulo {
+    color: var(--primario);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.icono {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+}
+
+.bloque-horas {
+    margin: 12px 0 16px;
+}
+
+.bloque-horas h3 {
+    color: var(--primario);
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.nota {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--texto);
+}
+
+/* Hora en que la mascota ya tiene otra cita */
+.hora.ocupada {
+    border-color: #c62828;
+    color: #c62828;
+    background: #fdecea;
+    text-decoration: line-through;
+    cursor: not-allowed;
+}
+
+.aviso {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #c62828;
+}

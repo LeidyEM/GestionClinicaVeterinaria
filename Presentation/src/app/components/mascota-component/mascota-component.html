@@ -1,0 +1,99 @@
+<div class="pagina">
+    <section class="encabezado">
+        <h1>{{esCliente() ? 'Mis mascotas' : 'Mascotas'}}</h1>
+        <p>{{esCliente() ? 'Registre a sus mascotas para poder agendarles citas.' : 'Pacientes de la clínica, su foto e historial de atención.'}}</p>
+    </section>
+
+    <div class="tarjeta">
+        <div class="filtros">
+            <input placeholder="Nombre" [(ngModel)]="filtro.nombre" (keyup.enter)="buscar()">
+            @if (!esCliente()) {
+                <select [(ngModel)]="filtro.dueno_id" (change)="buscar()">
+                    <option value="">Todos los dueños</option>
+                    @for (d of duenos(); track d.id) { <option [value]="d.id">{{d.nombre_completo}}</option> }
+                </select>
+            }
+            <select [(ngModel)]="filtro.especie_id" (change)="buscar()">
+                <option value="">Todas las especies</option>
+                @for (e of especies(); track e.id) { <option [value]="e.id">{{e.nombre}}</option> }
+            </select>
+            <button class="btn" (click)="buscar()"><mat-icon>search</mat-icon> Buscar</button>
+            <button class="btn btn-sec" (click)="limpiar()">Limpiar</button>
+            <span class="flex-1"></span>
+            @if (puedeEditar()) {
+                <button class="btn" (click)="nuevo()"><mat-icon>add</mat-icon> Nueva mascota</button>
+            }
+        </div>
+
+        <div class="tabla-contenedor">
+            <table mat-table [dataSource]="datos()" class="tabla">
+                <ng-container matColumnDef="foto">
+                    <th mat-header-cell *matHeaderCellDef></th>
+                    <td mat-cell *matCellDef="let m">
+                        @if (m.foto) {
+                            <button type="button" class="foto-boton" matTooltip="Ver foto" (click)="verFoto(m)">
+                                <img class="foto-mascota" [src]="foto(m)" [alt]="'Foto de ' + m.nombre">
+                            </button>
+                        } @else {
+                            <img class="foto-mascota sin-foto" [src]="foto(m)" alt="Sin foto">
+                        }
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="nombre">
+                    <th mat-header-cell *matHeaderCellDef>Nombre</th>
+                    <td mat-cell *matCellDef="let m"><strong>{{m.nombre}}</strong></td>
+                </ng-container>
+                <ng-container matColumnDef="dueno">
+                    <th mat-header-cell *matHeaderCellDef>Dueño</th>
+                    <td mat-cell *matCellDef="let m">{{m.dueno}}</td>
+                </ng-container>
+                <ng-container matColumnDef="especie">
+                    <th mat-header-cell *matHeaderCellDef>Especie</th>
+                    <td mat-cell *matCellDef="let m">{{m.especie}}</td>
+                </ng-container>
+                <ng-container matColumnDef="raza">
+                    <th mat-header-cell *matHeaderCellDef>Raza</th>
+                    <td mat-cell *matCellDef="let m">{{m.raza}}</td>
+                </ng-container>
+                <ng-container matColumnDef="sexo">
+                    <th mat-header-cell *matHeaderCellDef>Sexo</th>
+                    <td mat-cell *matCellDef="let m">{{m.sexo}}</td>
+                </ng-container>
+                <ng-container matColumnDef="fecha_nacimiento">
+                    <th mat-header-cell *matHeaderCellDef>Nacimiento</th>
+                    <td mat-cell *matCellDef="let m">{{m.fecha_nacimiento | fecha}}</td>
+                </ng-container>
+                <ng-container matColumnDef="botonera">
+                    <th mat-header-cell *matHeaderCellDef class="text-center!">Acciones</th>
+                    <td mat-cell *matCellDef="let m">
+                        <div class="acciones">
+                            <button class="btn-icono btn-ver" matTooltip="Historial de citas" (click)="historial(m)"><mat-icon>history</mat-icon></button>
+                            @if (puedeEditar()) {
+                                <button class="btn-icono btn-editar" matTooltip="Editar" (click)="editar(m)"><mat-icon>edit</mat-icon></button>
+                                @if (esMovil) {
+                                    <!-- En la app Android: capture abre la cámara del teléfono (uso de hardware) -->
+                                    <label class="btn-icono btn-extra" matTooltip="Tomar foto con la cámara">
+                                        <mat-icon>photo_camera</mat-icon>
+                                        <input type="file" accept="image/*" capture="environment" hidden (change)="subirFoto(m, $event)">
+                                    </label>
+                                }
+                                <label class="btn-icono btn-extra" [matTooltip]="esMovil ? 'Elegir foto de la galería' : 'Cambiar foto'">
+                                    <mat-icon>{{esMovil ? 'photo_library' : 'photo_camera'}}</mat-icon>
+                                    <input type="file" accept="image/*" hidden (change)="subirFoto(m, $event)">
+                                </label>
+                                <button class="btn-icono btn-eliminar" matTooltip="Eliminar" (click)="eliminar(m)"><mat-icon>delete</mat-icon></button>
+                            }
+                        </div>
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="columnas()"></tr>
+                <tr mat-row *matRowDef="let row; columns: columnas();"></tr>
+            </table>
+            @if (!datos().length && !srv.lista.isLoading()) {
+                <p class="vacio">{{esCliente() ? 'Aún no ha registrado mascotas.' : 'No hay mascotas con ese filtro.'}}</p>
+            }
+        </div>
+        <mat-paginator [length]="total()" [pageSize]="size" [pageIndex]="pagina"
+            [pageSizeOptions]="[5, 10, 25]" (page)="cambiarPagina($event)"></mat-paginator>
+    </div>
+</div>

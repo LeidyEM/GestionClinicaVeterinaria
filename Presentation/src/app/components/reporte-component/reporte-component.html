@@ -1,0 +1,115 @@
+<div class="pagina">
+    <section class="encabezado">
+        <h1>Reportes</h1>
+        <p>Citas, servicios más solicitados, ingresos y carga de trabajo de la clínica.</p>
+    </section>
+
+    <div class="tarjeta">
+        <div class="filtros">
+            <label class="rango">Desde <input type="date" [(ngModel)]="filtro.desde"></label>
+            <label class="rango">Hasta <input type="date" [(ngModel)]="filtro.hasta"></label>
+            <select [(ngModel)]="filtro.agrupacion">
+                <option value="mes">Agrupar por mes</option>
+                <option value="dia">Agrupar por día</option>
+            </select>
+            <button class="btn" (click)="consultar()"><mat-icon>query_stats</mat-icon> Consultar</button>
+        </div>
+
+        <mat-tab-group>
+            <!-- 1) Citas por período -->
+            <mat-tab label="Citas por período">
+                <div class="tabla-contenedor mt-4">
+                    <table class="tabla-simple">
+                        <thead>
+                            <tr><th>Período</th><th>Programadas</th><th>Atendidas</th><th>Canceladas</th>
+                                <th>No asistió</th><th>Total</th><th>% inasistencia</th><th class="w-1/4"></th></tr>
+                        </thead>
+                        <tbody>
+                            @for (f of citasPeriodo(); track f.periodo) {
+                                <tr>
+                                    <td>{{f.periodo}}</td><td>{{f.programadas}}</td><td>{{f.atendidas}}</td>
+                                    <td>{{f.canceladas}}</td><td>{{f.no_asistio}}</td><td><b>{{f.total}}</b></td>
+                                    <td>{{f.porcentaje_no_asistio}} %</td>
+                                    <td><div class="barra-fondo"><div class="barra" [style.width.%]="porcentaje(f.total, maxPeriodo())"></div></div></td>
+                                </tr>
+                            } @empty {
+                                <tr><td colspan="8" class="vacio">Sin citas en el período.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </mat-tab>
+
+            <!-- 2) Servicios -->
+            <mat-tab label="Servicios">
+                <div class="mt-4">
+                    @for (s of servicios(); track s.servicio_id) {
+                        <div class="barra-fila">
+                            <span>{{s.servicio}}</span>
+                            <div class="barra-fondo"><div class="barra" [style.width.%]="porcentaje(s.veces_solicitado, maxServicios())"></div></div>
+                            <span>{{s.veces_solicitado}} · {{s.ingresos | colones}}</span>
+                        </div>
+                    } @empty {
+                        <p class="vacio">No hay servicios realizados en el período.</p>
+                    }
+                </div>
+            </mat-tab>
+
+            <!-- 3) Citas por veterinario -->
+            <mat-tab label="Por veterinario">
+                <div class="tabla-contenedor mt-4">
+                    <table class="tabla-simple">
+                        <thead>
+                            <tr><th>Veterinario</th><th>Especialidad</th><th>Programadas</th><th>Atendidas</th>
+                                <th>Canceladas</th><th>No asistió</th><th>Total</th><th class="w-1/4"></th></tr>
+                        </thead>
+                        <tbody>
+                            @for (v of porVeterinario(); track v.veterinario_id) {
+                                <tr>
+                                    <td>{{v.veterinario}}</td><td>{{v.especialidad}}</td><td>{{v.programadas}}</td>
+                                    <td>{{v.atendidas}}</td><td>{{v.canceladas}}</td><td>{{v.no_asistio}}</td>
+                                    <td><b>{{v.total}}</b></td>
+                                    <td><div class="barra-fondo"><div class="barra" [style.width.%]="porcentaje(v.total, maxVeterinario())"></div></div></td>
+                                </tr>
+                            } @empty {
+                                <tr><td colspan="8" class="vacio">Sin datos.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </mat-tab>
+
+            <!-- 4) Ingresos mensuales (por año, no usa el rango) -->
+            <mat-tab label="Ingresos mensuales">
+                <div class="filtros mt-4">
+                    <label class="rango">Año <input type="number" class="w-28" [(ngModel)]="filtro.anio"></label>
+                    <button class="btn" (click)="consultarAnio()"><mat-icon>search</mat-icon> Ver año</button>
+                    <span class="flex-1"></span>
+                    <strong class="total-anual">Total {{filtro.anio}}: {{totalAnual() | colones}}</strong>
+                </div>
+                @for (m of ingresos(); track m.mes) {
+                    <div class="barra-fila">
+                        <span>{{meses[m.mes]}}</span>
+                        <div class="barra-fondo"><div class="barra" [style.width.%]="porcentaje(m.ingresos, maxIngresos())"></div></div>
+                        <span>{{m.ingresos | colones}} ({{m.citas_atendidas}})</span>
+                    </div>
+                }
+            </mat-tab>
+
+            <!-- 5) Mascotas por especie (sin filtro) -->
+            <mat-tab label="Mascotas por especie">
+                <div class="mt-4">
+                    @for (e of porEspecie(); track e.especie_id) {
+                        <div class="barra-fila">
+                            <span>{{e.especie}}</span>
+                            <div class="barra-fondo"><div class="barra" [style.width.%]="porcentaje(e.total, maxEspecie())"></div></div>
+                            <span>{{e.total}} mascotas</span>
+                        </div>
+                    } @empty {
+                        <p class="vacio">Sin datos.</p>
+                    }
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+</div>

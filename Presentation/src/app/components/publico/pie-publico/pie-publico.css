@@ -1,0 +1,91 @@
+:host {
+    display: block;
+}
+
+.pie {
+    background: #3d1f4f;
+    color: #eadcf3;
+    padding: 48px 20px 20px;
+}
+
+.columnas {
+    max-width: 1160px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 32px;
+}
+
+.marca img {
+    width: 170px;
+    border-radius: 18px;
+    background: #fff;
+    padding: 8px;
+}
+
+.marca p {
+    margin-top: 12px;
+    max-width: 30ch;
+}
+
+h2 {
+    font-family: 'Fredoka', Roboto, sans-serif;
+    font-weight: 600;
+    font-size: 1.15rem;
+    color: #fff;
+    margin-bottom: 10px;
+}
+
+nav,
+.columnas > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+p {
+    margin: 0 0 6px;
+}
+
+a {
+    color: #eadcf3;
+    text-decoration: none;
+}
+
+a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.derechos {
+    max-width: 1160px;
+    margin: 36px auto 0;
+    padding-top: 16px;
+    border-top: 1px solid rgba(234, 220, 243, 0.25);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+}
+
+@media (max-width: 800px) {
+    .columnas {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .marca {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 480px) {
+    .columnas {
+        grid-template-columns: 1fr;
+    }
+}
