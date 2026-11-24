@@ -27,7 +27,7 @@
             <mat-form-field appearance="outline">
                 <mat-label>{{ objRegistro().tipo_identificacion === 'DIMEX' ? 'Número de DIMEX' : 'Cédula' }}</mat-label>
                 <input matInput [formField]="frmRegistro.cedula" inputmode="numeric"
-                       [placeholder]="formato().ejemplo" [attr.maxlength]="formato().max">
+                       [placeholder]="formato().ejemplo">
                 <mat-hint>{{ objRegistro().tipo_identificacion === 'DIMEX' ? '11 o 12 dígitos, sin guiones' : '9 dígitos, sin guiones' }}</mat-hint>
             </mat-form-field>
             @for (campo of [frmRegistro.tipo_identificacion, frmRegistro.cedula]; track $index) {
