@@ -75,7 +75,7 @@
         <mat-label>Especialidad</mat-label>
         <select matNativeControl [ngModel]="remitirA()" (ngModelChange)="remitirA.set($event)">
             <option value="">Sin remisión</option>
-            @for (e of especialistas; track e) { <option [value]="e">{{e}}</option> }
+            @for (e of especialistas(); track e) { <option [value]="e">{{e}}</option> }
         </select>
         <mat-hint>Si elige una, el dueño o la recepción podrán agendar la cita con ese especialista.</mat-hint>
     </mat-form-field>

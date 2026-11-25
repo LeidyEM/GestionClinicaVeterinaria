@@ -9,10 +9,11 @@ import { MatInputModule } from '@angular/material/input';
 import { CitaModel } from '../../../shared/models/cita-model';
 import { LineaReceta, MedicamentoModel } from '../../../shared/models/medicamento-model';
 import { ServicioModel } from '../../../shared/models/servicio-model';
-import { ESPECIALISTAS } from '../../../shared/models/veterinario-model';
+import { MEDICINA_GENERAL } from '../../../shared/models/veterinario-model';
 import { CitaService } from '../../../shared/services/cita-service';
 import { MedicamentoService } from '../../../shared/services/medicamento-service';
 import { ServicioService } from '../../../shared/services/servicio-service';
+import { VeterinarioService } from '../../../shared/services/veterinario-service';
 import { UiService } from '../../../shared/services/ui-service';
 import { ColonesPipe } from '../../../shared/helpers/pipes/colones-pipe';
 import { FechaPipe } from '../../../shared/helpers/pipes/fecha-pipe';
@@ -42,6 +43,7 @@ export class FrmAtender implements OnInit {
   private readonly srvCita = inject(CitaService);
   private readonly srvServicio = inject(ServicioService);
   private readonly srvMedicamento = inject(MedicamentoService);
+  private readonly srvVeterinario = inject(VeterinarioService);
   private readonly ui = inject(UiService);
 
   readonly servicios = signal<ServicioModel[]>([]);
@@ -49,7 +51,8 @@ export class FrmAtender implements OnInit {
   readonly observaciones = signal<string>(this.data.cita.observaciones ?? '');
   // Remisión opcional: el médico indica a qué especialidad debe ir la mascota.
   // Después la recepción o el dueño agendan la cita con el especialista.
-  readonly especialistas = ESPECIALISTAS;
+  // Solo especialidades que hoy tienen al menos un veterinario activo (si no, nadie podría atender la remisión)
+  readonly especialistas = signal<string[]>([]);
   readonly remitirA = signal<string>(this.data.cita.especialidad_remitida ?? '');
 
   // Receta (opcional)
@@ -72,6 +75,17 @@ export class FrmAtender implements OnInit {
   ngOnInit(): void {
     this.srvServicio.todos({ activo: true }).subscribe({
       next: (r) => this.servicios.set(r.data),
+      error: (e) => this.ui.error(e),
+    });
+    this.srvVeterinario.todos({ activo: true }).subscribe({
+      next: (r) => {
+        const conMedico = new Set(r.data.map((v) => v.especialidad).filter((e) => e && e !== MEDICINA_GENERAL));
+        // Una remisión ya guardada se sigue mostrando aunque ese especialista ya no esté activo
+        if (this.remitirA()) {
+          conMedico.add(this.remitirA());
+        }
+        this.especialistas.set([...conMedico].sort());
+      },
       error: (e) => this.ui.error(e),
     });
     this.srvMedicamento.todos({ activo: true }).subscribe({
