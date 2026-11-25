@@ -105,6 +105,7 @@ class Reporte {
             $data[] = [
                 'mes' => $mes,
                 'citas_atendidas' => (int) ($porMes[$mes]->citas_atendidas ?? 0),
+                'ventas' => (int) ($porMes[$mes]->ventas ?? 0),
                 'ingresos' => (float) ($porMes[$mes]->ingresos ?? 0),
             ];
         }

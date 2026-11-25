@@ -154,6 +154,14 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Medicamento::class . ':delete');
     });
 
+    //Ventas sin cita (mostrador)
+    $api->group('/ventas', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Venta::class . ':filter');
+        $endpoint->get('/{id}', Venta::class . ':read');
+        $endpoint->post('', Venta::class . ':create');
+        $endpoint->put('/{id}/cancelar', Venta::class . ':cancelar');
+    });
+
     //Reportes
     $api->group('/reportes', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('/citas-periodo', Reporte::class . ':citasPeriodo');
