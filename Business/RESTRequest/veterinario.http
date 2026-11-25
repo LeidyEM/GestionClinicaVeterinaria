@@ -32,3 +32,24 @@ Content-Type: application/json
     "observaciones": "Diagnóstico: dermatitis alérgica. Tratamiento: shampoo medicado cada 3 días.",
     "servicios": [1, 3]
 }
+###
+
+//Atender con receta: entregado = true se cobra y rebaja el inventario;
+//entregado = false solo queda en la receta (el dueño lo compra afuera)
+PUT {{host}}/citas/10/atender
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "observaciones": "Parásitos intestinales. Se desparasita y se indica antiinflamatorio.",
+    "servicios": [1, 3],
+    "medicamentos": [
+        { "medicamento_id": 2, "cantidad": 1, "dosis": "1 tableta, dosis única. Repetir en 3 meses", "entregado": true },
+        { "medicamento_id": 9, "cantidad": 10, "dosis": "1 tableta cada 24 horas por 10 días, con comida", "entregado": false }
+    ]
+}
+###
+
+//Consultar existencias antes de recetar
+GET {{host}}/medicamentos?activo=true
+Authorization: Bearer {{token}}

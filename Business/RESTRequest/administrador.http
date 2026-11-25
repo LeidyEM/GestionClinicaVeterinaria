@@ -144,3 +144,63 @@ Authorization: Bearer {{token}}
 
 GET {{host}}/reportes/mascotas-especie
 Authorization: Bearer {{token}}
+###
+
+###Inventario de medicamentos
+GET {{host}}/medicamentos/filter/0/10?stock_bajo=true
+Authorization: Bearer {{token}}
+###
+
+GET {{host}}/marcas
+Authorization: Bearer {{token}}
+###
+
+//La marca se crea sola si no existe
+POST {{host}}/medicamentos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "nombre": "Simparica",
+    "marca": "Zoetis",
+    "presentacion": "Tableta masticable",
+    "contenido": "Perros 10-20 kg (1 mes)",
+    "precio": 9500,
+    "stock": 10,
+    "stock_minimo": 4
+}
+###
+
+//Las existencias no se editan aquí (responde 422 si se envía stock)
+PUT {{host}}/medicamentos/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "precio": 1600,
+    "stock_minimo": 12
+}
+###
+
+//Entrada de inventario: llegaron 24 unidades del proveedor
+PUT {{host}}/medicamentos/5/entrada
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "cantidad": 24
+}
+###
+
+###Ventas sin cita
+GET {{host}}/ventas/filter/0/10?desde=2026-01-01&hasta=2026-12-31
+Authorization: Bearer {{token}}
+###
+
+GET {{host}}/ventas/1
+Authorization: Bearer {{token}}
+###
+
+//Solo el administrador anula: las unidades vuelven al inventario
+PUT {{host}}/ventas/2/cancelar
+Authorization: Bearer {{token}}

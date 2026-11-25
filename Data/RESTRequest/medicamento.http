@@ -1,0 +1,62 @@
+@host = http://localhost:8080/api
+@uri = {{host}}/medicamentos
+
+GET {{uri}}
+###
+
+GET {{uri}}/filter/0/10?stock_bajo=true
+###
+
+GET {{uri}}/1
+###
+
+GET {{host}}/marcas
+###
+
+POST {{uri}}
+Content-Type: application/json
+
+{
+    "nombre": "Simparica",
+    "marca": "Zoetis",
+    "presentacion": "Tableta masticable",
+    "contenido": "Perros 10-20 kg (1 mes)",
+    "precio": 9500,
+    "stock": 10,
+    "stock_minimo": 4
+}
+###
+
+PUT {{uri}}/1
+Content-Type: application/json
+
+{
+    "precio": 1600
+}
+###
+
+//Entrada de inventario
+PUT {{uri}}/5/entrada
+Content-Type: application/json
+
+{
+    "cantidad": 24
+}
+###
+
+//Solo se elimina si nunca se ha recetado
+DELETE {{uri}}/13
+###
+
+###Receta de una cita (reemplaza la anterior en una transacción)
+GET {{host}}/citas/1/medicamentos
+###
+
+PUT {{host}}/citas/1/medicamentos
+Content-Type: application/json
+
+{
+    "medicamentos": [
+        { "medicamento_id": 2, "cantidad": 1, "dosis": "1 tableta, dosis única", "entregado": true }
+    ]
+}

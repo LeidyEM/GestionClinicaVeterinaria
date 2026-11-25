@@ -112,3 +112,42 @@ Authorization: Bearer {{token}}
 
 GET {{host}}/dashboard
 Authorization: Bearer {{token}}
+###
+
+###Inventario (solo consulta)
+GET {{host}}/medicamentos/filter/0/10?activo=true
+Authorization: Bearer {{token}}
+###
+
+###Venta de mostrador (sin cita). Cliente opcional; quién vende sale del token
+POST {{host}}/ventas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "dueno_id": 1,
+    "metodo_pago": "SINPE Móvil",
+    "detalles": [
+        { "medicamento_id": 1, "cantidad": 2 },
+        { "medicamento_id": 8, "cantidad": 1 }
+    ]
+}
+###
+
+//Cliente no registrado: su nombre va en observaciones
+POST {{host}}/ventas
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "metodo_pago": "Efectivo",
+    "observaciones": "Cliente de paso: Ana Mora",
+    "detalles": [
+        { "medicamento_id": 2, "cantidad": 1 }
+    ]
+}
+###
+
+//Recepción no puede anular (403)
+PUT {{host}}/ventas/1/cancelar
+Authorization: Bearer {{token}}

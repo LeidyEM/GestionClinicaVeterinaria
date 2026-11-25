@@ -1,0 +1,26 @@
+@host = http://localhost:8080/api
+@uri = {{host}}/ventas
+
+GET {{uri}}/filter/0/10?estado=Entregada
+###
+
+GET {{uri}}/1
+###
+
+//usuario_id lo envía la capa de negocio (sale del token)
+POST {{uri}}
+Content-Type: application/json
+
+{
+    "usuario_id": 2,
+    "dueno_id": null,
+    "metodo_pago": "Efectivo",
+    "observaciones": "Cliente de paso",
+    "detalles": [
+        { "medicamento_id": 1, "cantidad": 1 }
+    ]
+}
+###
+
+//Devuelve las unidades al inventario
+PUT {{uri}}/1/cancelar
