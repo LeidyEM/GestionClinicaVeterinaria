@@ -41,6 +41,7 @@ export class App {
     { label: 'Dueños', icon: 'groups', route: 'duenos', rol: [Admin, Recepcion, Veterinario] },
     { label: 'Mascotas', icon: 'pets', route: 'mascotas', rol: [Admin, Recepcion, Veterinario] },
     { label: 'Mis mascotas', icon: 'pets', route: 'mascotas', rol: [Cliente] },
+    { label: 'Tienda', icon: 'storefront', route: 'tienda', rol: [Cliente] },
     { label: 'Especies y razas', icon: 'category', route: 'catalogos', rol: [Admin, Recepcion] },
     { label: 'Veterinarios', icon: 'stethoscope', route: 'veterinarios', rol: [Admin] },
     { label: 'Servicios', icon: 'medical_services', route: 'servicios', rol: [Admin] },

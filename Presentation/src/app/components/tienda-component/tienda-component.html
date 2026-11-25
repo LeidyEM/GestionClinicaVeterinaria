@@ -1,0 +1,97 @@
+<div class="pagina">
+    <section class="encabezado">
+        <h1>Tienda</h1>
+        <p>Encargue productos en línea y retírelos en la clínica. Paga al retirar.</p>
+    </section>
+
+    <div class="tienda">
+        <!-- Catálogo de venta libre -->
+        <section class="tarjeta catalogo">
+            <div class="filtros">
+                <input placeholder="Buscar producto o marca" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+            </div>
+            @if (cargando()) {
+                <p class="vacio">Cargando productos…</p>
+            } @else {
+                <div class="productos">
+                    @for (p of visibles(); track p.id) {
+                        <article class="producto" [class.elegido]="enCarrito(p) > 0">
+                            <mat-icon class="icono-producto">medication</mat-icon>
+                            <h3>{{p.nombre}}</h3>
+                            <p class="contenido">{{p.contenido}}</p>
+                            <p class="marca">{{p.marca}} · {{p.presentacion}}</p>
+                            <p class="precio">{{p.precio | colones}}</p>
+                            <p class="existencias" [class.pocas]="pocos(p)">
+                                {{ pocos(p) ? 'Quedan ' + p.stock : 'Disponible' }}
+                            </p>
+                            <div class="cantidad">
+                                <button type="button" class="btn-cantidad" (click)="cambiar(p, -1)" [disabled]="enCarrito(p) === 0"
+                                        aria-label="Quitar una unidad"><mat-icon>remove</mat-icon></button>
+                                <span>{{enCarrito(p)}}</span>
+                                <button type="button" class="btn-cantidad" (click)="cambiar(p, 1)" [disabled]="enCarrito(p) >= p.stock"
+                                        aria-label="Agregar una unidad"><mat-icon>add</mat-icon></button>
+                            </div>
+                        </article>
+                    } @empty {
+                        <p class="vacio">No hay productos disponibles en este momento.</p>
+                    }
+                </div>
+                <p class="nota-receta">
+                    <mat-icon>info</mat-icon>
+                    Los medicamentos que necesitan receta y las vacunas se entregan solo en consulta.
+                </p>
+            }
+        </section>
+
+        <!-- Pedido -->
+        <aside class="tarjeta pedido">
+            <h2><mat-icon>shopping_bag</mat-icon> Mi pedido</h2>
+            @for (l of carrito(); track l.producto.id) {
+                <div class="linea">
+                    <span>{{l.cantidad}} × {{l.producto.nombre}} <small>{{l.producto.contenido}}</small></span>
+                    <span class="subtotal">{{subtotal(l) | colones}}</span>
+                    <button type="button" class="btn-quitar" (click)="quitar(l.producto)" aria-label="Quitar del pedido">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                </div>
+            } @empty {
+                <p class="vacio">Elija productos con el botón +</p>
+            }
+            @if (carrito().length) {
+                <p class="total">Total ({{unidades()}} u.): {{total() | colones}}</p>
+                <textarea class="campo" rows="2" maxlength="255" placeholder="Nota para la clínica (opcional)"
+                          [ngModel]="nota()" (ngModelChange)="nota.set($event)"></textarea>
+                <p class="aviso">Retírelo y páguelo en la clínica en los próximos {{diasParaRetirar}} días
+                    (efectivo, tarjeta o SINPE Móvil).</p>
+                <button class="btn w-full" (click)="enviar()" [disabled]="enviando()">
+                    <mat-icon>send</mat-icon> {{ enviando() ? 'Enviando…' : 'Enviar pedido' }}
+                </button>
+            }
+        </aside>
+    </div>
+
+    <!-- Mis pedidos y compras -->
+    <section class="tarjeta">
+        <h2 class="titulo-seccion">Mis pedidos y compras</h2>
+        @for (v of pedidos(); track v.id) {
+            <div class="mi-pedido">
+                <div>
+                    <strong>#{{v.id}}</strong> · {{v.fecha | fecha}}
+                    <span [class]="'estado-venta ' + v.estado">{{textoEstado(v)}}</span>
+                    @if (v.estado === 'Pendiente') {
+                        <small class="limite">Retirar antes del {{limite(v)}}</small>
+                    }
+                </div>
+                <div class="acciones-pedido">
+                    <strong>{{v.total | colones}}</strong>
+                    <button class="btn-icono btn-ver" matTooltip="Ver detalle" (click)="ver(v)"><mat-icon>visibility</mat-icon></button>
+                    @if (v.estado === 'Pendiente') {
+                        <button class="btn-icono btn-eliminar" matTooltip="Cancelar pedido" (click)="cancelar(v)"><mat-icon>block</mat-icon></button>
+                    }
+                </div>
+            </div>
+        } @empty {
+            @if (!srv.lista.isLoading()) { <p class="vacio">Todavía no tiene pedidos ni compras.</p> }
+        }
+    </section>
+</div>

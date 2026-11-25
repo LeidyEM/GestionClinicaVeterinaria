@@ -1,0 +1,213 @@
+.tienda {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 20px;
+    align-items: start;
+}
+
+.productos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 14px;
+}
+
+.producto {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 2px;
+    padding: 14px 10px;
+    border: 2px solid var(--lila-suave);
+    border-radius: 14px;
+    background: #fff;
+    transition: border-color 0.2s;
+}
+
+.producto.elegido {
+    border-color: var(--primario-medio);
+}
+
+.icono-producto {
+    font-size: 34px;
+    width: 34px;
+    height: 34px;
+    color: var(--primario-medio);
+}
+
+.producto h3 {
+    color: var(--primario);
+    font-weight: 700;
+}
+
+.contenido {
+    font-size: 13px;
+}
+
+.marca {
+    font-size: 12px;
+    color: #777;
+}
+
+.precio {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--primario);
+    margin-top: 4px;
+}
+
+.existencias {
+    font-size: 12px;
+    color: #2e7d32;
+}
+
+.existencias.pocas {
+    color: #e09f3e;
+    font-weight: 600;
+}
+
+.cantidad {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+    font-weight: 700;
+}
+
+.btn-cantidad {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 50%;
+    background: var(--primario);
+    color: #fff;
+    cursor: pointer;
+}
+
+.btn-cantidad:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.nota-receta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--texto);
+}
+
+.pedido {
+    position: sticky;
+    top: 16px;
+    display: grid;
+    gap: 10px;
+}
+
+.pedido h2,
+.titulo-seccion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primario);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.linea {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 6px;
+    align-items: center;
+    font-size: 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--lila-suave);
+}
+
+.linea small {
+    color: #777;
+}
+
+.subtotal {
+    font-weight: 600;
+}
+
+.btn-quitar {
+    display: inline-flex;
+    border: none;
+    background: none;
+    color: #c62828;
+    cursor: pointer;
+}
+
+.btn-quitar .mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.total {
+    text-align: right;
+    font-weight: 700;
+    color: var(--primario);
+}
+
+.campo {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 1px solid var(--primario-claro);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.aviso {
+    font-size: 13px;
+    color: var(--texto);
+}
+
+.mi-pedido {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--lila-suave);
+}
+
+.acciones-pedido {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.estado-venta {
+    margin-left: 8px;
+    font-weight: 700;
+}
+
+.estado-venta.Entregada { color: #2e7d32; }
+.estado-venta.Pendiente { color: #e09f3e; }
+.estado-venta.Cancelada { color: #c62828; }
+
+.limite {
+    display: block;
+    color: #e09f3e;
+}
+
+@media (max-width: 900px) {
+    .tienda {
+        grid-template-columns: 1fr;
+    }
+
+    .pedido {
+        position: static;
+    }
+}
