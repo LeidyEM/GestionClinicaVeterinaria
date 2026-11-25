@@ -14,6 +14,7 @@ class Venta extends Model {
 
     protected $fillable = [
         'fecha',
+        'fecha_entrega',
         'dueno_id',
         'usuario_id',
         'origen',

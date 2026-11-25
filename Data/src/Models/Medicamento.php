@@ -21,6 +21,7 @@ class Medicamento extends Model {
         'stock',
         'stock_minimo',
         'activo',
+        'venta_libre',
     ];
 
     protected $casts = [
@@ -30,6 +31,7 @@ class Medicamento extends Model {
         'stock' => 'integer',
         'stock_minimo' => 'integer',
         'activo' => 'boolean',
+        'venta_libre' => 'boolean',
     ];
 
     public function marca() {

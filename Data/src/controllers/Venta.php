@@ -9,12 +9,16 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Venta de productos sin cita (mostrador). Registrar una venta rebaja el inventario
-// en la misma transacción; anularla devuelve las unidades.
+// Venta de productos sin cita.
+// - Mostrador: se registra ya entregada y pagada.
+// - En línea: el cliente encarga productos de venta libre; las unidades quedan apartadas
+//   (se rebajan del inventario) y la venta queda Pendiente hasta que la recepción la entrega y cobra.
+// Anular o cancelar devuelve las unidades al inventario.
 class Venta {
 
     public const METODOS_PAGO = ['Efectivo', 'Tarjeta', 'SINPE Móvil'];
     public const ESTADOS = ['Pendiente', 'Entregada', 'Cancelada'];
+    public const ORIGENES = ['Mostrador', 'En línea'];
 
     public function __construct(private ContainerInterface $container) {}
 
@@ -67,6 +71,15 @@ class Venta {
             }
         }
 
+        $origen = trim((string) ($params['origen'] ?? ''));
+        if ($origen !== '') {
+            if (!in_array($origen, self::ORIGENES, true)) {
+                $errors['origen'] = 'Debe ser uno de: ' . implode(', ', self::ORIGENES) . '.';
+            } else {
+                $query->where('ventas.origen', $origen);
+            }
+        }
+
         $duenoId = trim((string) ($params['dueno_id'] ?? ''));
         if ($duenoId !== '') {
             $id = filter_var($duenoId, FILTER_VALIDATE_INT);
@@ -99,7 +112,8 @@ class Venta {
         ], 200);
     }
 
-    // Registra la venta y rebaja el inventario. Si algún producto no alcanza, no se guarda nada.
+    // Registra la venta (o el pedido en línea) y rebaja el inventario.
+    // Si algún producto no alcanza, no se guarda nada.
     public function create(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
         $data = $request->getParsedBody();
@@ -120,8 +134,17 @@ class Venta {
             }
         }
 
-        $metodo = (string) ($data['metodo_pago'] ?? '');
-        if (!in_array($metodo, self::METODOS_PAGO, true)) {
+        $origen = (string) ($data['origen'] ?? 'Mostrador');
+        if (!in_array($origen, self::ORIGENES, true)) {
+            $errors['origen'] = 'Debe ser uno de: ' . implode(', ', self::ORIGENES) . '.';
+        }
+        $enLinea = $origen === 'En línea';
+
+        // En línea se paga al retirar: el método de pago se indica al entregar
+        $metodo = $data['metodo_pago'] ?? null;
+        if ($enLinea) {
+            $metodo = null;
+        } elseif (!in_array($metodo, self::METODOS_PAGO, true)) {
             $errors['metodo_pago'] = 'Debe ser uno de: ' . implode(', ', self::METODOS_PAGO) . '.';
         }
 
@@ -159,16 +182,18 @@ class Venta {
         }
 
         try {
-            $ventaId = $eloquent->connection()->transaction(function () use ($eloquent, $lineas, $duenoId, $usuarioId, $metodo, $observaciones) {
+            $ventaId = $eloquent->connection()->transaction(function () use ($eloquent, $lineas, $duenoId, $usuarioId, $metodo, $observaciones, $origen, $enLinea) {
                 $db = $eloquent->connection();
+                // Hora de Costa Rica (la de PHP), no la del servidor de MySQL
+                $ahora = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
 
                 $ventaId = $db->table('ventas')->insertGetId([
-                    // Hora de Costa Rica (la de PHP), no la del servidor de MySQL
-                    'fecha' => (new \DateTimeImmutable())->format('Y-m-d H:i:s'),
+                    'fecha' => $ahora,
+                    'fecha_entrega' => $enLinea ? null : $ahora,
                     'dueno_id' => $duenoId,
                     'usuario_id' => $usuarioId,
-                    'origen' => 'Mostrador',
-                    'estado' => 'Entregada',
+                    'origen' => $origen,
+                    'estado' => $enLinea ? 'Pendiente' : 'Entregada',
                     'metodo_pago' => $metodo,
                     'observaciones' => $observaciones,
                 ]);
@@ -180,6 +205,9 @@ class Venta {
                     }
                     if (!$med->activo) {
                         throw new VentaException("{$med->nombre} {$med->contenido} está desactivado.", 422);
+                    }
+                    if ($enLinea && !$med->venta_libre) {
+                        throw new VentaException("{$med->nombre} {$med->contenido} necesita receta: no se vende en línea.", 422);
                     }
                     if ((int) $med->stock < $cantidad) {
                         throw new VentaException(
@@ -201,7 +229,36 @@ class Venta {
             return $this->json($response, ['error' => $e->getMessage()], $e->getCode());
         }
 
-        return $this->json($response, ['message' => 'Venta registrada.', 'data' => $this->detalle((int) $ventaId)], 201);
+        $mensaje = $enLinea ? 'Pedido registrado: puede retirarlo y pagarlo en la clínica.' : 'Venta registrada.';
+        return $this->json($response, ['message' => $mensaje, 'data' => $this->detalle((int) $ventaId)], 201);
+    }
+
+    // El cliente llegó por su pedido en línea: se cobra y se entrega
+    public function entregar(Request $request, Response $response, array $args): Response {
+        $this->container->get('eloquent');
+        $venta = VentaModel::find($args['id']);
+
+        if ($venta === null) {
+            return $this->json($response, ['error' => 'Venta no encontrada.'], 404);
+        }
+        if ($venta->estado !== 'Pendiente') {
+            return $this->json($response, ['error' => 'Solo se pueden entregar pedidos pendientes.'], 409);
+        }
+
+        $data = $request->getParsedBody();
+        $metodo = is_array($data) ? ($data['metodo_pago'] ?? null) : null;
+        if (!in_array($metodo, self::METODOS_PAGO, true)) {
+            return $this->json($response,
+                ['errors' => ['metodo_pago' => 'Debe ser uno de: ' . implode(', ', self::METODOS_PAGO) . '.']], 422);
+        }
+
+        $venta->fill([
+            'estado' => 'Entregada',
+            'metodo_pago' => $metodo,
+            'fecha_entrega' => (new \DateTimeImmutable())->format('Y-m-d H:i:s'),
+        ])->save();
+
+        return $this->json($response, ['message' => 'Pedido entregado.', 'data' => $this->detalle((int) $venta->id)], 200);
     }
 
     // Anula la venta (por ejemplo, una devolución): las unidades vuelven al inventario
@@ -233,7 +290,7 @@ class Venta {
     private function consulta() {
         return VentaModel::query()
             ->select([
-                'ventas.id', 'ventas.fecha', 'ventas.dueno_id', 'duenos.nombre_completo as cliente',
+                'ventas.id', 'ventas.fecha', 'ventas.fecha_entrega', 'ventas.dueno_id', 'duenos.nombre_completo as cliente',
                 'ventas.usuario_id', 'usuarios.username as vendedor',
                 'ventas.origen', 'ventas.estado', 'ventas.metodo_pago', 'ventas.observaciones',
             ])

@@ -38,5 +38,6 @@ require_once "config.php";
 require_once "conexion.php";
 require_once "eloquent.php";
 require_once "inasistencias.php";
+require_once "pedidos_vencidos.php";
 
 $app->run();

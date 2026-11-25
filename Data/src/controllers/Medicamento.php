@@ -196,6 +196,7 @@ class Medicamento {
                 'medicamentos.id', 'medicamentos.nombre', 'medicamentos.marca_id', 'marcas.nombre as marca',
                 'medicamentos.presentacion', 'medicamentos.contenido', 'medicamentos.precio',
                 'medicamentos.stock', 'medicamentos.stock_minimo', 'medicamentos.activo',
+                'medicamentos.venta_libre',
             ])
             ->selectRaw('(medicamentos.stock <= medicamentos.stock_minimo) AS stock_bajo')
             ->join('marcas', 'medicamentos.marca_id', '=', 'marcas.id');
@@ -215,6 +216,17 @@ class Medicamento {
         $activo = filter_var($params['activo'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
         if ($activo !== null) {
             $query->where('medicamentos.activo', $activo);
+        }
+
+        // Catálogo de la tienda en línea: solo productos de venta libre
+        $libre = filter_var($params['venta_libre'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        if ($libre !== null) {
+            $query->where('medicamentos.venta_libre', $libre);
+        }
+
+        $conStock = filter_var($params['con_stock'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        if ($conStock === true) {
+            $query->where('medicamentos.stock', '>', 0);
         }
 
         $bajo = filter_var($params['stock_bajo'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
@@ -267,12 +279,14 @@ class Medicamento {
             $values['stock_minimo'] = (int) $minimo;
         }
 
-        if (array_key_exists('activo', $data)) {
-            $activo = filter_var($data['activo'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-            if ($activo === null) {
-                $errors['activo'] = 'Debe ser verdadero o falso.';
+        foreach (['activo', 'venta_libre'] as $campo) {
+            if (array_key_exists($campo, $data)) {
+                $valor = filter_var($data[$campo], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+                if ($valor === null) {
+                    $errors[$campo] = 'Debe ser verdadero o falso.';
+                }
+                $values[$campo] = $valor;
             }
-            $values['activo'] = $activo;
         }
 
         return [$values, $errors];

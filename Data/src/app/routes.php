@@ -159,6 +159,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->get('/filter/{offset}/{limit}', Venta::class . ':filter');
         $endpoint->get('/{id}', Venta::class . ':read');
         $endpoint->post('', Venta::class . ':create');
+        $endpoint->put('/{id}/entregar', Venta::class . ':entregar');
         $endpoint->put('/{id}/cancelar', Venta::class . ':cancelar');
     });
 
