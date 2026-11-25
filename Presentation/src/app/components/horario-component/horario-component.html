@@ -6,7 +6,7 @@
 
     <div class="tarjeta">
         <div class="filtros">
-            <select [(ngModel)]="filtro.dia_semana" (change)="buscar()">
+            <select [ngModel]="filtro.dia_semana" (ngModelChange)="filtro.dia_semana = $event; buscar()">
                 <option value="">Todos los días</option>
                 @for (d of [1, 2, 3, 4, 5, 6]; track d) { <option [value]="d">{{dias[d]}}</option> }
             </select>

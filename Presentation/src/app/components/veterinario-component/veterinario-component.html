@@ -8,7 +8,7 @@
         <div class="filtros">
             <input placeholder="Nombre" [(ngModel)]="filtro.nombre_completo" (keyup.enter)="buscar()">
             <input placeholder="Especialidad" [(ngModel)]="filtro.especialidad" (keyup.enter)="buscar()">
-            <select [(ngModel)]="filtro.activo" (change)="buscar()">
+            <select [ngModel]="filtro.activo" (ngModelChange)="filtro.activo = $event; buscar()">
                 <option value="">Todos</option>
                 <option value="true">Activos</option>
                 <option value="false">Inactivos</option>

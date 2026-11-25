@@ -8,13 +8,13 @@
         <div class="filtros">
             <input placeholder="Buscar por nombre" [(ngModel)]="filtro.nombre" (keyup.enter)="buscar()">
             <input placeholder="Marca" [(ngModel)]="filtro.marca" (keyup.enter)="buscar()">
-            <select [(ngModel)]="filtro.activo" (change)="buscar()">
+            <select [ngModel]="filtro.activo" (ngModelChange)="filtro.activo = $event; buscar()">
                 <option value="">Todos</option>
                 <option value="true">Activos</option>
                 <option value="false">Inactivos</option>
             </select>
             <label class="casilla-filtro">
-                <input type="checkbox" [(ngModel)]="filtro.stock_bajo" (change)="buscar()"> Solo stock bajo
+                <input type="checkbox" [ngModel]="filtro.stock_bajo" (ngModelChange)="filtro.stock_bajo = $event; buscar()"> Solo stock bajo
             </label>
             <button class="btn" (click)="buscar()"><mat-icon>search</mat-icon> Buscar</button>
             <button class="btn btn-sec" (click)="limpiar()">Limpiar</button>

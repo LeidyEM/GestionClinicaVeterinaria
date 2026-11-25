@@ -7,7 +7,7 @@
     <div class="tarjeta">
         <div class="filtros">
             <input placeholder="Buscar por nombre" [(ngModel)]="filtro.nombre" (keyup.enter)="buscar()">
-            <select [(ngModel)]="filtro.activo" (change)="buscar()">
+            <select [ngModel]="filtro.activo" (ngModelChange)="filtro.activo = $event; buscar()">
                 <option value="">Todos</option>
                 <option value="true">Activos</option>
                 <option value="false">Inactivos</option>

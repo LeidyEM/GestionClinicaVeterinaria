@@ -10,14 +10,14 @@
 
     <div class="tarjeta">
         <div class="filtros">
-            <label class="rango">Desde <input type="date" [(ngModel)]="filtro.desde" (change)="buscar()"></label>
-            <label class="rango">Hasta <input type="date" [(ngModel)]="filtro.hasta" (change)="buscar()"></label>
-            <select [(ngModel)]="filtro.estado" (change)="buscar()">
+            <label class="rango">Desde <input type="date" [ngModel]="filtro.desde" (ngModelChange)="filtro.desde = $event; buscar()"></label>
+            <label class="rango">Hasta <input type="date" [ngModel]="filtro.hasta" (ngModelChange)="filtro.hasta = $event; buscar()"></label>
+            <select [ngModel]="filtro.estado" (ngModelChange)="filtro.estado = $event; buscar()">
                 <option value="">Todos los estados</option>
                 @for (e of estados; track e) { <option [value]="e">{{e}}</option> }
             </select>
             @if (esPersonal()) {
-                <select [(ngModel)]="filtro.veterinario_id" (change)="buscar()">
+                <select [ngModel]="filtro.veterinario_id" (ngModelChange)="filtro.veterinario_id = $event; buscar()">
                     <option value="">Todos los veterinarios</option>
                     @for (v of veterinarios(); track v.id) { <option [value]="v.id">{{v.nombre_completo}}</option> }
                 </select>

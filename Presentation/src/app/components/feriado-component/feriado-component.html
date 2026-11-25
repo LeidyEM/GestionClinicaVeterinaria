@@ -7,7 +7,7 @@
     <div class="tarjeta">
         <div class="filtros">
             <input type="number" placeholder="Año" [(ngModel)]="filtro.anio" (keyup.enter)="buscar()" class="w-28">
-            <select [(ngModel)]="filtro.tipo" (change)="buscar()">
+            <select [ngModel]="filtro.tipo" (ngModelChange)="filtro.tipo = $event; buscar()">
                 <option value="">Todos los tipos</option>
                 <option value="Nacional">Nacional</option>
                 <option value="Asueto Limón">Asueto Limón</option>

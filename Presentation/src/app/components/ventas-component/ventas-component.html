@@ -6,14 +6,14 @@
 
     <div class="tarjeta">
         <div class="filtros">
-            <label class="rango">Desde <input type="date" [(ngModel)]="filtro.desde" (change)="buscar()"></label>
-            <label class="rango">Hasta <input type="date" [(ngModel)]="filtro.hasta" (change)="buscar()"></label>
-            <select [(ngModel)]="filtro.origen" (change)="buscar()">
+            <label class="rango">Desde <input type="date" [ngModel]="filtro.desde" (ngModelChange)="filtro.desde = $event; buscar()"></label>
+            <label class="rango">Hasta <input type="date" [ngModel]="filtro.hasta" (ngModelChange)="filtro.hasta = $event; buscar()"></label>
+            <select [ngModel]="filtro.origen" (ngModelChange)="filtro.origen = $event; buscar()">
                 <option value="">Mostrador y en línea</option>
                 <option value="Mostrador">Mostrador</option>
                 <option value="En línea">Pedidos en línea</option>
             </select>
-            <select [(ngModel)]="filtro.estado" (change)="buscar()">
+            <select [ngModel]="filtro.estado" (ngModelChange)="filtro.estado = $event; buscar()">
                 <option value="">Todos los estados</option>
                 <option value="Pendiente">Por retirar</option>
                 <option value="Entregada">Entregadas</option>

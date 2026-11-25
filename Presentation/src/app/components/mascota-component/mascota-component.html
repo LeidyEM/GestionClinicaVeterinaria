@@ -8,12 +8,12 @@
         <div class="filtros">
             <input placeholder="Nombre" [(ngModel)]="filtro.nombre" (keyup.enter)="buscar()">
             @if (!esCliente()) {
-                <select [(ngModel)]="filtro.dueno_id" (change)="buscar()">
+                <select [ngModel]="filtro.dueno_id" (ngModelChange)="filtro.dueno_id = $event; buscar()">
                     <option value="">Todos los dueños</option>
                     @for (d of duenos(); track d.id) { <option [value]="d.id">{{d.nombre_completo}}</option> }
                 </select>
             }
-            <select [(ngModel)]="filtro.especie_id" (change)="buscar()">
+            <select [ngModel]="filtro.especie_id" (ngModelChange)="filtro.especie_id = $event; buscar()">
                 <option value="">Todas las especies</option>
                 @for (e of especies(); track e.id) { <option [value]="e.id">{{e.nombre}}</option> }
             </select>
