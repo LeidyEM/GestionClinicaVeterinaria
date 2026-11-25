@@ -431,7 +431,7 @@ paths:
   "/api/citas/{id}/atender":
     put:
       tags: ["citas"]
-      summary: "Registrar la atención (y remisión opcional)"
+      summary: "Registrar la atención (receta y remisión opcionales)"
       operationId: "citasAtender"
       description: "Roles: Administrador, Veterinario"
       parameters:
@@ -441,7 +441,7 @@ paths:
           schema: {type: integer}
       requestBody:
         required: true
-        description: "Observaciones, servicios y remisión opcional"
+        description: "Observaciones, servicios, receta de medicamentos y remisión opcional. Si viene 'medicamentos', reemplaza la receta completa: lo entregado antes vuelve al inventario y lo nuevo se descuenta. Si algún medicamento no alcanza responde 409 y la cita no se modifica."
         content:
           application/json:
             schema: {$ref: '#/components/schemas/Atencion'}
@@ -1220,6 +1220,21 @@ paths:
         '401': {$ref: '#/components/responses/NoAutenticado'}
         '403': {$ref: '#/components/responses/SinPermiso'}
         '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/marcas":
+    get:
+      tags: ["medicamentos"]
+      summary: "Marcas registradas (para sugerir al escribir la marca)"
+      operationId: "marcaRead"
+      description: "Roles: Administrador"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
   "/api/mascotas":
     get:
       tags: ["mascotas"]
@@ -1370,6 +1385,213 @@ paths:
               schema: {type: object}
         '401': {$ref: '#/components/responses/NoAutenticado'}
         '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/medicamentos":
+    get:
+      tags: ["medicamentos"]
+      summary: "Consultar el inventario (todos)"
+      operationId: "medicamentoRead"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: nombre
+          in: query
+          schema: {type: string}
+        - name: marca
+          in: query
+          schema: {type: string}
+        - name: activo
+          in: query
+          schema: {type: boolean}
+        - name: stock_bajo
+          in: query
+          description: "true = solo los que están en el stock mínimo o por debajo"
+          schema: {type: boolean}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    post:
+      tags: ["medicamentos"]
+      summary: "Agregar un medicamento al inventario"
+      operationId: "medicamentoCreate"
+      description: "Roles: Administrador. Si la marca no existe se crea; el stock inicial es opcional."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Medicamento'}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '409':
+          description: "Ya existe un medicamento con ese nombre, marca, presentación y contenido"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/medicamentos/filter/{offset}/{size}":
+    get:
+      tags: ["medicamentos"]
+      summary: "Consultar el inventario (paginado)"
+      operationId: "medicamentoFilter"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer, minimum: 0}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1, maximum: 100}
+        - name: nombre
+          in: query
+          schema: {type: string}
+        - name: marca
+          in: query
+          schema: {type: string}
+        - name: activo
+          in: query
+          schema: {type: boolean}
+        - name: stock_bajo
+          in: query
+          description: "true = solo los que están en el stock mínimo o por debajo"
+          schema: {type: boolean}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/medicamentos/{id}":
+    get:
+      tags: ["medicamentos"]
+      summary: "Consultar un medicamento"
+      operationId: "medicamentoReadUno"
+      description: "Roles: Administrador, Recepcionista, Veterinario"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '404':
+          description: "Medicamento no encontrado"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    put:
+      tags: ["medicamentos"]
+      summary: "Actualizar (sin cambiar existencias)"
+      operationId: "medicamentoUpdate"
+      description: "Roles: Administrador. Las existencias solo cambian con una entrada de inventario o al entregarse en una cita o venta."
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MedicamentoCambios'}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '404':
+          description: "Medicamento no encontrado"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+    delete:
+      tags: ["medicamentos"]
+      summary: "Eliminar"
+      operationId: "medicamentoDelete"
+      description: "Roles: Administrador. Si ya se recetó o vendió no se elimina: hay que desactivarlo."
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '404':
+          description: "Medicamento no encontrado"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409':
+          description: "Ya se recetó en citas"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/medicamentos/{id}/entrada":
+    put:
+      tags: ["medicamentos"]
+      summary: "Entrada de inventario (suma unidades al stock)"
+      operationId: "medicamentoEntrada"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/EntradaInventario'}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '404':
+          description: "Medicamento no encontrado"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
         '422': {$ref: '#/components/responses/Validacion'}
         '502': {$ref: '#/components/responses/SinDatos'}
   "/api/personal":
@@ -1674,7 +1896,7 @@ paths:
       tags: ["reportes"]
       summary: "Reporte: ingresos por mes"
       operationId: "reporteIngresosMensuales"
-      description: "Roles: Administrador"
+      description: "Roles: Administrador. Suma las citas atendidas (servicios + medicamentos entregados) y las ventas de mostrador entregadas; cada mes trae citas_atendidas y ventas."
       parameters:
         - name: anio
           in: query
@@ -1931,6 +2153,124 @@ paths:
         '401': {$ref: '#/components/responses/NoAutenticado'}
         '403': {$ref: '#/components/responses/SinPermiso'}
         '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/ventas":
+    post:
+      tags: ["ventas"]
+      summary: "Registrar una venta de mostrador (sin cita)"
+      operationId: "ventaCreate"
+      description: "Roles: Administrador, Recepcionista. Quién vende se toma del token. Rebaja el inventario en una sola transacción."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/VentaNueva'}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '409':
+          description: "No hay existencias suficientes de algún producto (no se guarda nada)"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/ventas/filter/{offset}/{size}":
+    get:
+      tags: ["ventas"]
+      summary: "Consultar ventas (paginado)"
+      operationId: "ventaFilter"
+      description: "Roles: Administrador, Recepcionista"
+      parameters:
+        - name: offset
+          in: path
+          required: true
+          schema: {type: integer, minimum: 0}
+        - name: size
+          in: path
+          required: true
+          schema: {type: integer, minimum: 1, maximum: 100}
+        - name: desde
+          in: query
+          schema: {type: string, format: date}
+        - name: hasta
+          in: query
+          schema: {type: string, format: date}
+        - name: estado
+          in: query
+          schema: {type: string, enum: [Pendiente, Entregada, Cancelada]}
+        - name: dueno_id
+          in: query
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/ventas/{id}":
+    get:
+      tags: ["ventas"]
+      summary: "Consultar una venta con sus productos"
+      operationId: "ventaRead"
+      description: "Roles: Administrador, Recepcionista"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '404':
+          description: "Venta no encontrada"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/ventas/{id}/cancelar":
+    put:
+      tags: ["ventas"]
+      summary: "Anular una venta (las unidades vuelven al inventario)"
+      operationId: "ventaCancelar"
+      description: "Roles: Administrador"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '404':
+          description: "Venta no encontrada"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409':
+          description: "La venta ya está anulada"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
         '502': {$ref: '#/components/responses/SinDatos'}
   "/api/veterinarios":
     get:
@@ -2209,5 +2549,60 @@ components:
       properties:
         observaciones: {type: string, minLength: 3, maxLength: 5000}
         servicios: {type: array, items: {type: integer}}
+        medicamentos:
+          type: array
+          description: "Receta opcional; lista vacía = sin medicamentos"
+          items: {$ref: '#/components/schemas/LineaReceta'}
         especialidad_remitida: {type: string, description: "Especialidad a la que se remite (no puede ser Medicina General); vacío = sin remisión"}
-
+    LineaReceta:
+      type: object
+      required: [medicamento_id, cantidad, dosis, entregado]
+      properties:
+        medicamento_id: {type: integer, example: 1}
+        cantidad: {type: integer, minimum: 1, maximum: 1000, example: 1}
+        dosis: {type: string, minLength: 3, maxLength: 255, example: "1 tableta, dosis única. Repetir en 3 meses"}
+        entregado: {type: boolean, description: "true: se entrega y cobra en la clínica (rebaja inventario); false: el dueño lo compra afuera"}
+    Medicamento:
+      type: object
+      required: [nombre, marca, presentacion, contenido, precio]
+      properties:
+        nombre: {type: string, example: Drontal Plus}
+        marca: {type: string, example: Bayer}
+        presentacion: {type: string, enum: [Tableta, Tableta masticable, Cápsula, Jarabe, Suspensión oral, Inyectable, Pipeta, Gotas, Crema, Shampoo, Collar]}
+        contenido: {type: string, description: "Concentración o rango de peso", example: Perros hasta 10 kg}
+        precio: {type: number, description: "Precio por unidad en colones", example: 1550}
+        stock: {type: integer, minimum: 0, description: "Existencias iniciales (solo al crear)", example: 40}
+        stock_minimo: {type: integer, minimum: 0, example: 10}
+        activo: {type: boolean}
+    MedicamentoCambios:
+      type: object
+      description: "Cualquier campo del medicamento excepto stock"
+      properties:
+        nombre: {type: string}
+        marca: {type: string}
+        presentacion: {type: string}
+        contenido: {type: string}
+        precio: {type: number, example: 1600}
+        stock_minimo: {type: integer, minimum: 0}
+        activo: {type: boolean}
+    EntradaInventario:
+      type: object
+      required: [cantidad]
+      properties:
+        cantidad: {type: integer, minimum: 1, maximum: 10000, example: 24}
+    VentaNueva:
+      type: object
+      required: [metodo_pago, detalles]
+      properties:
+        dueno_id: {type: integer, nullable: true, description: "Cliente registrado (opcional)"}
+        metodo_pago: {type: string, enum: [Efectivo, Tarjeta, SINPE Móvil]}
+        observaciones: {type: string, maxLength: 255, example: "Cliente de paso: Ana Mora"}
+        detalles:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [medicamento_id, cantidad]
+            properties:
+              medicamento_id: {type: integer, example: 2}
+              cantidad: {type: integer, minimum: 1, maximum: 1000, example: 2}
