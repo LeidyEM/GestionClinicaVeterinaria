@@ -42,9 +42,12 @@ export class TiendaComponent implements OnInit {
   readonly total = computed(() => this.carrito()
     .reduce((suma, l) => suma + l.cantidad * Number(l.producto.precio), 0));
   readonly unidades = computed(() => this.carrito().reduce((suma, l) => suma + l.cantidad, 0));
+  // Pedidos del cliente que esperan a que los retire (se muestran en el botón "Ver mis pedidos")
+  readonly porRetirar = computed(() => this.srv.lista.value()?.pagination?.total ?? 0);
 
   ngOnInit(): void {
     this.cargarCatalogo();
+    this.srv.filtrar({ estado: 'Pendiente' }, 0, 1);
   }
 
   cargarCatalogo() {

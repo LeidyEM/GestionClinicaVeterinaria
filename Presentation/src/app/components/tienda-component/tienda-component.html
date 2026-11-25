@@ -2,7 +2,12 @@
     <section class="encabezado">
         <h1>Tienda</h1>
         <p>Encargue productos en línea y retírelos en la clínica. Paga al retirar.</p>
-        <a class="btn btn-sec mt-2" routerLink="/mis-pedidos"><mat-icon>receipt_long</mat-icon> Ver mis pedidos</a>
+        <a class="btn btn-pedidos" routerLink="/mis-pedidos">
+            <mat-icon>receipt_long</mat-icon> Ver mis pedidos
+            @if (porRetirar()) {
+                <span class="insignia" [attr.aria-label]="porRetirar() + ' pedidos por retirar'">{{porRetirar()}}</span>
+            }
+        </a>
     </section>
 
     <div class="tienda">

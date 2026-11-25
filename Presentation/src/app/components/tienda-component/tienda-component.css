@@ -211,3 +211,40 @@
         position: static;
     }
 }
+
+/* Botón para ir a Mis pedidos: destacado, con la cantidad de pedidos por retirar */
+.btn-pedidos {
+    position: relative;
+    margin-top: 12px;
+    padding: 12px 26px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    background: linear-gradient(90deg, var(--primario-oscuro), var(--primario-medio));
+    box-shadow: 0 4px 14px rgba(102, 33, 139, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-pedidos:hover {
+    background: linear-gradient(90deg, var(--primario-oscuro), var(--primario));
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(102, 33, 139, 0.45);
+}
+
+.insignia {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #e09f3e;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 24px;
+    text-align: center;
+    border: 2px solid #fff;
+}
