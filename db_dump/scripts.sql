@@ -162,6 +162,8 @@ CREATE TABLE medicamentos (
     stock INT NOT NULL DEFAULT 0,
     stock_minimo INT NOT NULL DEFAULT 5,
     activo BOOLEAN NOT NULL DEFAULT 1,
+    -- Venta libre: se puede encargar en línea sin receta (antiparasitarios, por ejemplo)
+    venta_libre BOOLEAN NOT NULL DEFAULT 0,
     UNIQUE KEY uq_medicamento (nombre, marca_id, presentacion, contenido),
     CHECK (precio >= 0),
     CHECK (stock >= 0),
@@ -225,17 +227,19 @@ CREATE TABLE cita_medicamentos (
 
 -- Venta de productos sin cita (el cliente llega solo a comprar).
 -- dueno_id es opcional: puede ser alguien que no está registrado (su nombre va en observaciones).
--- origen y estado quedan listos para pedidos en línea: 'En línea' + 'Pendiente' hasta que se retire.
+-- Pedido en línea: el cliente encarga productos de venta libre ('En línea' + 'Pendiente'), las
+-- unidades quedan apartadas y paga al retirar en la clínica (pasa a 'Entregada' con fecha_entrega).
 CREATE TABLE ventas (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    fecha DATETIME NOT NULL,
+    fecha DATETIME NOT NULL,                 -- cuándo se registró la venta o se hizo el pedido
+    fecha_entrega DATETIME NULL,             -- cuándo se pagó y entregó (cuenta como ingreso ese día)
     dueno_id INT NULL,
     usuario_id INT NOT NULL,                 -- quién registró la venta
     origen ENUM('Mostrador', 'En línea') NOT NULL DEFAULT 'Mostrador',
     estado ENUM('Pendiente', 'Entregada', 'Cancelada') NOT NULL DEFAULT 'Entregada',
     metodo_pago ENUM('Efectivo', 'Tarjeta', 'SINPE Móvil') NULL,
     observaciones VARCHAR(255) NULL,
-    CHECK (estado <> 'Entregada' OR metodo_pago IS NOT NULL),
+    CHECK (estado <> 'Entregada' OR (metodo_pago IS NOT NULL AND fecha_entrega IS NOT NULL)),
     INDEX idx_ventas_fecha (fecha),
     FOREIGN KEY (dueno_id) REFERENCES duenos(id) ON DELETE SET NULL,
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
@@ -452,10 +456,10 @@ BEGIN
         FROM citas c
         WHERE c.estado = 'Atendida' AND YEAR(c.fecha_hora) = p_anio
         UNION ALL
-        SELECT MONTH(v.fecha), 0,
+        SELECT MONTH(v.fecha_entrega), 0,
                COALESCE((SELECT SUM(vd.cantidad * vd.precio_unitario) FROM venta_detalles vd WHERE vd.venta_id = v.id), 0)
         FROM ventas v
-        WHERE v.estado = 'Entregada' AND YEAR(v.fecha) = p_anio
+        WHERE v.estado = 'Entregada' AND YEAR(v.fecha_entrega) = p_anio
     ) t
     GROUP BY t.mes
     ORDER BY t.mes;
@@ -607,8 +611,10 @@ INSERT INTO marcas (nombre) VALUES ('Bayer'), ('MSD Salud Animal'), ('Zoetis'), 
 -- Vacunas: aplicación + vacuna queda igual o por encima del mínimo del Colegio
 -- (múltiple: ₡8.000 + ₡11.500 = ₡19.500; antirrábica: ₡8.000 + ₡7.000 = ₡15.000)
 
-INSERT INTO medicamentos (nombre, marca_id, presentacion, contenido, precio, stock, stock_minimo)
-SELECT m.nombre, ma.id, m.presentacion, m.contenido, m.precio, m.stock, m.minimo
+INSERT INTO medicamentos (nombre, marca_id, presentacion, contenido, precio, stock, stock_minimo, venta_libre)
+SELECT m.nombre, ma.id, m.presentacion, m.contenido, m.precio, m.stock, m.minimo,
+       -- Venta libre: los antiparasitarios. Apoquel, meloxicam y las vacunas necesitan al veterinario.
+       m.nombre IN ('Drontal Plus', 'Bravecto', 'Bravecto 1M Triple', 'Endogard')
 FROM (
     SELECT 1 AS n, 'Drontal Plus' AS nombre, 'Bayer' AS marca, 'Tableta' AS presentacion, 'Perros hasta 10 kg' AS contenido, 1550.00 AS precio, 40 AS stock, 10 AS minimo UNION ALL
     SELECT 2, 'Drontal Plus',       'Bayer',            'Tableta',            'Perros hasta 35 kg',           4000.00,  24,  8 UNION ALL
@@ -676,11 +682,14 @@ INSERT INTO cita_medicamentos (cita_id, medicamento_id, cantidad, dosis, entrega
     (3, 9, 14, '2 tabletas cada 24 horas por 7 días, con comida',       0, NULL);
 
 -- Ventas de mostrador (sin cita). El stock de arriba ya las descuenta.
-INSERT INTO ventas (fecha, dueno_id, usuario_id, origen, estado, metodo_pago, observaciones) VALUES
-    ('2026-10-20 10:15:00', 2,    2, 'Mostrador', 'Entregada', 'Efectivo',    NULL),
-    ('2026-11-10 16:40:00', NULL, 2, 'Mostrador', 'Entregada', 'SINPE Móvil', 'Cliente de paso: Ana Mora');
+-- La 3 es un pedido en línea de María López (usuario 6) que retiró y pagó al día siguiente
+INSERT INTO ventas (fecha, fecha_entrega, dueno_id, usuario_id, origen, estado, metodo_pago, observaciones) VALUES
+    ('2026-10-20 10:15:00', '2026-10-20 10:15:00', 2,    2, 'Mostrador', 'Entregada', 'Efectivo',    NULL),
+    ('2026-11-10 16:40:00', '2026-11-10 16:40:00', NULL, 2, 'Mostrador', 'Entregada', 'SINPE Móvil', 'Cliente de paso: Ana Mora'),
+    ('2026-11-16 20:05:00', '2026-11-17 09:30:00', 1,    6, 'En línea',  'Entregada', 'Tarjeta',     NULL);
 
 INSERT INTO venta_detalles (venta_id, medicamento_id, cantidad, precio_unitario) VALUES
     (1, 2, 2, 4000.00),
     (2, 4, 1, 7600.00),
-    (2, 8, 2, 1300.00);
+    (2, 8, 2, 1300.00),
+    (3, 2, 1, 4000.00);
