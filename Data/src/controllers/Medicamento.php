@@ -213,23 +213,27 @@ class Medicamento {
             $query->where('marcas.nombre', 'like', "%{$marca}%");
         }
 
-        $activo = filter_var($params['activo'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        $activo = (($params['activo'] ?? '') === '' ? null
+            : filter_var($params['activo'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE));
         if ($activo !== null) {
             $query->where('medicamentos.activo', $activo);
         }
 
         // Catálogo de la tienda en línea: solo productos de venta libre
-        $libre = filter_var($params['venta_libre'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        $libre = (($params['venta_libre'] ?? '') === '' ? null
+            : filter_var($params['venta_libre'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE));
         if ($libre !== null) {
             $query->where('medicamentos.venta_libre', $libre);
         }
 
-        $conStock = filter_var($params['con_stock'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        $conStock = (($params['con_stock'] ?? '') === '' ? null
+            : filter_var($params['con_stock'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE));
         if ($conStock === true) {
             $query->where('medicamentos.stock', '>', 0);
         }
 
-        $bajo = filter_var($params['stock_bajo'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        $bajo = (($params['stock_bajo'] ?? '') === '' ? null
+            : filter_var($params['stock_bajo'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE));
         if ($bajo === true) {
             $query->whereColumn('medicamentos.stock', '<=', 'medicamentos.stock_minimo');
         }

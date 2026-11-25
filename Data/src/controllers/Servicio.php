@@ -37,7 +37,8 @@ class Servicio {
             $query->where('nombre', 'like', "%{$nombre}%");
         }
 
-        $activo = filter_var($params['activo'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        $activo = (($params['activo'] ?? '') === '' ? null
+            : filter_var($params['activo'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE));
         if ($activo !== null) {
             $query->where('activo', $activo);
         }
@@ -68,7 +69,8 @@ class Servicio {
             $query->where('nombre', 'like', "%{$nombre}%");
         }
 
-        $activo = filter_var($params['activo'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        $activo = (($params['activo'] ?? '') === '' ? null
+            : filter_var($params['activo'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE));
         if ($activo !== null) {
             $query->where('activo', $activo);
         }

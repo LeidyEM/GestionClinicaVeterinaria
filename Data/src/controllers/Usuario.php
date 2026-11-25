@@ -51,7 +51,8 @@ class Usuario {
         $params = $request->getQueryParams();
         $username = trim((string) ($params['username'] ?? ''));
         $rolId = filter_var($params['rol_id'] ?? null, FILTER_VALIDATE_INT);
-        $activo = filter_var($params['activo'] ?? null, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        $activo = (($params['activo'] ?? '') === '' ? null
+            : filter_var($params['activo'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE));
 
         $query = User::query()
             ->select(['usuarios.id', 'usuarios.username', 'usuarios.rol_id', 'roles.nombre as rol', 'usuarios.activo'])
