@@ -30,3 +30,22 @@
 .anulada td:nth-last-child(2) {
     text-decoration: none;
 }
+
+.origen {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.origen .mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.origen.en-linea {
+    color: var(--primario-medio);
+    font-weight: 600;
+}

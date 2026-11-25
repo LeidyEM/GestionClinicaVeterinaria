@@ -1,19 +1,26 @@
 <div class="pagina">
     <section class="encabezado">
         <h1>Ventas</h1>
-        <p>Productos que se venden sin cita, cuando el cliente llega solo a comprar.</p>
+        <p>Productos que se venden sin cita: en mostrador o encargados en línea para retirar aquí.</p>
     </section>
 
     <div class="tarjeta">
         <div class="filtros">
             <label class="rango">Desde <input type="date" [(ngModel)]="filtro.desde" (change)="buscar()"></label>
             <label class="rango">Hasta <input type="date" [(ngModel)]="filtro.hasta" (change)="buscar()"></label>
+            <select [(ngModel)]="filtro.origen" (change)="buscar()">
+                <option value="">Mostrador y en línea</option>
+                <option value="Mostrador">Mostrador</option>
+                <option value="En línea">Pedidos en línea</option>
+            </select>
             <select [(ngModel)]="filtro.estado" (change)="buscar()">
                 <option value="">Todos los estados</option>
+                <option value="Pendiente">Por retirar</option>
                 <option value="Entregada">Entregadas</option>
-                <option value="Cancelada">Anuladas</option>
+                <option value="Cancelada">Canceladas / anuladas</option>
             </select>
             <button class="btn btn-sec" (click)="limpiar()">Limpiar</button>
+            <button class="btn btn-sec" (click)="verPendientes()"><mat-icon>schedule</mat-icon> Pedidos por retirar</button>
             <span class="flex-1"></span>
             <button class="btn" (click)="nueva()"><mat-icon>point_of_sale</mat-icon> Nueva venta</button>
         </div>
@@ -23,6 +30,14 @@
                 <ng-container matColumnDef="fecha">
                     <th mat-header-cell *matHeaderCellDef>Fecha</th>
                     <td mat-cell *matCellDef="let v">{{v.fecha | fecha}}</td>
+                </ng-container>
+                <ng-container matColumnDef="origen">
+                    <th mat-header-cell *matHeaderCellDef>Origen</th>
+                    <td mat-cell *matCellDef="let v">
+                        <span class="origen" [class.en-linea]="v.origen === 'En línea'">
+                            <mat-icon>{{v.origen === 'En línea' ? 'language' : 'storefront'}}</mat-icon> {{v.origen}}
+                        </span>
+                    </td>
                 </ng-container>
                 <ng-container matColumnDef="cliente">
                     <th mat-header-cell *matHeaderCellDef>Cliente</th>
@@ -46,7 +61,7 @@
                 <ng-container matColumnDef="estado">
                     <th mat-header-cell *matHeaderCellDef>Estado</th>
                     <td mat-cell *matCellDef="let v">
-                        <span [class]="'estado-venta ' + v.estado">{{v.estado === 'Cancelada' ? 'Anulada' : v.estado}}</span>
+                        <span [class]="'estado-venta ' + v.estado">{{v.estado === 'Pendiente' ? 'Por retirar' : v.estado}}</span>
                     </td>
                 </ng-container>
                 <ng-container matColumnDef="botonera">
@@ -54,8 +69,12 @@
                     <td mat-cell *matCellDef="let v">
                         <div class="acciones">
                             <button class="btn-icono btn-ver" matTooltip="Ver detalle" (click)="ver(v)"><mat-icon>visibility</mat-icon></button>
-                            @if (puedeAnular() && v.estado !== 'Cancelada') {
-                                <button class="btn-icono btn-eliminar" matTooltip="Anular venta" (click)="anular(v)"><mat-icon>block</mat-icon></button>
+                            @if (v.estado === 'Pendiente') {
+                                <button class="btn-icono btn-editar" matTooltip="Entregar (el cliente pagó)" (click)="entregar(v)"><mat-icon>inventory</mat-icon></button>
+                            }
+                            @if (puedeCancelar(v)) {
+                                <button class="btn-icono btn-eliminar" [matTooltip]="v.estado === 'Pendiente' ? 'Cancelar pedido' : 'Anular venta'"
+                                        (click)="anular(v)"><mat-icon>block</mat-icon></button>
                             }
                         </div>
                     </td>

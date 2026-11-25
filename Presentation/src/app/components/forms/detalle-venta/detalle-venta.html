@@ -3,8 +3,10 @@
 <mat-dialog-content>
     @if (venta(); as v) {
         <dl class="datos">
-            <dt>Fecha</dt><dd>{{v.fecha | fecha}}</dd>
-            <dt>Estado</dt><dd><span [class]="'estado-venta ' + v.estado">{{v.estado}}</span></dd>
+            <dt>Origen</dt><dd>{{v.origen === 'En línea' ? 'Pedido en línea' : 'Mostrador'}}</dd>
+            <dt>{{v.origen === 'En línea' ? 'Pedido' : 'Fecha'}}</dt><dd>{{v.fecha | fecha}}</dd>
+            @if (v.origen === 'En línea' && v.fecha_entrega) { <dt>Retirado</dt><dd>{{v.fecha_entrega | fecha}}</dd> }
+            <dt>Estado</dt><dd><span [class]="'estado-venta ' + v.estado">{{v.estado === 'Pendiente' ? 'Por retirar y pagar' : v.estado}}</span></dd>
             <dt>Cliente</dt><dd>{{v.cliente || 'No registrado'}}</dd>
             @if (v.observaciones) { <dt>Nota</dt><dd>{{v.observaciones}}</dd> }
             <dt>Pago</dt><dd>{{v.metodo_pago || '—'}}</dd>
