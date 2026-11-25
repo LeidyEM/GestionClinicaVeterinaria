@@ -104,6 +104,14 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Medicamento::class . ':delete')->add(new Roles([ADMIN]));
     });
 
+    //Ventas sin cita (mostrador): administración y recepción venden; solo el administrador anula
+    $api->group('/ventas', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{size}', Venta::class . ':filter')->add(new Roles([ADMIN, RECEP]));
+        $endpoint->get('/{id}', Venta::class . ':read')->add(new Roles([ADMIN, RECEP]));
+        $endpoint->post('', Venta::class . ':create')->add(new Roles([ADMIN, RECEP]));
+        $endpoint->put('/{id}/cancelar', Venta::class . ':cancelar')->add(new Roles([ADMIN]));
+    });
+
     //Clientes (dueños de las mascotas)
     $api->group('/duenos', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Dueno::class . ':read')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
