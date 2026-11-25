@@ -516,6 +516,20 @@ class Citas {
                 }
             }
 
+            // Solo se remite a una especialidad que tenga al menos un veterinario activo;
+            // si no, nadie podría atender la cita del especialista
+            $remitida = trim((string) ($data['especialidad_remitida'] ?? ''));
+            if ($remitida !== '' && !Especialidades::igual($remitida, $cita['especialidad_remitida'] ?? null)) {
+                $upstream = $dataService->get('veterinarios', ['activo' => 'true']);
+                $activos = json_decode((string) $upstream->getBody(), true)['data'] ?? [];
+                $hayEspecialista = array_filter($activos,
+                    fn($v) => Especialidades::igual($v['especialidad'] ?? null, $remitida));
+                if ($hayEspecialista === []) {
+                    return $this->json($response, ['errors' => ['especialidad_remitida' =>
+                        "La clínica no tiene veterinarios activos de {$remitida}: no se puede remitir."]], 422);
+                }
+            }
+
             // Receta (opcional). Va primero: si algún medicamento no tiene existencias,
             // la capa de datos no guarda nada y la cita sigue sin atender.
             if (array_key_exists('medicamentos', $data)) {
