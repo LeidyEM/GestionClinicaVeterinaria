@@ -223,6 +223,38 @@ CREATE TABLE cita_medicamentos (
     FOREIGN KEY (medicamento_id) REFERENCES medicamentos(id)
 );
 
+-- Venta de productos sin cita (el cliente llega solo a comprar).
+-- dueno_id es opcional: puede ser alguien que no está registrado (su nombre va en observaciones).
+-- origen y estado quedan listos para pedidos en línea: 'En línea' + 'Pendiente' hasta que se retire.
+CREATE TABLE ventas (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    fecha DATETIME NOT NULL,
+    dueno_id INT NULL,
+    usuario_id INT NOT NULL,                 -- quién registró la venta
+    origen ENUM('Mostrador', 'En línea') NOT NULL DEFAULT 'Mostrador',
+    estado ENUM('Pendiente', 'Entregada', 'Cancelada') NOT NULL DEFAULT 'Entregada',
+    metodo_pago ENUM('Efectivo', 'Tarjeta', 'SINPE Móvil') NULL,
+    observaciones VARCHAR(255) NULL,
+    CHECK (estado <> 'Entregada' OR metodo_pago IS NOT NULL),
+    INDEX idx_ventas_fecha (fecha),
+    FOREIGN KEY (dueno_id) REFERENCES duenos(id) ON DELETE SET NULL,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+);
+
+-- Productos de cada venta con el precio de ese día
+CREATE TABLE venta_detalles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    venta_id INT NOT NULL,
+    medicamento_id INT NOT NULL,
+    cantidad INT NOT NULL,
+    precio_unitario DECIMAL(10,2) NOT NULL,
+    UNIQUE (venta_id, medicamento_id),
+    CHECK (cantidad > 0),
+    CHECK (precio_unitario >= 0),
+    FOREIGN KEY (venta_id) REFERENCES ventas(id) ON DELETE CASCADE,
+    FOREIGN KEY (medicamento_id) REFERENCES medicamentos(id)
+);
+
 
 -- Procedimientos almacenados
 DELIMITER //
@@ -404,18 +436,29 @@ BEGIN
     ORDER BY veces_solicitado DESC, ingresos DESC;
 END //
 
--- 3) Ingresos por mes de un año (servicios + medicamentos entregados en la clínica)
+-- 3) Ingresos por mes de un año: citas atendidas (servicios + medicamentos entregados)
+--    más las ventas de mostrador entregadas
 CREATE PROCEDURE sp_reporte_ingresos_mensuales(IN p_anio INT)
 BEGIN
-    SELECT MONTH(c.fecha_hora) AS mes,
-           COUNT(*) AS citas_atendidas,
-           SUM(COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0)
+    SELECT t.mes,
+           SUM(t.es_cita) AS citas_atendidas,
+           SUM(1 - t.es_cita) AS ventas,
+           SUM(t.monto) AS ingresos
+    FROM (
+        SELECT MONTH(c.fecha_hora) AS mes, 1 AS es_cita,
+               COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = c.id), 0)
              + COALESCE((SELECT SUM(cm.cantidad * cm.precio_unitario) FROM cita_medicamentos cm
-                          WHERE cm.cita_id = c.id AND cm.entregado = 1), 0)) AS ingresos
-    FROM citas c
-    WHERE c.estado = 'Atendida' AND YEAR(c.fecha_hora) = p_anio
-    GROUP BY MONTH(c.fecha_hora)
-    ORDER BY mes;
+                          WHERE cm.cita_id = c.id AND cm.entregado = 1), 0) AS monto
+        FROM citas c
+        WHERE c.estado = 'Atendida' AND YEAR(c.fecha_hora) = p_anio
+        UNION ALL
+        SELECT MONTH(v.fecha), 0,
+               COALESCE((SELECT SUM(vd.cantidad * vd.precio_unitario) FROM venta_detalles vd WHERE vd.venta_id = v.id), 0)
+        FROM ventas v
+        WHERE v.estado = 'Entregada' AND YEAR(v.fecha) = p_anio
+    ) t
+    GROUP BY t.mes
+    ORDER BY t.mes;
 END //
 
 -- 4) Citas por veterinario (carga de trabajo)
@@ -631,3 +674,13 @@ INSERT INTO cita_medicamentos (cita_id, medicamento_id, cantidad, dosis, entrega
     (1, 10, 1, 'Refuerzo anual. Próxima dosis en 12 meses',            1, 11500.00),
     (2, 5,  1, '1 pipeta en la nuca, dosis única',                      1, 18400.00),
     (3, 9, 14, '2 tabletas cada 24 horas por 7 días, con comida',       0, NULL);
+
+-- Ventas de mostrador (sin cita). El stock de arriba ya las descuenta.
+INSERT INTO ventas (fecha, dueno_id, usuario_id, origen, estado, metodo_pago, observaciones) VALUES
+    ('2026-10-20 10:15:00', 2,    2, 'Mostrador', 'Entregada', 'Efectivo',    NULL),
+    ('2026-11-10 16:40:00', NULL, 2, 'Mostrador', 'Entregada', 'SINPE Móvil', 'Cliente de paso: Ana Mora');
+
+INSERT INTO venta_detalles (venta_id, medicamento_id, cantidad, precio_unitario) VALUES
+    (1, 2, 2, 4000.00),
+    (2, 4, 1, 7600.00),
+    (2, 8, 2, 1300.00);
