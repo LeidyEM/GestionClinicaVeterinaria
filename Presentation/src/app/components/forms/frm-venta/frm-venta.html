@@ -1,0 +1,65 @@
+<h2 mat-dialog-title class="titulo"><mat-icon>point_of_sale</mat-icon> Nueva venta</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    <div class="datos">
+        <label class="etiqueta">
+            Cliente
+            <select class="campo" [ngModel]="duenoId()" (ngModelChange)="duenoId.set($event)">
+                <option [ngValue]="null">Cliente no registrado</option>
+                @for (d of duenos(); track d.id) {
+                    <option [ngValue]="d.id">{{d.nombre_completo}} · {{d.cedula}}</option>
+                }
+            </select>
+        </label>
+        <label class="etiqueta">
+            Método de pago
+            <select class="campo" [ngModel]="metodoPago()" (ngModelChange)="metodoPago.set($event)">
+                @for (m of metodosPago; track m) { <option [ngValue]="m">{{m}}</option> }
+            </select>
+        </label>
+    </div>
+    <label class="etiqueta">
+        {{ duenoId() === null ? 'Nombre del cliente o nota (opcional)' : 'Nota (opcional)' }}
+        <input class="campo" maxlength="255" [ngModel]="observaciones()" (ngModelChange)="observaciones.set($event)"
+               placeholder="Ej.: Ana Mora, perro de 12 kg">
+    </label>
+
+    <h3 class="subtitulo">Productos</h3>
+    @for (l of lineas(); track $index; let i = $index) {
+        <div class="linea">
+            <div class="fila">
+                <select class="campo" [ngModel]="l.medicamento_id" (ngModelChange)="cambiar(i, 'medicamento_id', $event)"
+                        aria-label="Producto">
+                    <option [ngValue]="null" disabled>Elija un producto…</option>
+                    @for (m of medicamentos(); track m.id) {
+                        <option [ngValue]="m.id" [disabled]="m.stock < 1">
+                            {{m.nombre}} {{m.contenido}} ({{m.marca}}) · {{m.precio | colones}} · quedan {{m.stock}}
+                        </option>
+                    }
+                </select>
+                @if (lineas().length > 1) {
+                    <button type="button" class="btn-icono btn-eliminar" (click)="quitar(i)" aria-label="Quitar producto">
+                        <mat-icon>close</mat-icon>
+                    </button>
+                }
+            </div>
+            <div class="fila">
+                <label class="etiqueta en-linea">
+                    Cantidad
+                    <input class="campo cantidad" type="number" min="1" max="1000" step="1"
+                           [ngModel]="l.cantidad" (ngModelChange)="cambiar(i, 'cantidad', aNumero($event))">
+                </label>
+                <span class="subtotal">{{subtotal(l) | colones}}</span>
+            </div>
+            @if (aviso(i); as mensaje) { <p class="mensaje-error">{{mensaje}}</p> }
+        </div>
+    }
+    <button type="button" class="btn btn-sec mt-2" (click)="agregar()"><mat-icon>add</mat-icon> Agregar producto</button>
+
+    <p class="total">Total: {{total() | colones}}</p>
+</mat-dialog-content>
+<mat-divider></mat-divider>
+<mat-dialog-actions align="end">
+    <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
+    <button mat-flat-button type="button" [disabled]="!valido()" (click)="guardar()">Registrar venta</button>
+</mat-dialog-actions>

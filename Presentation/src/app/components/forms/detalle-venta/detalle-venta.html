@@ -1,0 +1,32 @@
+<h2 mat-dialog-title class="titulo"><mat-icon>receipt_long</mat-icon> Venta #{{data.id}}</h2>
+<mat-divider></mat-divider>
+<mat-dialog-content>
+    @if (venta(); as v) {
+        <dl class="datos">
+            <dt>Fecha</dt><dd>{{v.fecha | fecha}}</dd>
+            <dt>Estado</dt><dd><span [class]="'estado-venta ' + v.estado">{{v.estado}}</span></dd>
+            <dt>Cliente</dt><dd>{{v.cliente || 'No registrado'}}</dd>
+            @if (v.observaciones) { <dt>Nota</dt><dd>{{v.observaciones}}</dd> }
+            <dt>Pago</dt><dd>{{v.metodo_pago || '—'}}</dd>
+            <dt>Registró</dt><dd>{{v.vendedor}}</dd>
+        </dl>
+        <table class="lista">
+            @for (d of v.detalles; track d.medicamento_id) {
+                <tr>
+                    <td>
+                        <strong>{{d.medicamento}} {{d.contenido}}</strong> <small>({{d.marca}})</small>
+                        <small class="unidad">{{d.cantidad}} × {{d.precio_unitario | colones}}</small>
+                    </td>
+                    <td class="text-right">{{d.subtotal | colones}}</td>
+                </tr>
+            }
+            <tr class="total"><td>Total</td><td class="text-right">{{v.total | colones}}</td></tr>
+        </table>
+    } @else {
+        <p class="vacio">Cargando…</p>
+    }
+</mat-dialog-content>
+<mat-divider></mat-divider>
+<mat-dialog-actions align="end">
+    <button mat-flat-button mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>

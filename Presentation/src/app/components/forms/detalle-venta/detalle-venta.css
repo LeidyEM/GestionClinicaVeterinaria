@@ -1,0 +1,45 @@
+.titulo {
+    color: var(--primario);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.datos {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 6px 12px;
+    margin: 12px 0 16px;
+}
+
+.datos dt {
+    font-weight: 700;
+    color: var(--primario);
+}
+
+.lista {
+    width: 100%;
+}
+
+.lista td {
+    padding: 6px;
+    border-bottom: 1px solid var(--lila-suave);
+}
+
+.unidad {
+    display: block;
+    color: var(--texto);
+}
+
+.lista .total td {
+    font-weight: 700;
+    color: var(--primario);
+}
+
+.estado-venta {
+    font-weight: 700;
+}
+
+.estado-venta.Entregada { color: #2e7d32; }
+.estado-venta.Pendiente { color: #e09f3e; }
+.estado-venta.Cancelada { color: #c62828; }
