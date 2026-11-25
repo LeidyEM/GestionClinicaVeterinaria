@@ -31,7 +31,9 @@ function campos(marcas: string[]): CampoForm[] {
     { nombre: 'stock_minimo', etiqueta: 'Stock mínimo', tipo: 'number', requerido: true,
       patron: /^\d+$/, mensajePatron: 'Número entero', porDefecto: 5,
       ayuda: 'Por debajo de este número se marca para volver a pedir' },
-    { nombre: 'activo', etiqueta: 'Disponible para recetar', tipo: 'checkbox', porDefecto: true },
+    { nombre: 'activo', etiqueta: 'Disponible para recetar y vender', tipo: 'checkbox', porDefecto: true },
+    { nombre: 'venta_libre', etiqueta: 'Venta libre (los clientes lo pueden encargar en línea)', tipo: 'checkbox', porDefecto: false,
+      ayuda: 'No marque medicamentos que necesitan receta o que aplica el veterinario (vacunas)' },
   ];
 }
 

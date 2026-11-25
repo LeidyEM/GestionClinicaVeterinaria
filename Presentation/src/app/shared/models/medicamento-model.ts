@@ -13,6 +13,7 @@ export interface MedicamentoModel {
     stock: number;
     stock_minimo: number;
     activo?: boolean | number;
+    venta_libre?: boolean | number; // se puede encargar en línea sin receta
     stock_bajo?: boolean | number;  // stock <= stock_minimo
 }
 

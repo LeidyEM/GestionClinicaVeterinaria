@@ -31,6 +31,7 @@
                     <td mat-cell *matCellDef="let m">
                         <strong>{{m.nombre}}</strong>
                         <small class="detalle">{{m.presentacion}} · {{m.contenido}}</small>
+                        @if (esActivo(m.venta_libre)) { <small class="venta-libre" matTooltip="Se puede encargar en línea"><mat-icon>storefront</mat-icon> Venta libre</small> }
                     </td>
                 </ng-container>
                 <ng-container matColumnDef="marca">

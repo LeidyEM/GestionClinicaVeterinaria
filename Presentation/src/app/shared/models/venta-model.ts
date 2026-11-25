@@ -1,4 +1,5 @@
-// Venta de productos sin cita (mostrador). origen/estado quedan listos para pedidos en línea.
+// Venta de productos sin cita: en mostrador (entregada al instante) o pedido en línea
+// (Pendiente hasta que el cliente lo retira y paga en la clínica).
 export const METODOS_PAGO = ['Efectivo', 'Tarjeta', 'SINPE Móvil'] as const;
 export type EstadoVenta = 'Pendiente' | 'Entregada' | 'Cancelada';
 
@@ -15,7 +16,8 @@ export interface VentaDetalle {
 
 export interface VentaModel {
     id: number;
-    fecha: string;                  // 'YYYY-MM-DD HH:MM:SS'
+    fecha: string;                  // 'YYYY-MM-DD HH:MM:SS' (venta o pedido)
+    fecha_entrega: string | null;   // cuándo se pagó y entregó
     dueno_id: number | null;
     cliente: string | null;         // null = cliente no registrado
     usuario_id: number;
@@ -27,6 +29,14 @@ export interface VentaModel {
     total: number | string;
     unidades: number | string;
     detalles?: VentaDetalle[];
+}
+
+// Días que tiene el cliente para retirar un pedido en línea (igual que la capa de datos)
+export const DIAS_PARA_RETIRAR = 3;
+
+export interface PedidoNuevo {
+    observaciones?: string;
+    detalles: { medicamento_id: number; cantidad: number }[];
 }
 
 export interface VentaNueva {
