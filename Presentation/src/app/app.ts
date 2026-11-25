@@ -45,6 +45,7 @@ export class App {
     { label: 'Veterinarios', icon: 'stethoscope', route: 'veterinarios', rol: [Admin] },
     { label: 'Servicios', icon: 'medical_services', route: 'servicios', rol: [Admin] },
     { label: 'Inventario', icon: 'inventory_2', route: 'inventario', rol: [Admin, Recepcion] },
+    { label: 'Ventas', icon: 'point_of_sale', route: 'ventas', rol: [Admin, Recepcion] },
     { label: 'Horario clínica', icon: 'schedule', route: 'horario', rol: [Admin] },
     { label: 'Feriados', icon: 'event_busy', route: 'feriados', rol: [Admin] },
     { label: 'Personal', icon: 'badge', route: 'personal', rol: [Admin] },

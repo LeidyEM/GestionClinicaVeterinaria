@@ -31,6 +31,8 @@ export const routes: Routes = [
         loadComponent: () => import('./components/catalogo-component/catalogo-component').then(m => m.CatalogoComponent) },
     { path: 'inventario', canActivate: [authGuard], data: { role: [Admin, Recepcion] },
         loadComponent: () => import('./components/inventario-component/inventario-component').then(m => m.InventarioComponent) },
+    { path: 'ventas', canActivate: [authGuard], data: { role: [Admin, Recepcion] },
+        loadComponent: () => import('./components/ventas-component/ventas-component').then(m => m.VentasComponent) },
 
     // Administrador
     { path: 'veterinarios', canActivate: [authGuard], data: { role: [Admin] },

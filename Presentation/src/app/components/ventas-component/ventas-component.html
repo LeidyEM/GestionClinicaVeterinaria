@@ -1,0 +1,73 @@
+<div class="pagina">
+    <section class="encabezado">
+        <h1>Ventas</h1>
+        <p>Productos que se venden sin cita, cuando el cliente llega solo a comprar.</p>
+    </section>
+
+    <div class="tarjeta">
+        <div class="filtros">
+            <label class="rango">Desde <input type="date" [(ngModel)]="filtro.desde" (change)="buscar()"></label>
+            <label class="rango">Hasta <input type="date" [(ngModel)]="filtro.hasta" (change)="buscar()"></label>
+            <select [(ngModel)]="filtro.estado" (change)="buscar()">
+                <option value="">Todos los estados</option>
+                <option value="Entregada">Entregadas</option>
+                <option value="Cancelada">Anuladas</option>
+            </select>
+            <button class="btn btn-sec" (click)="limpiar()">Limpiar</button>
+            <span class="flex-1"></span>
+            <button class="btn" (click)="nueva()"><mat-icon>point_of_sale</mat-icon> Nueva venta</button>
+        </div>
+
+        <div class="tabla-contenedor">
+            <table mat-table [dataSource]="datos()" class="tabla">
+                <ng-container matColumnDef="fecha">
+                    <th mat-header-cell *matHeaderCellDef>Fecha</th>
+                    <td mat-cell *matCellDef="let v">{{v.fecha | fecha}}</td>
+                </ng-container>
+                <ng-container matColumnDef="cliente">
+                    <th mat-header-cell *matHeaderCellDef>Cliente</th>
+                    <td mat-cell *matCellDef="let v">
+                        {{v.cliente || 'No registrado'}}
+                        @if (v.observaciones) { <small class="nota">{{v.observaciones}}</small> }
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="unidades">
+                    <th mat-header-cell *matHeaderCellDef>Unidades</th>
+                    <td mat-cell *matCellDef="let v">{{v.unidades}}</td>
+                </ng-container>
+                <ng-container matColumnDef="metodo_pago">
+                    <th mat-header-cell *matHeaderCellDef>Pago</th>
+                    <td mat-cell *matCellDef="let v">{{v.metodo_pago || '—'}}</td>
+                </ng-container>
+                <ng-container matColumnDef="total">
+                    <th mat-header-cell *matHeaderCellDef>Total</th>
+                    <td mat-cell *matCellDef="let v"><strong>{{v.total | colones}}</strong></td>
+                </ng-container>
+                <ng-container matColumnDef="estado">
+                    <th mat-header-cell *matHeaderCellDef>Estado</th>
+                    <td mat-cell *matCellDef="let v">
+                        <span [class]="'estado-venta ' + v.estado">{{v.estado === 'Cancelada' ? 'Anulada' : v.estado}}</span>
+                    </td>
+                </ng-container>
+                <ng-container matColumnDef="botonera">
+                    <th mat-header-cell *matHeaderCellDef class="text-center!">Acciones</th>
+                    <td mat-cell *matCellDef="let v">
+                        <div class="acciones">
+                            <button class="btn-icono btn-ver" matTooltip="Ver detalle" (click)="ver(v)"><mat-icon>visibility</mat-icon></button>
+                            @if (puedeAnular() && v.estado !== 'Cancelada') {
+                                <button class="btn-icono btn-eliminar" matTooltip="Anular venta" (click)="anular(v)"><mat-icon>block</mat-icon></button>
+                            }
+                        </div>
+                    </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+                <tr mat-row *matRowDef="let row; columns: columnas;" [class.anulada]="row.estado === 'Cancelada'"></tr>
+            </table>
+            @if (!datos().length && !srv.lista.isLoading()) {
+                <p class="vacio">No hay ventas con ese filtro.</p>
+            }
+        </div>
+        <mat-paginator [length]="total()" [pageSize]="size" [pageIndex]="pagina"
+            [pageSizeOptions]="[5, 10, 25]" (page)="cambiarPagina($event)"></mat-paginator>
+    </div>
+</div>

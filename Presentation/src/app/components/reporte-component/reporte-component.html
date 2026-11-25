@@ -106,7 +106,7 @@
                     <div class="barra-fila">
                         <span>{{meses[m.mes]}}</span>
                         <div class="barra-fondo"><div class="barra" [style.width.%]="porcentaje(m.ingresos, maxIngresos())"></div></div>
-                        <span>{{m.ingresos | colones}} ({{m.citas_atendidas}})</span>
+                        <span [title]="m.citas_atendidas + ' citas atendidas y ' + m.ventas + ' ventas'">{{m.ingresos | colones}} ({{m.citas_atendidas}} + {{m.ventas}})</span>
                     </div>
                 }
             </mat-tab>

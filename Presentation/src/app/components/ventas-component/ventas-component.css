@@ -1,0 +1,32 @@
+.rango {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--texto);
+    font-size: 14px;
+}
+
+.nota {
+    display: block;
+    color: var(--texto);
+    font-size: 12px;
+}
+
+.estado-venta {
+    font-weight: 700;
+}
+
+.estado-venta.Entregada { color: #2e7d32; }
+.estado-venta.Pendiente { color: #e09f3e; }
+.estado-venta.Cancelada { color: #c62828; }
+
+/* Una venta anulada se ve tachada en la lista */
+.anulada td {
+    color: #888;
+    text-decoration: line-through;
+}
+
+.anulada td:last-child,
+.anulada td:nth-last-child(2) {
+    text-decoration: none;
+}
