@@ -44,8 +44,12 @@ Usuarios de prueba (contraseña `Clinica123*`): `administrador`, `recepcion`, `d
   La receta se guarda en una sola transacción: si algún medicamento no tiene existencias, no se guarda nada.
 - El administrador mantiene el inventario (precios, stock mínimo y entradas de existencias); recepción y
   veterinarios lo consultan. El total de la cita y el reporte de ingresos suman servicios y medicamentos entregados.
-- Pendiente para una siguiente versión: venta de medicamentos sin cita (`ventas` y `venta_detalles`,
-  con el mismo catálogo e inventario).
+- **Ventas sin cita** (`ventas` y `venta_detalles`): cuando el cliente llega solo a comprar, recepción o
+  administración registran la venta en mostrador (cliente opcional, método de pago: efectivo, tarjeta o SINPE Móvil).
+  Rebaja el inventario en una transacción; solo el administrador puede anularla y las unidades vuelven al inventario.
+  El reporte de ingresos suma citas atendidas y ventas entregadas.
+- Preparado para una siguiente versión: pedidos en línea del cliente para retirar en la clínica
+  (`ventas.origen = 'En línea'` con estado `Pendiente` hasta que se pague y retire).
 
 ## Pruebas unitarias
 
