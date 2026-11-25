@@ -1,7 +1,7 @@
 @host = http://localhost:9090/api
 
 //Iniciar sesión
-//Copiar el "token" de la respuesta a la variable del rol correspondiente (ver abajo)
+//Copiar el token de la respuesta a la variable del rol correspondiente
 
 //Este es para ingresar como administrador
 POST {{host}}/auth/login
@@ -46,7 +46,7 @@ Content-Type: application/json
 //Maria ahora tiene de contraseña: Maria123*
 
 
-//Registro de un cliente nuevo (público)
+//Registro de un cliente nuevo
 //El rol Cliente se asigna solo
 POST {{host}}/auth/register
 Content-Type: application/json
