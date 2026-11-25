@@ -2,6 +2,7 @@
     <section class="encabezado">
         <h1>Tienda</h1>
         <p>Encargue productos en línea y retírelos en la clínica. Paga al retirar.</p>
+        <a class="btn btn-sec mt-2" routerLink="/mis-pedidos"><mat-icon>receipt_long</mat-icon> Ver mis pedidos</a>
     </section>
 
     <div class="tienda">
@@ -69,29 +70,4 @@
             }
         </aside>
     </div>
-
-    <!-- Mis pedidos y compras -->
-    <section class="tarjeta">
-        <h2 class="titulo-seccion">Mis pedidos y compras</h2>
-        @for (v of pedidos(); track v.id) {
-            <div class="mi-pedido">
-                <div>
-                    <strong>#{{v.id}}</strong> · {{v.fecha | fecha}}
-                    <span [class]="'estado-venta ' + v.estado">{{textoEstado(v)}}</span>
-                    @if (v.estado === 'Pendiente') {
-                        <small class="limite">Retirar antes del {{limite(v)}}</small>
-                    }
-                </div>
-                <div class="acciones-pedido">
-                    <strong>{{v.total | colones}}</strong>
-                    <button class="btn-icono btn-ver" matTooltip="Ver detalle" (click)="ver(v)"><mat-icon>visibility</mat-icon></button>
-                    @if (v.estado === 'Pendiente') {
-                        <button class="btn-icono btn-eliminar" matTooltip="Cancelar pedido" (click)="cancelar(v)"><mat-icon>block</mat-icon></button>
-                    }
-                </div>
-            </div>
-        } @empty {
-            @if (!srv.lista.isLoading()) { <p class="vacio">Todavía no tiene pedidos ni compras.</p> }
-        }
-    </section>
 </div>

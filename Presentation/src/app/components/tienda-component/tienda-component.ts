@@ -1,15 +1,12 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
+import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { MedicamentoModel } from '../../shared/models/medicamento-model';
-import { DIAS_PARA_RETIRAR, VentaModel } from '../../shared/models/venta-model';
+import { DIAS_PARA_RETIRAR } from '../../shared/models/venta-model';
 import { VentaService } from '../../shared/services/venta-service';
 import { UiService } from '../../shared/services/ui-service';
 import { ColonesPipe } from '../../shared/helpers/pipes/colones-pipe';
-import { FechaPipe } from '../../shared/helpers/pipes/fecha-pipe';
-import { DetalleVenta } from '../forms/detalle-venta/detalle-venta';
 
 interface LineaCarrito {
   producto: MedicamentoModel;
@@ -19,7 +16,7 @@ interface LineaCarrito {
 // Tienda en línea del cliente: encarga productos de venta libre y los retira y paga en la clínica.
 // Las unidades quedan apartadas; si no lo retira en DIAS_PARA_RETIRAR días, el pedido se cancela solo.
 @Component({
-  imports: [FormsModule, MatIconModule, MatTooltipModule, ColonesPipe, FechaPipe],
+  imports: [FormsModule, RouterLink, MatIconModule, ColonesPipe],
   selector: 'app-tienda-component',
   styleUrl: './tienda-component.css',
   templateUrl: './tienda-component.html',
@@ -27,7 +24,7 @@ interface LineaCarrito {
 export class TiendaComponent implements OnInit {
   readonly srv = inject(VentaService);
   private readonly ui = inject(UiService);
-  private readonly dialog = inject(MatDialog);
+  private readonly router = inject(Router);
 
   readonly diasParaRetirar = DIAS_PARA_RETIRAR;
   readonly productos = signal<MedicamentoModel[]>([]);
@@ -46,12 +43,8 @@ export class TiendaComponent implements OnInit {
     .reduce((suma, l) => suma + l.cantidad * Number(l.producto.precio), 0));
   readonly unidades = computed(() => this.carrito().reduce((suma, l) => suma + l.cantidad, 0));
 
-  // Mis pedidos y compras (la capa de negocio filtra por el cliente de la sesión)
-  readonly pedidos = computed(() => this.srv.lista.value()?.data ?? []);
-
   ngOnInit(): void {
     this.cargarCatalogo();
-    this.srv.filtrar({}, 0, 20);
   }
 
   cargarCatalogo() {
@@ -114,8 +107,7 @@ export class TiendaComponent implements OnInit {
             this.ui.exito('Pedido enviado: lo esperamos en la clínica');
             this.carrito.set([]);
             this.nota.set('');
-            this.cargarCatalogo();
-            this.srv.recargar();
+            this.router.navigate(['/mis-pedidos']);
           },
           error: (e) => {
             this.enviando.set(false);
@@ -124,42 +116,5 @@ export class TiendaComponent implements OnInit {
           },
         });
       });
-  }
-
-  ver(v: VentaModel) {
-    this.dialog.open(DetalleVenta, { width: '95vw', maxWidth: '34rem', data: { id: v.id } });
-  }
-
-  cancelar(v: VentaModel) {
-    this.ui.confirmar(`¿Cancelar el pedido #${v.id}?`, 'Sí, cancelar').subscribe((ok) => {
-      if (!ok) {
-        return;
-      }
-      this.srv.cancelar(v.id).subscribe({
-        next: () => {
-          this.ui.exito('Pedido cancelado');
-          this.srv.recargar();
-          this.cargarCatalogo();
-        },
-        error: (e) => this.ui.error(e),
-      });
-    });
-  }
-
-  // Fecha límite para retirar un pedido pendiente
-  limite(v: VentaModel): string {
-    const fecha = new Date(v.fecha.replace(' ', 'T'));
-    fecha.setDate(fecha.getDate() + DIAS_PARA_RETIRAR);
-    return fecha.toLocaleString('es-CR', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
-  }
-
-  textoEstado(v: VentaModel): string {
-    if (v.estado === 'Pendiente') {
-      return 'Por retirar';
-    }
-    if (v.estado === 'Entregada') {
-      return v.origen === 'En línea' ? 'Retirado' : 'Compra en la clínica';
-    }
-    return 'Cancelado';
   }
 }

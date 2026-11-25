@@ -1,0 +1,66 @@
+<div class="pagina">
+    <section class="encabezado">
+        <h1>Mis pedidos</h1>
+        <p>Sus pedidos en línea y compras en la clínica, con su estado.</p>
+    </section>
+
+    <div class="tarjeta">
+        <div class="filtros">
+            <select [ngModel]="filtro.estado" (ngModelChange)="filtro.estado = $event; buscar()">
+                <option value="">Todos los estados</option>
+                <option value="Pendiente">Por retirar</option>
+                <option value="Entregada">Retirados / comprados</option>
+                <option value="Cancelada">Cancelados</option>
+            </select>
+            <select [ngModel]="filtro.origen" (ngModelChange)="filtro.origen = $event; buscar()">
+                <option value="">En línea y en la clínica</option>
+                <option value="En línea">Pedidos en línea</option>
+                <option value="Mostrador">Compras en la clínica</option>
+            </select>
+            <span class="flex-1"></span>
+            <a class="btn" routerLink="/tienda"><mat-icon>storefront</mat-icon> Ir a la tienda</a>
+        </div>
+
+        @if (porRetirar()) {
+            <p class="recordatorio">
+                <mat-icon>info</mat-icon>
+                Tiene {{porRetirar()}} {{porRetirar() === 1 ? 'pedido' : 'pedidos'}} por retirar. Páguelo al retirarlo en la clínica
+                (efectivo, tarjeta o SINPE Móvil); si no lo retira en {{diasParaRetirar}} días se cancela solo.
+            </p>
+        }
+
+        @for (v of pedidos(); track v.id) {
+            <article [class]="'pedido ' + v.estado">
+                <mat-icon class="icono-estado">{{icono(v)}}</mat-icon>
+                <div class="info">
+                    <div class="cabecera">
+                        <strong>Pedido #{{v.id}}</strong>
+                        <span [class]="'estado-venta ' + v.estado">{{textoEstado(v)}}</span>
+                    </div>
+                    <small>
+                        {{v.origen === 'En línea' ? 'Encargado en línea' : 'Comprado en la clínica'}} el {{v.fecha | fecha}}
+                        · {{unidades(v)}}
+                    </small>
+                    @if (v.estado === 'Pendiente') {
+                        <small class="limite">Retirar antes del {{limite(v)}}</small>
+                    } @else if (v.estado === 'Entregada' && v.origen === 'En línea' && v.fecha_entrega) {
+                        <small>Retirado el {{v.fecha_entrega | fecha}} · {{v.metodo_pago}}</small>
+                    }
+                </div>
+                <div class="acciones-pedido">
+                    <strong class="monto">{{v.total | colones}}</strong>
+                    <button class="btn-icono btn-ver" matTooltip="Ver productos" (click)="ver(v)"><mat-icon>visibility</mat-icon></button>
+                    @if (v.estado === 'Pendiente') {
+                        <button class="btn-icono btn-eliminar" matTooltip="Cancelar pedido" (click)="cancelar(v)"><mat-icon>block</mat-icon></button>
+                    }
+                </div>
+            </article>
+        } @empty {
+            @if (!srv.lista.isLoading()) {
+                <p class="vacio">No hay pedidos con ese filtro.</p>
+            }
+        }
+        <mat-paginator [length]="total()" [pageSize]="size" [pageIndex]="pagina"
+            [pageSizeOptions]="[5, 10, 25]" (page)="cambiarPagina($event)"></mat-paginator>
+    </div>
+</div>

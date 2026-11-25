@@ -1,0 +1,89 @@
+.recordatorio {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    background: #fff6e5;
+    color: #8a5a00;
+    font-size: 14px;
+}
+
+.pedido {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border-left: 4px solid var(--primario-claro);
+    border-radius: 10px;
+    background: var(--lila-hover);
+}
+
+.pedido.Pendiente { border-left-color: #e09f3e; }
+.pedido.Entregada { border-left-color: #2e7d32; }
+.pedido.Cancelada { border-left-color: #c62828; opacity: 0.75; }
+
+.icono-estado {
+    font-size: 30px;
+    width: 30px;
+    height: 30px;
+}
+
+.pedido.Pendiente .icono-estado { color: #e09f3e; }
+.pedido.Entregada .icono-estado { color: #2e7d32; }
+.pedido.Cancelada .icono-estado { color: #c62828; }
+
+.info {
+    display: grid;
+    gap: 2px;
+}
+
+.cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.info small {
+    color: var(--texto);
+}
+
+.limite {
+    color: #b26a00 !important;
+    font-weight: 600;
+}
+
+.estado-venta {
+    font-weight: 700;
+    font-size: 13px;
+}
+
+.estado-venta.Entregada { color: #2e7d32; }
+.estado-venta.Pendiente { color: #e09f3e; }
+.estado-venta.Cancelada { color: #c62828; }
+
+.acciones-pedido {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.monto {
+    color: var(--primario);
+    font-size: 1.05rem;
+}
+
+@media (max-width: 560px) {
+    .pedido {
+        grid-template-columns: auto 1fr;
+    }
+
+    .acciones-pedido {
+        grid-column: 1 / -1;
+        justify-content: flex-end;
+    }
+}

@@ -33,6 +33,8 @@ export const routes: Routes = [
         loadComponent: () => import('./components/inventario-component/inventario-component').then(m => m.InventarioComponent) },
     { path: 'tienda', canActivate: [authGuard], data: { role: [Roles.Cliente] },
         loadComponent: () => import('./components/tienda-component/tienda-component').then(m => m.TiendaComponent) },
+    { path: 'mis-pedidos', canActivate: [authGuard], data: { role: [Roles.Cliente] },
+        loadComponent: () => import('./components/mis-pedidos-component/mis-pedidos-component').then(m => m.MisPedidosComponent) },
     { path: 'ventas', canActivate: [authGuard], data: { role: [Admin, Recepcion] },
         loadComponent: () => import('./components/ventas-component/ventas-component').then(m => m.VentasComponent) },
 
