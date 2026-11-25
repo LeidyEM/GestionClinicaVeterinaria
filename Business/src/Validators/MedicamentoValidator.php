@@ -48,6 +48,12 @@ final class MedicamentoValidator {
                 'mensaje' => 'El campo activo debe ser verdadero o falso.',
                 'opcional' => true,
             ],
+            // Venta libre: se puede encargar en línea sin receta
+            'venta_libre' => [
+                'regla' => v::boolType(),
+                'mensaje' => 'El campo venta libre debe ser verdadero o falso.',
+                'opcional' => true,
+            ],
         ];
     }
 

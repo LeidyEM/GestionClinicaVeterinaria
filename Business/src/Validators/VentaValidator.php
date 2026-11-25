@@ -58,6 +58,28 @@ final class VentaValidator {
         return !$regla->validate($valor)->hasFailed();
     }
 
+    // Pedido en línea del cliente: solo productos y una nota opcional (se paga al retirar)
+    public function validatePedido(array $data): array {
+        $errores = [];
+        if (!self::detallesValidos($data['detalles'] ?? null)) {
+            $errores['detalles'] = 'El pedido debe tener al menos un producto, sin repetir, con cantidad entre 1 y 1000.';
+        }
+        $nota = $data['observaciones'] ?? null;
+        if ($nota !== null && $nota !== '' && (!is_string($nota) || mb_strlen($nota) > 255)) {
+            $errores['observaciones'] = 'La nota debe tener máximo 255 caracteres.';
+        }
+        return $errores;
+    }
+
+    // Entrega de un pedido en línea: cómo pagó el cliente al retirar
+    public function validateEntrega(array $data): array {
+        $metodo = $data['metodo_pago'] ?? null;
+        if (!is_string($metodo) || !in_array($metodo, self::METODOS_PAGO, true)) {
+            return ['metodo_pago' => 'El método de pago debe ser uno de: ' . implode(', ', self::METODOS_PAGO) . '.'];
+        }
+        return [];
+    }
+
     public function validate(array $data): array {
         $errores = [];
 

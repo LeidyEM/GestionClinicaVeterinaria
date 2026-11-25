@@ -37,6 +37,21 @@ final class VentaValidatorTest extends TestCase
         self::assertArrayHasKey('metodo_pago', (new VentaValidator())->validate($venta));
     }
 
+    public function testUnPedidoEnLineaNoNecesitaMetodoDePago(): void
+    {
+        $errores = (new VentaValidator())->validatePedido([
+            'detalles' => [['medicamento_id' => 1, 'cantidad' => 2]],
+        ]);
+
+        self::assertSame([], $errores);
+    }
+
+    public function testAlEntregarSeIndicaComoPago(): void
+    {
+        self::assertArrayHasKey('metodo_pago', (new VentaValidator())->validateEntrega([]));
+        self::assertSame([], (new VentaValidator())->validateEntrega(['metodo_pago' => 'Tarjeta']));
+    }
+
     private function venta(): array
     {
         return [

@@ -104,13 +104,19 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Medicamento::class . ':delete')->add(new Roles([ADMIN]));
     });
 
-    //Ventas sin cita (mostrador): administración y recepción venden; solo el administrador anula
+    //Ventas sin cita: administración y recepción venden en mostrador y entregan pedidos en línea.
+    //El cliente encarga productos de venta libre y ve solo sus compras.
     $api->group('/ventas', function(RouteCollectorProxy $endpoint) {
-        $endpoint->get('/filter/{offset}/{size}', Venta::class . ':filter')->add(new Roles([ADMIN, RECEP]));
-        $endpoint->get('/{id}', Venta::class . ':read')->add(new Roles([ADMIN, RECEP]));
+        $endpoint->get('/filter/{offset}/{size}', Venta::class . ':filter')->add(new Roles([ADMIN, RECEP, CLIENTE]));
+        $endpoint->get('/{id}', Venta::class . ':read')->add(new Roles([ADMIN, RECEP, CLIENTE]));
         $endpoint->post('', Venta::class . ':create')->add(new Roles([ADMIN, RECEP]));
-        $endpoint->put('/{id}/cancelar', Venta::class . ':cancelar')->add(new Roles([ADMIN]));
+        $endpoint->put('/{id}/entregar', Venta::class . ':entregar')->add(new Roles([ADMIN, RECEP]));
+        $endpoint->put('/{id}/cancelar', Venta::class . ':cancelar')->add(new Roles([ADMIN, RECEP, CLIENTE]));
     });
+
+    //Tienda en línea: catálogo de venta libre y pedido para retirar en la clínica
+    $api->get('/tienda/productos', Venta::class . ':tienda')->add(new Roles([ADMIN, RECEP, CLIENTE]));
+    $api->post('/pedidos', Venta::class . ':pedir')->add(new Roles([CLIENTE]));
 
     //Clientes (dueños de las mascotas)
     $api->group('/duenos', function(RouteCollectorProxy $endpoint) {
