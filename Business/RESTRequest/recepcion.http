@@ -151,3 +151,18 @@ Content-Type: application/json
 //Recepción no puede anular (403)
 PUT {{host}}/ventas/1/cancelar
 Authorization: Bearer {{token}}
+###
+
+###Pedidos en línea por retirar
+GET {{host}}/ventas/filter/0/10?origen=En línea&estado=Pendiente
+Authorization: Bearer {{token}}
+###
+
+//El cliente llegó y pagó: se entrega
+PUT {{host}}/ventas/4/entregar
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "metodo_pago": "SINPE Móvil"
+}

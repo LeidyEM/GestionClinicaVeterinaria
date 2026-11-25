@@ -76,3 +76,43 @@ Authorization: Bearer {{token}}
 //No se pueden modificar: se cancela y se agenda otra
 PUT {{host}}/citas/13/cancelar
 Authorization: Bearer {{token}}
+###
+
+###Tienda: productos de venta libre con existencias
+GET {{host}}/tienda/productos
+Authorization: Bearer {{token}}
+###
+
+//Pedido para retirar en la clínica (se paga al retirar). El cliente sale del token
+POST {{host}}/pedidos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "observaciones": "Paso el sábado en la mañana",
+    "detalles": [
+        { "medicamento_id": 1, "cantidad": 2 }
+    ]
+}
+###
+
+//Un medicamento con receta no se puede encargar (422)
+POST {{host}}/pedidos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+    "detalles": [
+        { "medicamento_id": 7, "cantidad": 1 }
+    ]
+}
+###
+
+//Mis pedidos y compras
+GET {{host}}/ventas/filter/0/10
+Authorization: Bearer {{token}}
+###
+
+//Cancelar un pedido propio mientras esté pendiente
+PUT {{host}}/ventas/4/cancelar
+Authorization: Bearer {{token}}

@@ -24,3 +24,25 @@ Content-Type: application/json
 
 //Devuelve las unidades al inventario
 PUT {{uri}}/1/cancelar
+###
+
+//Pedido en línea: queda Pendiente y aparta las unidades (solo venta libre)
+POST {{uri}}
+Content-Type: application/json
+
+{
+    "origen": "En línea",
+    "usuario_id": 6,
+    "dueno_id": 1,
+    "detalles": [
+        { "medicamento_id": 1, "cantidad": 2 }
+    ]
+}
+###
+
+PUT {{uri}}/4/entregar
+Content-Type: application/json
+
+{
+    "metodo_pago": "Tarjeta"
+}

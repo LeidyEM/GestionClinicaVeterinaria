@@ -1407,6 +1407,10 @@ paths:
           in: query
           description: "true = solo los que están en el stock mínimo o por debajo"
           schema: {type: boolean}
+        - name: venta_libre
+          in: query
+          description: "true = solo los que se pueden encargar en línea"
+          schema: {type: boolean}
       responses:
         '200':
           description: Correcto
@@ -1468,6 +1472,10 @@ paths:
         - name: stock_bajo
           in: query
           description: "true = solo los que están en el stock mínimo o por debajo"
+          schema: {type: boolean}
+        - name: venta_libre
+          in: query
+          description: "true = solo los que se pueden encargar en línea"
           schema: {type: boolean}
       responses:
         '200':
@@ -1593,6 +1601,32 @@ paths:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
         '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/pedidos":
+    post:
+      tags: ["tienda"]
+      summary: "Hacer un pedido en línea para retirar en la clínica"
+      operationId: "pedidoCreate"
+      description: "Roles: Cliente. Solo productos de venta libre. Las unidades quedan apartadas; se paga al retirar. Si no se retira en 3 días se cancela solo."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PedidoNuevo'}
+      responses:
+        '201':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '409':
+          description: "No hay existencias suficientes de algún producto"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
         '502': {$ref: '#/components/responses/SinDatos'}
   "/api/personal":
     get:
@@ -2071,6 +2105,25 @@ paths:
         '401': {$ref: '#/components/responses/NoAutenticado'}
         '403': {$ref: '#/components/responses/SinPermiso'}
         '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/tienda/productos":
+    get:
+      tags: ["tienda"]
+      summary: "Catálogo de la tienda (venta libre, activos y con existencias)"
+      operationId: "tiendaProductos"
+      description: "Roles: Administrador, Recepcionista, Cliente"
+      parameters:
+        - name: nombre
+          in: query
+          schema: {type: string}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
   "/api/usuarios":
     get:
       tags: ["usuarios"]
@@ -2183,9 +2236,9 @@ paths:
   "/api/ventas/filter/{offset}/{size}":
     get:
       tags: ["ventas"]
-      summary: "Consultar ventas (paginado)"
+      summary: "Consultar ventas y pedidos (paginado)"
       operationId: "ventaFilter"
-      description: "Roles: Administrador, Recepcionista"
+      description: "Roles: Administrador, Recepcionista, Cliente. El cliente solo recibe sus propias compras y pedidos."
       parameters:
         - name: offset
           in: path
@@ -2204,6 +2257,9 @@ paths:
         - name: estado
           in: query
           schema: {type: string, enum: [Pendiente, Entregada, Cancelada]}
+        - name: origen
+          in: query
+          schema: {type: string, enum: [Mostrador, En línea]}
         - name: dueno_id
           in: query
           schema: {type: integer}
@@ -2220,9 +2276,9 @@ paths:
   "/api/ventas/{id}":
     get:
       tags: ["ventas"]
-      summary: "Consultar una venta con sus productos"
+      summary: "Consultar una venta o pedido con sus productos"
       operationId: "ventaRead"
-      description: "Roles: Administrador, Recepcionista"
+      description: "Roles: Administrador, Recepcionista, Cliente (solo las suyas; si no es suya responde 404)"
       parameters:
         - name: id
           in: path
@@ -2245,9 +2301,9 @@ paths:
   "/api/ventas/{id}/cancelar":
     put:
       tags: ["ventas"]
-      summary: "Anular una venta (las unidades vuelven al inventario)"
+      summary: "Cancelar un pedido o anular una venta (las unidades vuelven al inventario)"
       operationId: "ventaCancelar"
-      description: "Roles: Administrador"
+      description: "Roles: Administrador (cualquier venta), Recepcionista (pedidos pendientes), Cliente (sus pedidos pendientes)"
       parameters:
         - name: id
           in: path
@@ -2271,6 +2327,42 @@ paths:
           content:
             application/json:
               schema: {$ref: '#/components/schemas/Error'}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/ventas/{id}/entregar":
+    put:
+      tags: ["ventas"]
+      summary: "Entregar un pedido en línea (el cliente lo retiró y pagó)"
+      operationId: "ventaEntregar"
+      description: "Roles: Administrador, Recepcionista. Pasa a Entregada; cuenta como ingreso en la fecha de entrega."
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Entrega'}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '404':
+          description: "Venta no encontrada"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '409':
+          description: "Solo se pueden entregar pedidos pendientes"
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Error'}
+        '422': {$ref: '#/components/responses/Validacion'}
         '502': {$ref: '#/components/responses/SinDatos'}
   "/api/veterinarios":
     get:
@@ -2574,6 +2666,7 @@ components:
         stock: {type: integer, minimum: 0, description: "Existencias iniciales (solo al crear)", example: 40}
         stock_minimo: {type: integer, minimum: 0, example: 10}
         activo: {type: boolean}
+        venta_libre: {type: boolean, description: "Se puede encargar en línea sin receta", example: true}
     MedicamentoCambios:
       type: object
       description: "Cualquier campo del medicamento excepto stock"
@@ -2585,6 +2678,7 @@ components:
         precio: {type: number, example: 1600}
         stock_minimo: {type: integer, minimum: 0}
         activo: {type: boolean}
+        venta_libre: {type: boolean}
     EntradaInventario:
       type: object
       required: [cantidad]
@@ -2606,3 +2700,22 @@ components:
             properties:
               medicamento_id: {type: integer, example: 2}
               cantidad: {type: integer, minimum: 1, maximum: 1000, example: 2}
+    PedidoNuevo:
+      type: object
+      required: [detalles]
+      properties:
+        observaciones: {type: string, maxLength: 255, example: "Paso el sábado en la mañana"}
+        detalles:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [medicamento_id, cantidad]
+            properties:
+              medicamento_id: {type: integer, example: 1}
+              cantidad: {type: integer, minimum: 1, maximum: 1000, example: 2}
+    Entrega:
+      type: object
+      required: [metodo_pago]
+      properties:
+        metodo_pago: {type: string, enum: [Efectivo, Tarjeta, SINPE Móvil]}

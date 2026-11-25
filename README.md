@@ -48,8 +48,11 @@ Usuarios de prueba (contraseña `Clinica123*`): `administrador`, `recepcion`, `d
   administración registran la venta en mostrador (cliente opcional, método de pago: efectivo, tarjeta o SINPE Móvil).
   Rebaja el inventario en una transacción; solo el administrador puede anularla y las unidades vuelven al inventario.
   El reporte de ingresos suma citas atendidas y ventas entregadas.
-- Preparado para una siguiente versión: pedidos en línea del cliente para retirar en la clínica
-  (`ventas.origen = 'En línea'` con estado `Pendiente` hasta que se pague y retire).
+- **Pedidos en línea para retirar en la clínica**: el cliente ve en **Tienda** los productos de venta libre
+  (`medicamentos.venta_libre`, lo marca el administrador) y hace un pedido. Las unidades quedan apartadas
+  (`ventas.origen = 'En línea'`, estado `Pendiente`); paga al retirar y recepción lo marca como entregado
+  con el método de pago (`fecha_entrega`, que es la fecha que cuenta en el reporte de ingresos).
+  Si no lo retira en 3 días se cancela solo y las unidades vuelven al inventario (`Data/src/app/pedidos_vencidos.php`).
 
 ## Pruebas unitarias
 

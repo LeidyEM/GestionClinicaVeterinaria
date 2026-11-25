@@ -26,7 +26,8 @@ src/
    │  ├─ mascota-component  mascotas, foto e historial
    │  ├─ dueno-component    dueños y cuenta web
    │  ├─ inventario-component  medicamentos: existencias, stock bajo y entradas
-   │  ├─ ventas-component      ventas sin cita (mostrador): registrar, ver y anular
+   │  ├─ ventas-component      ventas sin cita: mostrador y pedidos en línea (entregar, cancelar, anular)
+   │  ├─ tienda-component      tienda del cliente: pedido de venta libre para retirar y Mis pedidos
    │  ├─ veterinario-component, servicio-, horario-, feriado-, personal-, usuario-,
    │  ├─ catalogo-component (especies y razas), reporte-component
    │  └─ login-, registro-, perfil-, error403-, error404-component
@@ -56,10 +57,10 @@ Los datos de contacto (teléfono, correo, dirección, redes) están en
 
 | Rol | Menú |
 |---|---|
-| Administrador | Inicio (dashboard con ingresos), Citas, Dueños, Mascotas, Especies y razas, Veterinarios (con horario y ausencias), Servicios, Inventario (medicamentos, precios y entradas de existencias), Ventas (registrar y anular), Horario clínica, Feriados, Personal, Usuarios, Reportes |
-| Recepcionista | Inicio, Citas (agendar, reprogramar, reasignar, cancelar, no asistió), Dueños, Mascotas, Especies y razas, Inventario (solo consulta), Ventas (registrar) |
+| Administrador | Inicio (dashboard con ingresos), Citas, Dueños, Mascotas, Especies y razas, Veterinarios (con horario y ausencias), Servicios, Inventario (medicamentos, precios y entradas de existencias), Ventas (mostrador, entregar pedidos en línea y anular), Horario clínica, Feriados, Personal, Usuarios, Reportes |
+| Recepcionista | Inicio, Citas (agendar, reprogramar, reasignar, cancelar, no asistió), Dueños, Mascotas, Especies y razas, Inventario (solo consulta), Ventas (mostrador, entregar y cancelar pedidos en línea) |
 | Veterinario | Inicio, Mi agenda (atender: observaciones, servicios y receta de medicamentos), Dueños y Mascotas (solo consulta) |
-| Cliente | Inicio, Mis citas (agendar y cancelar), Mis mascotas (con foto), Mi perfil |
+| Cliente | Inicio, Mis citas (agendar y cancelar), Mis mascotas (con foto), Tienda (pedido para retirar en la clínica y Mis pedidos), Mi perfil |
 
 El cliente se registra solo en **/registro** (la cuenta queda con rol Cliente).
 
