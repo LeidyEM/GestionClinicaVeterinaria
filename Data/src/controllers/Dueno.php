@@ -364,6 +364,12 @@ class Dueno {
             return $this->json($response,
                 ['error' => 'No se puede eliminar el dueño porque tiene mascotas registradas.'], 409);
         }
+        // Sus compras y pedidos se conservan en el historial de ventas
+        if ($eloquent->table('ventas')->where('dueno_id', $row->id)->exists()
+            || ($row->usuario_id !== null && $eloquent->table('ventas')->where('usuario_id', $row->usuario_id)->exists())) {
+            return $this->json($response,
+                ['error' => 'No se puede eliminar el dueño porque tiene compras o pedidos registrados.'], 409);
+        }
 
         $eloquent->connection()->transaction(function () use ($row) {
             $userId = $row->usuario_id;

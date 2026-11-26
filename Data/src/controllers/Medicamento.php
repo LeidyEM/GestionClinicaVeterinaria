@@ -170,10 +170,11 @@ class Medicamento {
             return $this->json($response, ['error' => 'Medicamento no encontrado.'], 404);
         }
 
-        // Si ya se recetó, se conserva para el historial: se desactiva en lugar de eliminarlo
-        if ($eloquent->table('cita_medicamentos')->where('medicamento_id', $row->id)->exists()) {
+        // Si ya se recetó o se vendió, se conserva para el historial: se desactiva en lugar de eliminarlo
+        if ($eloquent->table('cita_medicamentos')->where('medicamento_id', $row->id)->exists()
+            || $eloquent->table('venta_detalles')->where('medicamento_id', $row->id)->exists()) {
             return $this->json($response,
-                ['error' => 'No se puede eliminar el medicamento porque ya se recetó en citas. Desactívelo en su lugar.'], 409);
+                ['error' => 'No se puede eliminar el medicamento porque ya se recetó o se vendió. Desactívelo en su lugar.'], 409);
         }
 
         $row->delete();
