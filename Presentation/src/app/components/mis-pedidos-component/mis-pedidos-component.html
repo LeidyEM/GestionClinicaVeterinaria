@@ -25,7 +25,7 @@
             <p class="recordatorio">
                 <mat-icon>info</mat-icon>
                 Tiene {{porRetirar()}} {{porRetirar() === 1 ? 'pedido' : 'pedidos'}} por retirar. Páguelo al retirarlo en la clínica
-                (efectivo, tarjeta o SINPE Móvil); si no lo retira en {{diasParaRetirar}} días se cancela solo.
+                (efectivo, tarjeta o SINPE Móvil); si no lo retira en {{diasParaRetirar}} días hábiles se cancela solo.
             </p>
         }
 
@@ -41,7 +41,7 @@
                         {{v.origen === 'En línea' ? 'Encargado en línea' : 'Comprado en la clínica'}} el {{v.fecha | fecha}}
                         · {{unidades(v)}}
                     </small>
-                    @if (v.estado === 'Pendiente') {
+                    @if (v.estado === 'Pendiente' && v.fecha_limite) {
                         <small class="limite">Retirar antes del {{limite(v)}}</small>
                     } @else if (v.estado === 'Entregada' && v.origen === 'En línea' && v.fecha_entrega) {
                         <small>Retirado el {{v.fecha_entrega | fecha}} · {{v.metodo_pago}}</small>

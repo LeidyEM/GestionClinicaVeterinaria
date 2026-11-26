@@ -67,8 +67,8 @@
                 <p class="total">Total ({{unidades()}} u.): {{total() | colones}}</p>
                 <textarea class="campo" rows="2" maxlength="255" placeholder="Nota para la clínica (opcional)"
                           [ngModel]="nota()" (ngModelChange)="nota.set($event)"></textarea>
-                <p class="aviso">Retírelo y páguelo en la clínica en los próximos {{diasParaRetirar}} días
-                    (efectivo, tarjeta o SINPE Móvil).</p>
+                <p class="aviso">Retírelo y páguelo en la clínica en los próximos {{diasParaRetirar}} días hábiles
+                    (efectivo, tarjeta o SINPE Móvil). No cuentan domingos ni feriados.</p>
                 <button class="btn w-full" (click)="enviar()" [disabled]="enviando()">
                     <mat-icon>send</mat-icon> {{ enviando() ? 'Enviando…' : 'Enviar pedido' }}
                 </button>

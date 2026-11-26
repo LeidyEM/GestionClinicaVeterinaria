@@ -18,6 +18,7 @@ export interface VentaModel {
     id: number;
     fecha: string;                  // 'YYYY-MM-DD HH:MM:SS' (venta o pedido)
     fecha_entrega: string | null;   // cuándo se pagó y entregó
+    fecha_limite: string | null;    // pedidos en línea: hasta cuándo se puede retirar
     dueno_id: number | null;
     cliente: string | null;         // null = cliente no registrado
     usuario_id: number;
@@ -31,7 +32,8 @@ export interface VentaModel {
     detalles?: VentaDetalle[];
 }
 
-// Días que tiene el cliente para retirar un pedido en línea (igual que la capa de datos)
+// Días hábiles que tiene el cliente para retirar un pedido en línea (igual que la capa de datos).
+// No cuentan domingos ni feriados en que la clínica cierra; vence a la hora de cierre.
 export const DIAS_PARA_RETIRAR = 3;
 
 export interface PedidoNuevo {

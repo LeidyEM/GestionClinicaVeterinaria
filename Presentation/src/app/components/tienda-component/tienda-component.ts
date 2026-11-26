@@ -14,7 +14,7 @@ interface LineaCarrito {
 }
 
 // Tienda en línea del cliente: encarga productos de venta libre y los retira y paga en la clínica.
-// Las unidades quedan apartadas; si no lo retira en DIAS_PARA_RETIRAR días, el pedido se cancela solo.
+// Las unidades quedan apartadas; si no lo retira en DIAS_PARA_RETIRAR días hábiles, el pedido se cancela solo.
 @Component({
   imports: [FormsModule, RouterLink, MatIconModule, ColonesPipe],
   selector: 'app-tienda-component',
@@ -94,7 +94,7 @@ export class TiendaComponent implements OnInit {
       return;
     }
     this.ui.confirmar(
-      `Su pedido queda apartado. Retírelo y páguelo en la clínica en los próximos ${DIAS_PARA_RETIRAR} días; ` +
+      `Su pedido queda apartado. Retírelo y páguelo en la clínica en los próximos ${DIAS_PARA_RETIRAR} días hábiles; ` +
       'si no, se cancela solo. ¿Enviar el pedido?', 'Sí, enviar pedido')
       .subscribe((ok) => {
         if (!ok) {
