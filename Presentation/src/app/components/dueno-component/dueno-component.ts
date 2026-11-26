@@ -27,21 +27,13 @@ const CAMPOS: CampoForm[] = [
   { nombre: 'direccion', etiqueta: 'Dirección', tipo: 'textarea', max: 255 },
 ];
 
-const USUARIO: CampoForm = { nombre: 'username', etiqueta: 'Usuario', tipo: 'text', requerido: true,
-  patron: /^[a-z0-9]{8,16}$/, mensajePatron: 'Entre 8 y 16 letras minúsculas o números', ayuda: 'Para iniciar sesión' };
-const PASSWORD: CampoForm = { nombre: 'password', etiqueta: 'Contraseña', tipo: 'password', requerido: true,
-  patron: /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[#$@*])[\s\S]{8,64}$/,
-  mensajePatron: 'Entre 8 y 64 caracteres, con mayúscula, minúscula, número y un símbolo (#$@*)' };
-
-// Usuario y contraseña opcionales: si se llenan, el dueño puede entrar a la web o la app
+// Al registrar en mostrador se le crea la cuenta web: el usuario y una contraseña temporal
+// los genera el sistema y se muestran para entregárselos al cliente
 const CAMPOS_CREAR: CampoForm[] = [
   ...CAMPOS,
-  { ...USUARIO, requerido: false, soloCrear: true, ayuda: 'Opcional: para que el cliente use la web o la app' },
-  { ...PASSWORD, requerido: false, soloCrear: true },
+  { nombre: 'crear_cuenta', etiqueta: 'Crear su cuenta web (usuario y contraseña temporal)', tipo: 'checkbox',
+    porDefecto: true, soloCrear: true },
 ];
-
-// Para crear la cuenta de un dueño registrado en mostrador
-const CAMPOS_CUENTA: CampoForm[] = [USUARIO, PASSWORD];
 
 @Component({
   imports: [FormsModule, MatTableModule, MatIconModule, MatPaginatorModule, MatTooltipModule],
@@ -112,17 +104,32 @@ export class DuenoComponent implements OnInit {
     this.router.navigate(['/mascotas'], { queryParams: { dueno_id: item.id } });
   }
 
-  // Cuenta para la web o la app de un cliente registrado en mostrador
+  // Cuenta web para un cliente registrado en mostrador que todavía no tiene
   crearCuenta(item: DuenoModel) {
-    this.ui.formulario(`Cuenta web para ${item.nombre_completo}`, CAMPOS_CUENTA).subscribe((d) => {
-      if (!d) {
+    this.ui.confirmar(`¿Crear la cuenta web de ${item.nombre_completo}? El sistema genera el usuario y una contraseña temporal.`,
+      'Sí, crear cuenta').subscribe((ok) => {
+      if (!ok) {
         return;
       }
-      this.srv.crearCuenta(item.id!, { username: d['username'], password: d['password'] }).subscribe({
-        next: () => {
-          this.ui.exito('Cuenta creada');
+      this.srv.crearCuenta(item.id!).subscribe({
+        next: (r) => {
           this.srv.recargar();
+          this.ui.credenciales('Cuenta web creada', r.credenciales);
         },
+        error: (e) => this.ui.error(e),
+      });
+    });
+  }
+
+  // El cliente olvidó su contraseña: se le genera una temporal nueva
+  restablecerPassword(item: DuenoModel) {
+    this.ui.confirmar(`¿Generar una contraseña temporal nueva para ${item.nombre_completo}? ` +
+      'La anterior deja de servir y se cierran sus sesiones abiertas.', 'Sí, generar').subscribe((ok) => {
+      if (!ok) {
+        return;
+      }
+      this.srv.restablecerPassword(item.id!).subscribe({
+        next: (r) => this.ui.credenciales('Contraseña temporal nueva', r.credenciales),
         error: (e) => this.ui.error(e),
       });
     });
@@ -131,9 +138,13 @@ export class DuenoComponent implements OnInit {
   private guardar(datos: Record<string, any>, id?: number) {
     const peticion = id ? this.srv.actualizar(id, datos) : this.srv.crear(datos);
     peticion.subscribe({
-      next: () => {
-        this.ui.exito(id ? 'Dueño actualizado' : 'Dueño registrado');
+      next: (r: any) => {
         this.srv.recargar();
+        if (r?.credenciales) {
+          this.ui.credenciales('Dueño registrado con cuenta web', r.credenciales);
+        } else {
+          this.ui.exito(id ? 'Dueño actualizado' : 'Dueño registrado');
+        }
       },
       error: (e) => this.ui.error(e),
     });

@@ -8,6 +8,13 @@ export interface IToken {
     user: User;
 }
 
+// Cuenta web que genera el sistema para un cliente (se muestra una sola vez para entregársela)
+export interface Credenciales {
+    nombre_completo: string | null;
+    username: string;
+    password_temporal: string;
+}
+
 export interface LoginForm {
     username: string;
     password: string;

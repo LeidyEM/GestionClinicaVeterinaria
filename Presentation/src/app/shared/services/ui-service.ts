@@ -5,7 +5,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { map, Observable } from 'rxjs';
 import { DialogoGeneral } from '../../components/forms/dialogo-general/dialogo-general';
 import { FrmGenerico } from '../../components/forms/frm-generico/frm-generico';
-import { CampoForm } from '../models/interfaces';
+import { DialogoCredenciales } from '../../components/forms/dialogo-credenciales/dialogo-credenciales';
+import { CampoForm, Credenciales } from '../models/interfaces';
 
 // Mensajes, confirmaciones y el formulario genérico, para no repetirlos en cada componente
 @Injectable({ providedIn: 'root' })
@@ -52,6 +53,17 @@ export class UiService {
       maxWidth: '26rem',
       data: { icono: 'help', titulo: 'Confirmar', texto, textoAceptado, textoCancelar: 'Cancelar' },
     }).afterClosed().pipe(map((r) => r === true));
+  }
+
+  // Usuario y contraseña temporal recién generados, para entregárselos al cliente.
+  // No se cierra al hacer clic afuera, para que no se pierdan sin querer.
+  public credenciales(titulo: string, credenciales: Credenciales): Observable<unknown> {
+    return this.dialog.open(DialogoCredenciales, {
+      width: '95vw',
+      maxWidth: '30rem',
+      disableClose: true,
+      data: { titulo, credenciales },
+    }).afterClosed();
   }
 
   // Abre el formulario genérico; emite los datos capturados o undefined si se canceló

@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CrudService } from './crud-service';
 import { DuenoModel } from '../models/dueno-model';
+import { Credenciales } from '../models/interfaces';
 
 @Injectable({ providedIn: 'root' })
 export class DuenoService extends CrudService<DuenoModel> {
@@ -8,8 +9,14 @@ export class DuenoService extends CrudService<DuenoModel> {
         super('duenos');
     }
 
-    // Crea el usuario de un dueño registrado en mostrador (para la web o la app)
-    public crearCuenta(id: number, datos: { username: string; password: string }) {
-        return this.http.post<any>(`${this.url}/${id}/usuario`, datos);
+    // Crea la cuenta web de un dueño registrado en mostrador. El usuario y la contraseña
+    // temporal los genera el sistema y vienen en "credenciales"
+    public crearCuenta(id: number) {
+        return this.http.post<{ data: DuenoModel; credenciales: Credenciales }>(`${this.url}/${id}/usuario`, {});
+    }
+
+    // Contraseña temporal nueva para un cliente que olvidó la suya
+    public restablecerPassword(id: number) {
+        return this.http.post<{ message: string; credenciales: Credenciales }>(`${this.url}/${id}/password`, {});
     }
 }

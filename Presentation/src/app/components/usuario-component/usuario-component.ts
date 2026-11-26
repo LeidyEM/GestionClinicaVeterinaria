@@ -14,7 +14,8 @@ import { esActivo } from '../../shared/helpers/utilidades';
 const CAMPOS: CampoForm[] = [
   { nombre: 'password', etiqueta: 'Nueva contraseña', tipo: 'password', requerido: true, 
     patron: /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[#$@*])[\s\S]{8,64}$/,
-    mensajePatron: 'Entre 8 y 64 caracteres, con mayúscula, minúscula, número y un símbolo (#$@*)' },
+    mensajePatron: 'Entre 8 y 64 caracteres, con mayúscula, minúscula, número y un símbolo (#$@*)',
+    ayuda: 'Es temporal: el usuario deberá cambiarla la próxima vez que inicie sesión' },
 ];
 
 @Component({

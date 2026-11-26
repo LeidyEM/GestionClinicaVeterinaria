@@ -44,6 +44,7 @@
                             <button class="btn-icono btn-ver" [matTooltip]="'Ver mascotas'" (click)="verMascotas(item)"><mat-icon>pets</mat-icon></button>
                             @if (puedeEditar()) { <button class="btn-icono btn-editar" [matTooltip]="'Editar'" (click)="editar(item)"><mat-icon>edit</mat-icon></button> }
                             @if (puedeEditar() && !item.usuario_id) { <button class="btn-icono btn-extra" [matTooltip]="'Crear cuenta web'" (click)="crearCuenta(item)"><mat-icon>person_add</mat-icon></button> }
+                            @if (puedeEditar() && item.usuario_id) { <button class="btn-icono btn-extra" [matTooltip]="'Generar contraseña temporal (olvidó la suya)'" (click)="restablecerPassword(item)"><mat-icon>lock_reset</mat-icon></button> }
                             @if (puedeEditar()) { <button class="btn-icono btn-eliminar" [matTooltip]="'Eliminar'" (click)="eliminar(item)"><mat-icon>delete</mat-icon></button> }
                         </div>
                     </td>

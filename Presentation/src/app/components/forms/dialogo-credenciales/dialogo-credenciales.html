@@ -1,0 +1,25 @@
+<h2 mat-dialog-title class="titulo">
+    <mat-icon>key</mat-icon>
+    <span>{{data.titulo}}</span>
+</h2>
+<mat-dialog-content>
+    <p>Entréguele estos datos a <strong>{{data.credenciales.nombre_completo}}</strong>:</p>
+    <dl class="credenciales">
+        <dt>Usuario</dt>
+        <dd>{{data.credenciales.username}}</dd>
+        <dt>Contraseña temporal</dt>
+        <dd>{{data.credenciales.password_temporal}}</dd>
+    </dl>
+    <p class="aviso">
+        <mat-icon>info</mat-icon>
+        <span>Anótelos o imprímalos ahora: la contraseña no se vuelve a mostrar. Al entrar por primera vez
+        el cliente debe crear su propia contraseña.</span>
+    </p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+    <button mat-button (click)="copiar()">
+        <mat-icon>{{copiado() ? 'check' : 'content_copy'}}</mat-icon> {{copiado() ? 'Copiado' : 'Copiar'}}
+    </button>
+    <button mat-button (click)="imprimir()"><mat-icon>print</mat-icon> Imprimir</button>
+    <button mat-flat-button mat-dialog-close>Listo</button>
+</mat-dialog-actions>
