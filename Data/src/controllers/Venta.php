@@ -190,6 +190,8 @@ class Venta {
                 $ventaId = $db->table('ventas')->insertGetId([
                     'fecha' => $ahora,
                     'fecha_entrega' => $enLinea ? null : $ahora,
+                    // Plazo para retirar el pedido en línea (días hábiles de la clínica)
+                    'fecha_limite' => $enLinea ? \fechaLimiteRetiro($db, new \DateTimeImmutable($ahora)) : null,
                     'dueno_id' => $duenoId,
                     'usuario_id' => $usuarioId,
                     'origen' => $origen,
@@ -290,7 +292,7 @@ class Venta {
     private function consulta() {
         return VentaModel::query()
             ->select([
-                'ventas.id', 'ventas.fecha', 'ventas.fecha_entrega', 'ventas.dueno_id', 'duenos.nombre_completo as cliente',
+                'ventas.id', 'ventas.fecha', 'ventas.fecha_entrega', 'ventas.fecha_limite', 'ventas.dueno_id', 'duenos.nombre_completo as cliente',
                 'ventas.usuario_id', 'usuarios.username as vendedor',
                 'ventas.origen', 'ventas.estado', 'ventas.metodo_pago', 'ventas.observaciones',
             ])

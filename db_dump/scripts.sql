@@ -233,6 +233,7 @@ CREATE TABLE ventas (
     id INT AUTO_INCREMENT PRIMARY KEY,
     fecha DATETIME NOT NULL,                 -- cuándo se registró la venta o se hizo el pedido
     fecha_entrega DATETIME NULL,             -- cuándo se pagó y entregó (cuenta como ingreso ese día)
+    fecha_limite DATETIME NULL,              -- solo pedidos en línea: hasta cuándo se puede retirar (3 días hábiles)
     dueno_id INT NULL,
     usuario_id INT NOT NULL,                 -- quién registró la venta
     origen ENUM('Mostrador', 'En línea') NOT NULL DEFAULT 'Mostrador',
@@ -240,6 +241,7 @@ CREATE TABLE ventas (
     metodo_pago ENUM('Efectivo', 'Tarjeta', 'SINPE Móvil') NULL,
     observaciones VARCHAR(255) NULL,
     CHECK (estado <> 'Entregada' OR (metodo_pago IS NOT NULL AND fecha_entrega IS NOT NULL)),
+    CHECK ((origen = 'En línea') = (fecha_limite IS NOT NULL)),
     INDEX idx_ventas_fecha (fecha),
     FOREIGN KEY (dueno_id) REFERENCES duenos(id) ON DELETE SET NULL,
     FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
@@ -683,10 +685,10 @@ INSERT INTO cita_medicamentos (cita_id, medicamento_id, cantidad, dosis, entrega
 
 -- Ventas de mostrador (sin cita). El stock de arriba ya las descuenta.
 -- La 3 es un pedido en línea de María López (usuario 6) que retiró y pagó al día siguiente
-INSERT INTO ventas (fecha, fecha_entrega, dueno_id, usuario_id, origen, estado, metodo_pago, observaciones) VALUES
-    ('2026-10-20 10:15:00', '2026-10-20 10:15:00', 2,    2, 'Mostrador', 'Entregada', 'Efectivo',    NULL),
-    ('2026-11-10 16:40:00', '2026-11-10 16:40:00', NULL, 2, 'Mostrador', 'Entregada', 'SINPE Móvil', 'Cliente de paso: Ana Mora'),
-    ('2026-11-16 20:05:00', '2026-11-17 09:30:00', 1,    6, 'En línea',  'Entregada', 'Tarjeta',     NULL);
+INSERT INTO ventas (fecha, fecha_entrega, fecha_limite, dueno_id, usuario_id, origen, estado, metodo_pago, observaciones) VALUES
+    ('2026-10-20 10:15:00', '2026-10-20 10:15:00', NULL,                  2,    2, 'Mostrador', 'Entregada', 'Efectivo',    NULL),
+    ('2026-11-10 16:40:00', '2026-11-10 16:40:00', NULL,                  NULL, 2, 'Mostrador', 'Entregada', 'SINPE Móvil', 'Cliente de paso: Ana Mora'),
+    ('2026-11-16 20:05:00', '2026-11-17 09:30:00', '2026-11-19 17:00:00', 1,    6, 'En línea',  'Entregada', 'Tarjeta',     NULL);
 
 INSERT INTO venta_detalles (venta_id, medicamento_id, cantidad, precio_unitario) VALUES
     (1, 2, 2, 4000.00),
