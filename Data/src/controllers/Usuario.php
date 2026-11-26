@@ -123,6 +123,13 @@ class Usuario {
                 $errors['password'] = 'Debe tener entre 8 y 72 caracteres.';
             } else {
                 $usuario->password = password_hash($password, PASSWORD_DEFAULT);
+                // Contraseña temporal (la genera la clínica): debe cambiarla al entrar y se cierran
+                // sus sesiones abiertas. Si la cambia el propio usuario, deja de ser temporal.
+                $temporal = filter_var($data['debe_cambiar_password'] ?? false, FILTER_VALIDATE_BOOLEAN);
+                $usuario->debe_cambiar_password = $temporal;
+                if ($temporal) {
+                    $usuario->tkRef = null;
+                }
                 $changes++;
             }
         }
@@ -141,6 +148,7 @@ class Usuario {
             'username' => $usuario->username,
             'rol_id' => (int) $usuario->rol_id,
             'activo' => (bool) $usuario->activo,
+            'debe_cambiar_password' => (bool) $usuario->debe_cambiar_password,
         ]], 200);
     }
 

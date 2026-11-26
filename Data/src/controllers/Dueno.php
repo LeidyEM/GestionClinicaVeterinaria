@@ -179,8 +179,15 @@ class Dueno {
         }
         $values['direccion'] = $direccion;
 
+        // Contraseña temporal: la generó la clínica y el cliente debe cambiarla al entrar
+        $temporal = filter_var($data['temporal'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
         if ($withAccount) {
             $username = trim((string) ($data['username'] ?? ''));
+            // Sin usuario: se arma con el nombre (lo usa la cuenta automática de mostrador)
+            if ($username === '' && $nombre_completo !== '') {
+                $username = $this->usuarioDisponible($nombre_completo);
+            }
             if ($username === '' || mb_strlen($username) < 3 || mb_strlen($username) > 50) {
                 $errors['username'] = 'Es obligatorio y debe tener entre 3 y 50 caracteres.';
             }
@@ -198,7 +205,7 @@ class Dueno {
         try {
             $username = $username ?? null;
             $password = $password ?? null;
-            $row = $eloquent->connection()->transaction(function () use ($values, $eloquent, $withAccount, $username, $password) {
+            $row = $eloquent->connection()->transaction(function () use ($values, $eloquent, $withAccount, $username, $password, $temporal) {
                 $userId = null;
                 if ($withAccount) {
                     $roleId = $eloquent->table('roles')->where('nombre', 'Cliente')->value('id');
@@ -210,6 +217,7 @@ class Dueno {
                         'password' => password_hash($password, PASSWORD_DEFAULT),
                         'rol_id' => $roleId,
                         'activo' => true,
+                        'debe_cambiar_password' => $temporal,
                     ]);
                     $userId = $user->id;
                 }
@@ -241,7 +249,9 @@ class Dueno {
             throw $exception;
         }
 
-        return $this->json($response, ['data' => $row->toArray()], 201);
+        // Si se creó la cuenta se devuelve el usuario (puede haberse generado con el nombre)
+        $datos = $row->toArray() + ($withAccount ? ['username' => $username] : []);
+        return $this->json($response, ['data' => $datos], 201);
     }
 
     public function update(Request $request, Response $response, array $args): Response {
@@ -399,6 +409,11 @@ class Dueno {
         $errors = [];
         $username = trim((string) ($data['username'] ?? ''));
         $password = (string) ($data['password'] ?? '');
+        $temporal = filter_var($data['temporal'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        // Sin usuario: se arma con el nombre del dueño
+        if ($username === '') {
+            $username = $this->usuarioDisponible((string) $dueno->nombre_completo);
+        }
 
         if ($username === '' || mb_strlen($username) < 3 || mb_strlen($username) > 50) {
             $errors['username'] = 'Es obligatorio y debe tener entre 3 y 50 caracteres.';
@@ -411,7 +426,7 @@ class Dueno {
         }
 
         try {
-            $eloquent->connection()->transaction(function () use ($eloquent, $dueno, $username, $password) {
+            $eloquent->connection()->transaction(function () use ($eloquent, $dueno, $username, $password, $temporal) {
                 $roleId = $eloquent->table('roles')->where('nombre', 'Cliente')->value('id');
                 if ($roleId === null) {
                     throw new \RuntimeException('El rol Cliente no está configurado.');
@@ -421,6 +436,7 @@ class Dueno {
                     'password' => password_hash($password, PASSWORD_DEFAULT),
                     'rol_id' => $roleId,
                     'activo' => true,
+                    'debe_cambiar_password' => $temporal,
                 ]);
                 $dueno->usuario_id = $user->id;
                 $dueno->save();
@@ -432,7 +448,38 @@ class Dueno {
             throw $exception;
         }
 
-        return $this->json($response, ['data' => $dueno->toArray()], 201);
+        return $this->json($response, ['data' => $dueno->toArray() + ['username' => $username]], 201);
+    }
+
+    // Usuario para la cuenta automática: nombre y primer apellido, sin tildes ni espacios,
+    // de 8 a 16 letras minúsculas o números (las mismas reglas del registro). Si ya existe,
+    // se le agrega un número: anamorasolano, anamorasolano2…
+    private function usuarioDisponible(string $nombreCompleto): string {
+        $texto = strtr(mb_strtolower(trim($nombreCompleto)), [
+            'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n',
+        ]);
+        $partes = array_values(array_filter(array_map(
+            fn($p) => preg_replace('/[^a-z0-9]/', '', $p),
+            preg_split('/\s+/', $texto) ?: []
+        )));
+
+        // Nombre + primer apellido; si queda corto se agrega el segundo apellido
+        $base = '';
+        foreach ($partes as $i => $parte) {
+            if ($i >= 2 && mb_strlen($base) >= 8) {
+                break;
+            }
+            $base .= $parte;
+        }
+        $base = substr($base !== '' ? $base : 'cliente', 0, 14);
+        $base = str_pad($base, 8, '0');
+
+        $usuarios = User::query()->where('username', 'like', $base . '%')->pluck('username')->all();
+        $candidato = $base;
+        for ($n = 2; in_array($candidato, $usuarios, true); $n++) {
+            $candidato = substr($base, 0, 16 - strlen((string) $n)) . $n;
+        }
+        return $candidato;
     }
 
     // Revisa que la identificación tenga el formato de su tipo. Devuelve el mensaje de error o null.

@@ -14,6 +14,8 @@ CREATE TABLE usuarios (
     password VARCHAR(255) NOT NULL,
     rol_id INT NOT NULL,
     activo BOOLEAN NOT NULL DEFAULT 1,
+    -- 1 = tiene una contraseña temporal (la generó la clínica) y debe cambiarla al iniciar sesión
+    debe_cambiar_password BOOLEAN NOT NULL DEFAULT 0,
     -- Resumen SHA-256 del token de refresco vigente (NULL = sin sesión abierta)
     tkRef CHAR(64) NULL,
     FOREIGN KEY (rol_id) REFERENCES roles(id)

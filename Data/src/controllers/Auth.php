@@ -94,6 +94,7 @@ class Auth {
             'rol' => $rol,
             'perfil_id' => $perfil !== null ? (int) $perfil->id : null,
             'nombre_completo' => $perfil->nombre_completo ?? null,
+            'debe_cambiar_password' => (bool) $user->debe_cambiar_password,
         ];
     }
 

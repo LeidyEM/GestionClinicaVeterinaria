@@ -17,6 +17,7 @@ class User extends Model {
         'password',
         'rol_id',
         'activo',
+        'debe_cambiar_password',
         'tkRef',
     ];
 
@@ -24,6 +25,7 @@ class User extends Model {
         'id' => 'integer',
         'rol_id' => 'integer',
         'activo' => 'boolean',
+        'debe_cambiar_password' => 'boolean',
     ];
 
     protected $hidden = [
