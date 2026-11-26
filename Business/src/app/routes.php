@@ -19,9 +19,10 @@ $app->group('/api', function(RouteCollectorProxy $api) {
     $api->post('/auth/login', Auth::class . ':credentials');                 // público
     $api->post('/auth/register', Auth::class . ':register');                 // público: registro de clientes
     $api->patch('/auth/refresh-session/{id}', Auth::class . ':refreshSession'); // público: exige el token de refresco
-    $api->delete('/auth/loggout/{id}', Auth::class . ':loggout')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
-    $api->get('/auth/me', Auth::class . ':me')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
-    $api->put('/auth/password', Auth::class . ':password')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
+    // Estas tres se permiten aunque la contraseña sea temporal (true); las demás exigen cambiarla primero
+    $api->delete('/auth/loggout/{id}', Auth::class . ':loggout')->add(new Roles([ADMIN, RECEP, VET, CLIENTE], true));
+    $api->get('/auth/me', Auth::class . ':me')->add(new Roles([ADMIN, RECEP, VET, CLIENTE], true));
+    $api->put('/auth/password', Auth::class . ':password')->add(new Roles([ADMIN, RECEP, VET, CLIENTE], true));
 
     //Usuarios y personal (administrador) 
     $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
@@ -124,6 +125,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->get('/filter/{offset}/{size}', Dueno::class . ':filter')->add(new Roles([ADMIN, RECEP, VET]));
         $endpoint->post('', Dueno::class . ':create')->add(new Roles([ADMIN, RECEP]));
         $endpoint->post('/{id}/usuario', Dueno::class . ':createAccount')->add(new Roles([ADMIN, RECEP]));
+        $endpoint->post('/{id}/password', Dueno::class . ':resetPassword')->add(new Roles([ADMIN, RECEP]));  // contraseña temporal nueva
         $endpoint->put('/{id}', Dueno::class . ':update')->add(new Roles([ADMIN, RECEP, CLIENTE]));
         $endpoint->delete('/{id}', Dueno::class . ':delete')->add(new Roles([ADMIN, RECEP]));
     });
