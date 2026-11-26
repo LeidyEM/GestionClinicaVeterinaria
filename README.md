@@ -52,7 +52,9 @@ Usuarios de prueba (contraseña `Clinica123*`): `administrador`, `recepcion`, `d
   (`medicamentos.venta_libre`, lo marca el administrador) y hace un pedido. Las unidades quedan apartadas
   (`ventas.origen = 'En línea'`, estado `Pendiente`); paga al retirar y recepción lo marca como entregado
   con el método de pago (`fecha_entrega`, que es la fecha que cuenta en el reporte de ingresos).
-  Si no lo retira en 3 días se cancela solo y las unidades vuelven al inventario (`Data/src/app/pedidos_vencidos.php`).
+  Tiene 3 días hábiles para retirarlo: no cuentan los domingos ni los feriados en que la clínica cierra, y vence a la
+  hora de cierre del último día (`ventas.fecha_limite`). Si no lo retira, se cancela solo y las unidades vuelven al
+  inventario (`Data/src/app/pedidos_vencidos.php`).
 
 ## Pruebas unitarias
 

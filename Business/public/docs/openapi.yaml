@@ -1607,7 +1607,7 @@ paths:
       tags: ["tienda"]
       summary: "Hacer un pedido en línea para retirar en la clínica"
       operationId: "pedidoCreate"
-      description: "Roles: Cliente. Solo productos de venta libre. Las unidades quedan apartadas; se paga al retirar. Si no se retira en 3 días se cancela solo."
+      description: "Roles: Cliente. Solo productos de venta libre. Las unidades quedan apartadas; se paga al retirar. Si no se retira en 3 días hábiles (sin domingos ni feriados en que la clínica cierra) se cancela solo. La fecha límite queda en fecha_limite."
       requestBody:
         required: true
         content:
