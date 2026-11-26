@@ -73,6 +73,7 @@ export class TokenService {
             rol: tk?.rol ?? '',
             perfil_id: tk?.perfil_id ?? null,
             nombre_completo: guardado.nombre_completo ?? null,
+            debe_cambiar_password: !!tk?.cambiar_password,
         });
     }
 }

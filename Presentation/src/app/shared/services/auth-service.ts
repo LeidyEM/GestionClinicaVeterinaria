@@ -47,8 +47,15 @@ export class AuthService {
         return this.http.post<any>(`${servidor}/register`, datos);
     }
 
+    // Si tenía la contraseña temporal, la capa de negocio devuelve una sesión nueva ya sin esa marca
     public cambiarPassword(datos: { password_actual: string; password_nueva: string }) {
-        return this.http.put<any>(`${servidor}/password`, datos);
+        return this.http.put<{ message: string; sesion?: IToken }>(`${servidor}/password`, datos).pipe(
+            tap((respuesta) => {
+                if (respuesta?.sesion) {
+                    this.doLogin(respuesta.sesion);
+                }
+            }),
+        );
     }
 
     public isLoggedIn(): boolean {

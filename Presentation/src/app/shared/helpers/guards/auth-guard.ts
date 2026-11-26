@@ -12,6 +12,15 @@ export const authGuard: CanActivateFn = (route) => {
     return router.createUrlTree(['/login']);
   }
 
+  // Con contraseña temporal solo puede estar en la pantalla para cambiarla
+  const enCambio = route.routeConfig?.path === 'cambiar-password';
+  if (srvAuth.usuario().debe_cambiar_password && !enCambio) {
+    return router.createUrlTree(['/cambiar-password']);
+  }
+  if (!srvAuth.usuario().debe_cambiar_password && enCambio) {
+    return router.createUrlTree(['/home']);
+  }
+
   const roles = route.data['role'] as string[] | undefined;
   if (roles && !srvAuth.tieneRol(...roles)) {
     return router.createUrlTree(['/error403']);

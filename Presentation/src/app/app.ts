@@ -58,6 +58,10 @@ export class App {
 
   // Solo las opciones del rol que inició sesión
   protected readonly menu = computed(() => {
+    // Con contraseña temporal no hay menú hasta que la cambie
+    if (this.authService.usuario().debe_cambiar_password) {
+      return [];
+    }
     const rol = this.authService.rol();
     return this.menuItems.filter((item) => item.rol.includes(rol));
   });

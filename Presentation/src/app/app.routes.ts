@@ -14,6 +14,10 @@ export const routes: Routes = [
     { path: 'registro', canActivate: [loginGuard],
         loadComponent: () => import('./components/registro-component/registro-component').then(m => m.RegistroComponent) },
 
+    // Contraseña temporal: el cliente debe cambiarla antes de usar el sistema
+    { path: 'cambiar-password', canActivate: [authGuard], data: { role: TODOS },
+        loadComponent: () => import('./components/cambiar-password-component/cambiar-password-component').then(m => m.CambiarPasswordComponent) },
+
     // Todos los roles
     { path: 'home', canActivate: [authGuard], data: { role: TODOS },
         loadComponent: () => import('./components/home-component/home-component').then(m => m.HomeComponent) },
