@@ -79,6 +79,13 @@ class Usuarios {
                 return $this->json($response, ['errors' => $errors], 422);
             }
 
+            // Si el administrador le pone la contraseña a otro usuario, es temporal: ese usuario
+            // debe cambiarla al entrar. Este campo no lo puede mandar el cliente de la API.
+            unset($data['debe_cambiar_password']);
+            if (array_key_exists('password', $data)) {
+                $data['debe_cambiar_password'] = (int) $args['id'] !== $sesion->usuarioId;
+            }
+
             $dataService = $this->container->get(DataService::class);
             $upstream = $dataService->put('usuarios/' . rawurlencode($args['id']), json_encode($data, JSON_THROW_ON_ERROR));
 

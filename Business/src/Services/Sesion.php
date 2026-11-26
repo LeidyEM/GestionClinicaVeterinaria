@@ -20,6 +20,8 @@ final class Sesion {
         public readonly string $username,
         public readonly string $rol,
         public readonly ?int $perfilId,
+        // Tiene una contraseña temporal: solo puede cambiarla, ver su sesión o salir
+        public readonly bool $debeCambiarPassword = false,
     ) {}
 
     //Lee y valida el token del encabezado Authorization; null si no hay token válido
@@ -42,7 +44,8 @@ final class Sesion {
             (int) $claims['sub'],
             (string) $claims['username'],
             (string) $claims['rol'],
-            isset($claims['perfil_id']) ? (int) $claims['perfil_id'] : null
+            isset($claims['perfil_id']) ? (int) $claims['perfil_id'] : null,
+            (bool) ($claims['cambiar_password'] ?? false)
         );
     }
 

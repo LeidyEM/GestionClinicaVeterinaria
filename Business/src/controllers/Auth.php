@@ -141,6 +141,16 @@ final class Auth extends Tokens {
             $service = $this->container->get(DataService::class);
             $upstream = $service->post('duenos', json_encode($payload, JSON_THROW_ON_ERROR));
 
+            // Si la cédula ya existe, casi siempre es un cliente que recepción registró en mostrador:
+            // ya tiene (o puede tener) cuenta, así que se le dice cómo obtenerla en vez de un error seco.
+            if ($upstream->getStatusCode() === 409) {
+                $error = (string) (json_decode((string) $upstream->getBody(), true)['error'] ?? '');
+                if (str_contains($error, 'cédula')) {
+                    return $this->json($response, ['error' => 'Usted ya está registrado en la clínica. '
+                        . 'Pida su usuario en recepción o por WhatsApp al 8800-1100.'], 409);
+                }
+            }
+
             $response->getBody()->write((string) $upstream->getBody());
             return $response
                 ->withHeader('Content-Type', 'application/json; charset=utf-8')
@@ -160,6 +170,7 @@ final class Auth extends Tokens {
             'username' => $sesion->username,
             'rol' => $sesion->rol,
             'perfil_id' => $sesion->perfilId,
+            'debe_cambiar_password' => $sesion->debeCambiarPassword,
         ]], 200);
     }
 
@@ -175,6 +186,9 @@ final class Auth extends Tokens {
             }
 
             $errors = (new CambioPasswordValidator())->validate($data);
+            if($errors === [] && $data['password_nueva'] === $data['password_actual']){
+                $errors['password_nueva'] = 'La contraseña nueva debe ser diferente de la actual.';
+            }
             if($errors != []){
                 return $this->json($response, ['errors' => $errors], 422);
             }
@@ -190,15 +204,34 @@ final class Auth extends Tokens {
                 return $this->json($response, ['errors' => ['password_actual' => 'La contraseña actual no es correcta.']], 422);
             }
 
+            // La pone el propio usuario: deja de ser temporal
             $upstream = $service->put('usuarios/' . $sesion->usuarioId, json_encode([
                 'password' => $data['password_nueva'],
+                'debe_cambiar_password' => false,
             ], JSON_THROW_ON_ERROR));
 
             if($upstream->getStatusCode() !== 200){
                 return $this->json($response, ['error' => 'No se pudo actualizar la contraseña.'], 502);
             }
 
-            return $this->json($response, ['message' => 'Contraseña actualizada exitosamente'], 200);
+            $respuesta = ['message' => 'Contraseña actualizada exitosamente'];
+
+            // Si tenía la contraseña temporal, su token todavía lo indica: se le da una sesión nueva
+            // para que pueda seguir sin volver a iniciar sesión.
+            if ($sesion->debeCambiarPassword) {
+                $nuevo = $service->post('/auth/credentials', json_encode([
+                    'username' => $sesion->username,
+                    'password' => $data['password_nueva'],
+                ], JSON_THROW_ON_ERROR));
+                $credenciales = json_decode((string) $nuevo->getBody(), true);
+                if ($nuevo->getStatusCode() === 200 && is_array($credenciales)) {
+                    $tokens = $this->generarTokens($credenciales);
+                    $this->guardarTokenRefresco((int) $credenciales['id'], $tokens['tkRef']);
+                    $respuesta['sesion'] = $tokens;
+                }
+            }
+
+            return $this->json($response, $respuesta, 200);
         } catch (ConnectException){
             return $this->json($response,['error' => 'El servicio de datos no esta disponible.'], 502);
         } catch (RequestException){

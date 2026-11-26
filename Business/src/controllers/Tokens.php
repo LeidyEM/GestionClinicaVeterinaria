@@ -20,6 +20,8 @@ class Tokens {
         $config = $this->container->get('config');
         $now = time();
         $perfilId = $credenciales['perfil_id'] !== null ? (int) $credenciales['perfil_id'] : null;
+        // Con contraseña temporal solo puede cambiarla (lo revisa el middleware Roles)
+        $cambiarPassword = (bool) ($credenciales['debe_cambiar_password'] ?? false);
 
         $payload = [
             'iss' => 'clinica-veterinaria-business',
@@ -30,6 +32,7 @@ class Tokens {
             'rol_id' => (int) $credenciales['rol_id'],
             'rol' => $credenciales['rol'],
             'perfil_id' => $perfilId,
+            'cambiar_password' => $cambiarPassword,
         ];
 
         // El token de refresco solo identifica al usuario y vence (refresh_ttl). Además se guarda
@@ -54,6 +57,7 @@ class Tokens {
                 'rol' => $credenciales['rol'],
                 'perfil_id' => $perfilId,
                 'nombre_completo' => $credenciales['nombre_completo'] ?? null,
+                'debe_cambiar_password' => $cambiarPassword,
             ],
         ];
     }
