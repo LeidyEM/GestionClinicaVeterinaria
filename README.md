@@ -56,6 +56,20 @@ Usuarios de prueba (contraseña `Clinica123*`): `administrador`, `recepcion`, `d
   hora de cierre del último día (`ventas.fecha_limite`). Si no lo retira, se cancela solo y las unidades vuelven al
   inventario (`Data/src/app/pedidos_vencidos.php`).
 
+## Cuenta web de los clientes registrados en mostrador
+
+- Al registrar un dueño en mostrador se le crea su cuenta web (se puede desmarcar). El **usuario** se arma con
+  el nombre (`Elena Brown Salas → elenabrown`; si ya existe, `elenabrown2`) y la **contraseña es temporal**
+  (por ejemplo `Kmtq#4827`, sin letras que se confundan). Se muestran **una sola vez** para copiarlas o
+  imprimirlas y entregárselas al cliente; en la base la contraseña queda encriptada.
+- `usuarios.debe_cambiar_password`: con contraseña temporal el JWT lleva `cambiar_password` y el middleware
+  `Roles` responde 403 (`codigo: CAMBIAR_PASSWORD`) en todo salvo cambiar la contraseña, ver la sesión y salir.
+  La interfaz lo lleva a **Cree su contraseña** y no muestra el menú hasta que la cambie.
+- Si el cliente olvida su contraseña, recepción le genera una temporal nueva desde **Dueños** (se cierran sus
+  sesiones abiertas). Si el administrador le pone una contraseña a otro usuario en **Usuarios**, también es temporal.
+- Si alguien registrado en mostrador intenta registrarse en la web, se le indica que pida su usuario en recepción.
+- No se envían correos: haría falta un servicio SMTP (queda como mejora futura).
+
 ## Pruebas unitarias
 
 ```bash
@@ -70,6 +84,7 @@ docker compose exec webnegocio composer test
 | El `tkRef` se guarda como SHA-256 y se borra al cerrar sesión | `Data/src/controllers/Auth.php` |
 | Roles por ruta (401 sin token, 403 sin permiso) y datos propios para el cliente | `Business/src/Middleware/Roles.php`, controladores |
 | Máximo 5 intentos fallidos de inicio de sesión cada 15 minutos (429) | `Business/src/Services/LimiteIntentos.php` |
+| Contraseñas temporales (`random_int`) que se deben cambiar al entrar | `Business/src/Services/PasswordTemporal.php`, `Roles.php` |
 | Validación en las dos capas (cédula: 9 dígitos sin guiones o DIMEX de 11–12) | `Business/src/Validators`, `Data/src/controllers` |
 | Contraseñas con `password_hash` (bcrypt) | capa de datos |
 | La capa de datos solo acepta peticiones con `X-Internal-Key` | `Data/docker-entrypoint.sh` |

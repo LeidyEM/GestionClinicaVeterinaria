@@ -199,7 +199,7 @@ paths:
       tags: ["auth"]
       summary: "Cambiar la contraseña propia"
       operationId: "authPassword"
-      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente. Se permite aunque la contraseña sea temporal. La nueva debe ser diferente de la actual. Si tenía una contraseña temporal, la respuesta trae en sesion un token nuevo (ya sin la marca cambiar_password)."
       requestBody:
         required: true
         description: "Contraseña actual y nueva"
@@ -211,7 +211,7 @@ paths:
           description: Correcto
           content:
             application/json:
-              schema: {type: object}
+              schema: {$ref: '#/components/schemas/CambioPasswordRespuesta'}
         '401': {$ref: '#/components/responses/NoAutenticado'}
         '403': {$ref: '#/components/responses/SinPermiso'}
         '422': {$ref: '#/components/responses/Validacion'}
@@ -591,20 +591,25 @@ paths:
         '502': {$ref: '#/components/responses/SinDatos'}
     post:
       tags: ["duenos"]
-      summary: "Crear"
+      summary: "Registrar en mostrador (con cuenta web automática)"
       operationId: "duenoCreate"
-      description: "Roles: Administrador, Recepcionista"
+      description: "Roles: Administrador, Recepcionista. Con crear_cuenta (por defecto true) el sistema crea la cuenta web: el usuario se arma con el nombre (8 a 16 letras o números; si existe se le agrega un número) y la contraseña es temporal. Se devuelven una sola vez en credenciales; el cliente debe cambiarla al iniciar sesión."
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/Dueno'}
+            schema:
+              allOf:
+                - {$ref: '#/components/schemas/Dueno'}
+                - type: object
+                  properties:
+                    crear_cuenta: {type: boolean, default: true}
       responses:
         '201':
           description: Correcto
           content:
             application/json:
-              schema: {type: object}
+              schema: {$ref: '#/components/schemas/RespuestaConCredenciales'}
         '401': {$ref: '#/components/responses/NoAutenticado'}
         '403': {$ref: '#/components/responses/SinPermiso'}
         '422': {$ref: '#/components/responses/Validacion'}
@@ -700,27 +705,46 @@ paths:
   "/api/duenos/{id}/usuario":
     post:
       tags: ["duenos"]
-      summary: "Crear la cuenta web de un dueño"
+      summary: "Crear la cuenta web de un dueño registrado en mostrador"
       operationId: "duenoCreateAccount"
-      description: "Roles: Administrador, Recepcionista"
+      description: "Roles: Administrador, Recepcionista. No lleva cuerpo: el sistema genera el usuario y una contraseña temporal, que se devuelven una sola vez en credenciales. 409 si ya tiene cuenta."
       parameters:
         - name: id
           in: path
           required: true
           schema: {type: integer}
-      requestBody:
-        content:
-          application/json:
-            schema: {type: object}
       responses:
         '201':
           description: Correcto
           content:
             application/json:
-              schema: {type: object}
+              schema: {$ref: '#/components/schemas/RespuestaConCredenciales'}
         '401': {$ref: '#/components/responses/NoAutenticado'}
         '403': {$ref: '#/components/responses/SinPermiso'}
-        '422': {$ref: '#/components/responses/Validacion'}
+        '404': {description: El dueño no existe}
+        '409': {description: El dueño ya tiene cuenta}
+        '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/duenos/{id}/password":
+    post:
+      tags: ["duenos"]
+      summary: "Generar una contraseña temporal nueva (el cliente olvidó la suya)"
+      operationId: "duenoResetPassword"
+      description: "Roles: Administrador, Recepcionista. No lleva cuerpo. La contraseña anterior deja de servir, se cierran las sesiones abiertas del cliente y debe cambiarla al iniciar sesión. 409 si el dueño no tiene cuenta."
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: {type: integer}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RespuestaConCredenciales'}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '404': {description: El dueño no existe}
+        '409': {description: El dueño no tiene cuenta web}
         '502': {$ref: '#/components/responses/SinDatos'}
   "/api/especialidades":
     get:
@@ -2518,7 +2542,7 @@ components:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
     SinPermiso:
-      description: El rol no tiene permiso para esta acción
+      description: "El rol no tiene permiso para esta acción. Si el usuario tiene una contraseña temporal, toda ruta salvo /api/auth/password, /api/auth/me y /api/auth/loggout responde 403 con codigo CAMBIAR_PASSWORD."
       content:
         application/json:
           schema: {$ref: '#/components/schemas/Error'}
@@ -2537,6 +2561,25 @@ components:
       type: object
       properties:
         error: {type: string, example: Credenciales inválidas}
+        codigo: {type: string, example: CAMBIAR_PASSWORD, description: "Solo en algunos errores, para que la interfaz sepa qué hacer"}
+    Credenciales:
+      type: object
+      description: "Se muestran una sola vez; en la base la contraseña queda encriptada"
+      properties:
+        nombre_completo: {type: string, example: Elena Brown Salas}
+        username: {type: string, example: elenabrown}
+        password_temporal: {type: string, example: "Kmtq#4827"}
+    RespuestaConCredenciales:
+      type: object
+      properties:
+        data: {type: object}
+        message: {type: string}
+        credenciales: {$ref: '#/components/schemas/Credenciales'}
+    CambioPasswordRespuesta:
+      type: object
+      properties:
+        message: {type: string, example: Contraseña actualizada exitosamente}
+        sesion: {type: object, description: "Solo si tenía contraseña temporal: token, tkRef, expires_in y user, igual que /api/auth/login"}
     ErroresValidacion:
       type: object
       properties:

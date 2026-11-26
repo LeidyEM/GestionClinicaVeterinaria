@@ -6,6 +6,8 @@ GET {{host}}/duenos/filter/0/10?nombre=mar
 Authorization: Bearer {{token}}
 ###
 
+//Registrar en mostrador: se le crea la cuenta web sola. En "credenciales" vienen el usuario
+//(joseperez, armado con el nombre) y la contraseña temporal; debe cambiarla al entrar.
 POST {{host}}/duenos
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -18,15 +20,27 @@ Content-Type: application/json
 }
 ###
 
-//Crearle usuario para la app
-POST {{host}}/duenos/3/usuario
+//Registrar sin cuenta web
+POST {{host}}/duenos
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-    "username": "elenabrown",
-    "password": "Clinica123*"
+    "nombre_completo": "Rosa Campbell Reid",
+    "cedula": "704440555",
+    "crear_cuenta": false
 }
+###
+
+//Crearle la cuenta web a un dueño que no tiene (Elena Brown). Sin cuerpo: el sistema genera
+//el usuario (elenabrown) y la contraseña temporal
+POST {{host}}/duenos/3/usuario
+Authorization: Bearer {{token}}
+###
+
+//El cliente olvidó su contraseña: contraseña temporal nueva
+POST {{host}}/duenos/3/password
+Authorization: Bearer {{token}}
 ###
 
 ### Mascotas
