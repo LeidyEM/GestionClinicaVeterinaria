@@ -88,7 +88,7 @@ export class FrmAtender implements OnInit {
       },
       error: (e) => this.ui.error(e),
     });
-    this.srvMedicamento.todos({ activo: true }).subscribe({
+    this.srvMedicamento.catalogo({ activo: true }).subscribe({
       next: (r) => this.medicamentos.update((lista) => this.unir(r.data, lista)),
       error: (e) => this.ui.error(e),
     });

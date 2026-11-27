@@ -390,3 +390,60 @@ table.tabla tr.mat-mdc-row:hover {
         background: #fff;
     }
 }
+
+/* ========= Autocompletado de búsqueda (venta en mostrador) =========
+   El panel se dibuja fuera del componente, por eso sus estilos van aquí */
+.panel-busqueda .mat-mdc-option {
+    min-height: 52px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.panel-busqueda .mdc-list-item__primary-text {
+    white-space: normal;
+    width: 100%;
+}
+
+.panel-busqueda .opcion {
+    display: grid;
+    line-height: 1.3;
+}
+
+.panel-busqueda .opcion.con-foto {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.panel-busqueda .opcion.con-foto > div {
+    display: grid;
+}
+
+.panel-busqueda .opcion img,
+.panel-busqueda .opcion .sin-imagen {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    object-fit: contain;
+    background: #fff;
+    border: 1px solid #eee;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primario-medio);
+}
+
+.panel-busqueda .opcion-titulo {
+    font-weight: 600;
+    color: var(--primario);
+}
+
+.panel-busqueda .opcion-detalle {
+    font-size: 12px;
+    color: #666;
+}
+
+.panel-busqueda .agotado {
+    color: #c62828;
+}

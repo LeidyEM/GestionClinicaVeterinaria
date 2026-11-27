@@ -1,12 +1,19 @@
 import { Injectable } from '@angular/core';
 import { CrudService } from './crud-service';
 import { DuenoModel } from '../models/dueno-model';
-import { Credenciales } from '../models/interfaces';
+import { Credenciales, RespuestaLista } from '../models/interfaces';
 
 @Injectable({ providedIn: 'root' })
 export class DuenoService extends CrudService<DuenoModel> {
     constructor() {
         super('duenos');
+    }
+
+    // Busca clientes por nombre o por cédula (si el texto son solo números), máximo 10
+    public buscar(texto: string) {
+        const t = texto.trim();
+        const params = /^\d+$/.test(t) ? { cedula: t } : { nombre: t };
+        return this.http.get<RespuestaLista<DuenoModel>>(`${this.url}/filter/0/10`, { params });
     }
 
     // Crea la cuenta web de un dueño registrado en mostrador. El usuario y la contraseña

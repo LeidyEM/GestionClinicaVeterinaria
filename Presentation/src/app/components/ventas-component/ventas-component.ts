@@ -95,7 +95,7 @@ export class VentasComponent implements OnInit {
   }
 
   nueva() {
-    this.dialog.open(FrmVenta, { width: '95vw', maxWidth: '42rem', disableClose: true })
+    this.dialog.open(FrmVenta, { width: '95vw', maxWidth: '46rem', disableClose: true })
       .afterClosed().subscribe((venta?: VentaNueva | false) => {
         if (!venta) {
           return;
