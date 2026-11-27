@@ -38,7 +38,10 @@
                     <th mat-header-cell *matHeaderCellDef></th>
                     <td mat-cell *matCellDef="let m">
                         @if (urlImagen(m); as url) {
-                            <img class="miniatura" [src]="url" [alt]="m.nombre" loading="lazy">
+                            <button type="button" class="foto-boton" matTooltip="Ver imagen" (click)="verImagen(m)"
+                                    [attr.aria-label]="'Ver imagen de ' + m.nombre">
+                                <img class="miniatura" [src]="url" [alt]="m.nombre" loading="lazy">
+                            </button>
                         } @else {
                             <span class="miniatura sin-imagen"><mat-icon>medication</mat-icon></span>
                         }

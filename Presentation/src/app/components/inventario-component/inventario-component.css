@@ -68,3 +68,22 @@
     color: var(--primario-medio);
     background: var(--lila-suave);
 }
+
+/* La miniatura abre la imagen en grande */
+.foto-boton {
+    padding: 0;
+    border: none;
+    background: none;
+    border-radius: 8px;
+    cursor: zoom-in;
+    transition: transform 0.2s;
+}
+
+.foto-boton:hover {
+    transform: scale(1.08);
+}
+
+.foto-boton:focus-visible {
+    outline: 3px solid var(--primario);
+    outline-offset: 2px;
+}

@@ -4,6 +4,8 @@ import { MatTableModule } from '@angular/material/table';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatDialog } from '@angular/material/dialog';
+import { VerFotoMascota } from '../forms/ver-foto-mascota/ver-foto-mascota';
 import { MedicamentoService } from '../../shared/services/medicamento-service';
 import { UiService } from '../../shared/services/ui-service';
 import { AuthService } from '../../shared/services/auth-service';
@@ -87,6 +89,7 @@ export class InventarioComponent implements OnInit {
   readonly categorias = signal<CategoriaMedicamentoModel[]>([]);
   readonly especies = signal<EspecieModel[]>([]);
   private readonly srvEspecie = inject(EspecieService);
+  private readonly dialog = inject(MatDialog);
 
   ngOnInit(): void {
     this.buscar();
@@ -124,6 +127,21 @@ export class InventarioComponent implements OnInit {
     // "especies" viene como texto ("Perro, Gato"); el formulario usa los id
     this.ui.formulario('Editar medicamento', this.camposForm(), { ...m, especies: m.especie_ids ?? '' })
       .subscribe((d) => d && this.guardar(d, m.id));
+  }
+
+  // Al tocar la miniatura se ve la imagen en grande (el mismo visor de las fotos de mascotas)
+  verImagen(m: MedicamentoModel) {
+    const url = urlImagen(m);
+    if (!url) {
+      return;
+    }
+    const peso = textoPeso(m);
+    const detalle = [m.marca, m.presentacion, m.especies, peso].filter(Boolean).join(' · ')
+      + (m.descripcion ? `\n${m.descripcion}` : '');
+    this.dialog.open(VerFotoMascota, {
+      maxWidth: '95vw', width: '34rem', panelClass: 'dialogo-foto',
+      data: { url, nombre: `${m.nombre} ${m.contenido}`, detalle, alt: `Imagen de ${m.nombre}` },
+    });
   }
 
   private camposForm(): CampoForm[] {
