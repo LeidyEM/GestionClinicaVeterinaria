@@ -30,5 +30,10 @@
 </mat-dialog-content>
 <mat-divider></mat-divider>
 <mat-dialog-actions align="end">
+    @if (venta()) {
+        <button mat-button type="button" (click)="imprimir()">
+            <mat-icon>print</mat-icon> Imprimir comprobante
+        </button>
+    }
     <button mat-flat-button mat-dialog-close>Cerrar</button>
 </mat-dialog-actions>
