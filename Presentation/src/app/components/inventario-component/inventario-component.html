@@ -21,8 +21,13 @@
                 <option value="true">Activos</option>
                 <option value="false">Inactivos</option>
             </select>
-            <label class="casilla-filtro">
-                <input type="checkbox" [ngModel]="filtro.stock_bajo" (ngModelChange)="filtro.stock_bajo = $event; buscar()"> Solo stock bajo
+            <!-- Interruptor tipo "chip": rojo cuando está activo -->
+            <label class="chip-filtro" [class.activo]="filtro.stock_bajo"
+                   matTooltip="Muestra solo los productos en o por debajo de su stock mínimo">
+                <input type="checkbox" [ngModel]="filtro.stock_bajo" (ngModelChange)="filtro.stock_bajo = $event; buscar()">
+                <mat-icon>{{filtro.stock_bajo ? 'warning' : 'inventory_2'}}</mat-icon>
+                Solo stock bajo
+                @if (filtro.stock_bajo) { <mat-icon class="quitar">close</mat-icon> }
             </label>
             <button class="btn" (click)="buscar()"><mat-icon>search</mat-icon> Buscar</button>
             <button class="btn btn-sec" (click)="limpiar()">Limpiar</button>

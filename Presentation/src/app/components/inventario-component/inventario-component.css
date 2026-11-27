@@ -4,13 +4,61 @@
     font-size: 12px;
 }
 
-.casilla-filtro {
+/* Filtro "Solo stock bajo" como chip que se enciende */
+.chip-filtro {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 6px;
+    padding: 9px 14px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: var(--primario-claro);
+    color: var(--primario);
     font-size: 14px;
-    color: var(--texto);
+    font-weight: 600;
     cursor: pointer;
+    user-select: none;
+    transition: background 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.chip-filtro:hover {
+    border-color: var(--primario-medio);
+}
+
+/* La casilla real queda oculta pero sigue funcionando con el teclado */
+.chip-filtro input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+}
+
+.chip-filtro:focus-within {
+    outline: 2px solid var(--primario);
+    outline-offset: 2px;
+}
+
+.chip-filtro .mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.chip-filtro.activo {
+    background: #fdecea;
+    border-color: #c62828;
+    color: #c62828;
+    box-shadow: 0 2px 8px rgba(198, 40, 40, 0.18);
+}
+
+.chip-filtro .quitar {
+    margin-left: 2px;
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    opacity: 0.8;
 }
 
 .stock {
