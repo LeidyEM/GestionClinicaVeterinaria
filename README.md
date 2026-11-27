@@ -9,7 +9,7 @@ GestionClinicaVeterinaria/
 ├─ Data/            capa de datos   (PHP 8.5, Slim 4, Eloquent)          sin puerto publicado
 ├─ Business/        capa de negocio (PHP 8.5, Slim 4, Guzzle, JWT)       http://localhost:9090/api
 │  ├─ tests/        pruebas unitarias (PHPUnit)
-│  └─ public/docs/  documentación de la API (Swagger / OpenAPI)          http://localhost:9090/docs/
+│  └─ public/docs/  documentación de la API (Swagger / OpenAPI)          http://localhost:9090/docs/ (solo local)
 ├─ Presentation/    Angular 22 + Material + Capacitor (Android)          http://localhost:4201
 ├─ db_dump/         scripts.sql (tablas, procedimientos, datos) y usuario_app.sh
 ├─ docker-compose.yml        entorno local
@@ -100,6 +100,7 @@ docker compose exec webnegocio composer test
 | Llaves fuera de la imagen: el `.env` lo genera el entrypoint con secretos de Docker | `*/docker-entrypoint.sh`, `*.txt` |
 | CORS con lista de orígenes y cabeceras de seguridad | `Business/src/app/App.php`, `Presentation/nginx` |
 | Errores sin detalles internos | `addErrorMiddleware(false, …)` |
+| La documentación de la API (Swagger) no se publica en producción | `Business/Dockerfile` (`MOSTRAR_DOCS`) |
 
 ## Citas: Medicina General y remisión
 

@@ -27,6 +27,12 @@ RUN if [ "$COMPOSER_DEV" = "1" ]; then \
 
 # El código se copia dentro de la imagen (en producción no hay volúmenes)
 COPY ./Business/public ./public
+
+# La documentación de la API (Swagger, /docs) muestra todas las rutas y ejemplos: en producción
+# no se publica. En local se sigue viendo porque docker-compose.yml monta Business/public encima.
+# Para incluirla en una imagen: docker build --build-arg MOSTRAR_DOCS=1 ...
+ARG MOSTRAR_DOCS=0
+RUN if [ "$MOSTRAR_DOCS" != "1" ]; then rm -rf ./public/docs; fi
 COPY ./Business/src ./src
 COPY ./Business/tests ./tests
 COPY ./Business/phpunit.xml ./
