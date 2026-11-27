@@ -17,7 +17,7 @@ services:
     ports:
       - "127.0.0.1:3307:3306"
     volumes:
-      - ./db_dump:/docker-entrypoint-initdb.d   # scripts.sql y usuario_app.sql (solo con ./mysql vacía)
+      - ./db_dump:/docker-entrypoint-initdb.d   # scripts.sql y usuario_app.sh (solo con ./mysql vacía)
       - ./mysql:/var/lib/mysql
     secrets:
       - db_password

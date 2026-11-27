@@ -11,7 +11,7 @@ GestionClinicaVeterinaria/
 │  ├─ tests/        pruebas unitarias (PHPUnit)
 │  └─ public/docs/  documentación de la API (Swagger / OpenAPI)          http://localhost:9090/docs/
 ├─ Presentation/    Angular 22 + Material + Capacitor (Android)          http://localhost:4201
-├─ db_dump/         scripts.sql (tablas, procedimientos, datos) y usuario_app.sql
+├─ db_dump/         scripts.sql (tablas, procedimientos, datos) y usuario_app.sh
 ├─ docker-compose.yml        entorno local
 ├─ docker-compose.prod.yml   producción en una VM (con Caddy y HTTPS)
 └─ render.yaml               despliegue en Render (nube)
@@ -95,7 +95,7 @@ docker compose exec webnegocio composer test
 | Contraseñas con `password_hash` (bcrypt) | capa de datos |
 | La capa de datos solo acepta peticiones con `X-Internal-Key` | `Data/docker-entrypoint.sh` |
 | La capa de datos no publica puerto; MySQL solo en 127.0.0.1 | `docker-compose.yml` |
-| La aplicación usa el usuario `clinica_app`, no `root` | `db_dump/usuario_app.sql` |
+| La aplicación usa el usuario `clinica_app`, no `root`; su contraseña se lee de un secreto, no está en el repositorio | `db_dump/usuario_app.sh` |
 | Llaves fuera de la imagen: el `.env` lo genera el entrypoint con secretos de Docker | `*/docker-entrypoint.sh`, `*.txt` |
 | CORS con lista de orígenes y cabeceras de seguridad | `Business/src/app/App.php`, `Presentation/nginx` |
 | Errores sin detalles internos | `addErrorMiddleware(false, …)` |

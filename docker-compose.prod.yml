@@ -25,6 +25,7 @@ services:
       - mysql_data:/var/lib/mysql
     secrets:
       - db_password
+      - db_app_password      # usuario_app.sh crea clinica_app con esta contraseña
     networks:
       - red_datos
     healthcheck:
