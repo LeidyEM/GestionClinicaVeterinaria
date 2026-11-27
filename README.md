@@ -33,7 +33,8 @@ docker compose up -d --build
 > docker exec base_datos_vet sh -c 'mysql -uroot -p$(cat /run/secrets/db_password) < /docker-entrypoint-initdb.d/migraciones/2026-11-24_especialidades.sql'
 > ```
 
-Usuarios de prueba (contraseña `Clinica123*`): `administrador`, `recepcion`, `danielamora`
+Usuarios de prueba (contraseña `Clinica123*`; **en producción es temporal**: al entrar por primera vez el sistema
+obliga a cambiarla, ver `db_dump/produccion/contrasenas_temporales.sql`): `administrador`, `recepcion`, `danielamora`
 (veterinaria de Medicina General), `andresvargas`, `sofiachaves`, `marialopez` y `carlosrojas` (clientes).
 
 ## Inventario de medicamentos

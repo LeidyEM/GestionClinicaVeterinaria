@@ -20,6 +20,8 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
       MYSQL_DATABASE: clinica_veterinaria
+      # Los usuarios de prueba (Clinica123*) deben cambiar su contraseña al entrar por primera vez
+      CONTRASENAS_TEMPORALES: "1"
     volumes:
       - ./db_dump:/docker-entrypoint-initdb.d:ro   # solo se ejecuta con el volumen vacío
       - mysql_data:/var/lib/mysql

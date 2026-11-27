@@ -1,18 +1,5 @@
-# ==========================================================================
-#  Blueprint de Render (https://render.com) - 3 servicios web gratuitos
-#  Misma estructura que el de CitasMedicas. Va en la RAÍZ del repositorio:
-#  Render > New > Blueprint > elegir el repositorio.
-#  La base de datos MySQL se aloja aparte (Aiven, plan gratuito): ejecute ahí
-#  db_dump/scripts.sql. En Aiven se usa su usuario avnadmin.
-#
-#  Las URLs quedan como https://<name>.onrender.com. Si un nombre ya está
-#  ocupado Render agrega un sufijo: revise las URLs reales en el panel y
-#  corrija API_DATA y BUSINESS_URL si hace falta.
-#  Nota: en el plan gratis el disco se borra en cada despliegue, así que las
-#  fotos de mascotas subidas en Render no son permanentes.
-# ==========================================================================
+
 services:
-  # ---------------- Capa de DATOS ----------------
   - type: web
     name: clinica-datos
     runtime: docker
@@ -24,9 +11,9 @@ services:
     healthCheckPath: /
     envVars:
       - key: DB_HOST
-        sync: false              # host de Aiven, p. ej. mysql-xxxx.aivencloud.com
+        sync: false           
       - key: DB_PORT
-        sync: false              # puerto de Aiven
+        sync: false             
       - key: DB_USER
         value: avnadmin
       - key: DB_PASSW
@@ -36,11 +23,10 @@ services:
       - key: DB_SSL
         value: "true"
       - key: DB_SSL_CA
-        value: /etc/secrets/ca.pem   # subir el ca.pem de Aiven como "Secret File"
+        value: /etc/secrets/ca.pem   
       - key: INTERNAL_KEY
         generateValue: true
 
-  # ---------------- Capa de NEGOCIO ----------------
   - type: web
     name: clinica-negocio
     runtime: docker
@@ -55,7 +41,7 @@ services:
       - key: API_DATA
         value: https://clinica-datos.onrender.com/api
       - key: API_TIMEOUT
-        value: "60"              # el plan gratis "duerme": dar tiempo al arranque en frío
+        value: "60"             
       - key: JWT_TTL
         value: "3600"
       - key: INTERNAL_KEY
@@ -66,7 +52,6 @@ services:
       - key: CORS_ALLOWED_ORIGINS
         value: http://localhost,https://localhost,capacitor://localhost
 
-  # ---------------- Capa de PRESENTACIÓN ----------------
   - type: web
     name: clinica-veterinaria
     runtime: docker
