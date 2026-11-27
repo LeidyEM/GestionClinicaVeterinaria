@@ -136,3 +136,130 @@
 .totales strong {
     color: var(--primario);
 }
+
+/* ========= Búsqueda de medicamentos en la receta ========= */
+.filtros-receta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.filtros-receta .campo {
+    flex: 1 1 160px;
+}
+
+.chip-peso {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 12px;
+    border: 2px solid var(--primario-claro);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--primario);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+}
+
+.chip-peso input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+
+.chip-peso:focus-within {
+    outline: 2px solid var(--primario);
+    outline-offset: 2px;
+}
+
+.chip-peso.activo {
+    background: var(--primario);
+    border-color: var(--primario);
+    color: #fff;
+}
+
+.chip-peso .mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.btn-texto {
+    border: none;
+    background: none;
+    color: var(--primario-medio);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.buscador {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+}
+
+.buscador .mat-icon {
+    position: absolute;
+    left: 10px;
+    color: var(--primario-medio);
+    pointer-events: none;
+}
+
+.buscador .campo {
+    padding-left: 40px;
+}
+
+.producto {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 2px solid var(--primario-claro);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.producto img,
+.producto .sin-imagen {
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    object-fit: contain;
+    background: #fff;
+}
+
+.sin-imagen {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primario-medio);
+    background: var(--lila-suave) !important;
+}
+
+.texto-producto {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+.texto-producto strong {
+    color: var(--primario);
+}
+
+.texto-producto small {
+    font-size: 12px;
+    color: #666;
+    overflow-wrap: anywhere;
+}

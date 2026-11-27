@@ -6,8 +6,12 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MascotaModel } from '../../../shared/models/mascota-model';
+import { MascotaService } from '../../../shared/services/mascota-service';
 import { CitaModel } from '../../../shared/models/cita-model';
-import { LineaReceta, MedicamentoModel } from '../../../shared/models/medicamento-model';
+import { LineaReceta, MedicamentoModel, sirvePara, textoPeso, urlImagen } from '../../../shared/models/medicamento-model';
 import { ServicioModel } from '../../../shared/models/servicio-model';
 import { MEDICINA_GENERAL } from '../../../shared/models/veterinario-model';
 import { CitaService } from '../../../shared/services/cita-service';
@@ -25,6 +29,7 @@ interface LineaForm {
   cantidad: number;
   dosis: string;
   entregado: boolean;
+  busqueda: string;              // lo que se escribe para buscar el medicamento
 }
 
 // El veterinario registra el diagnóstico/tratamiento, los servicios realizados y, si hace falta,
@@ -32,7 +37,7 @@ interface LineaForm {
 // guarda el precio que tenía ese día.
 @Component({
   imports: [FormsModule, MatDialogModule, MatDividerModule, MatButtonModule, MatFormFieldModule, MatInputModule,
-            MatIconModule, ColonesPipe, FechaPipe],
+            MatIconModule, MatAutocompleteModule, MatTooltipModule, ColonesPipe, FechaPipe],
   selector: 'app-frm-atender',
   styleUrl: './frm-atender.css',
   templateUrl: './frm-atender.html',
@@ -44,7 +49,24 @@ export class FrmAtender implements OnInit {
   private readonly srvServicio = inject(ServicioService);
   private readonly srvMedicamento = inject(MedicamentoService);
   private readonly srvVeterinario = inject(VeterinarioService);
+  private readonly srvMascota = inject(MascotaService);
   private readonly ui = inject(UiService);
+
+  readonly urlImagen = urlImagen;
+  readonly textoPeso = textoPeso;
+
+  // Filtros para buscar medicamentos: categoría, especie y peso (por defecto, los de la mascota atendida)
+  readonly mascota = signal<MascotaModel | null>(null);
+  readonly filtroCategoria = signal('');
+  readonly filtroEspecie = signal('');
+  readonly segunPeso = signal(true);
+  readonly categorias = computed(() => [...new Set(this.medicamentos().map((m) => m.categoria ?? ''))].filter(Boolean).sort());
+  readonly especiesCatalogo = computed(() => [...new Set(this.medicamentos().flatMap((m) => (m.especies ?? '').split(', ')))]
+    .filter(Boolean).sort());
+  readonly pesoMascota = computed(() => {
+    const peso = Number(this.mascota()?.peso_kg ?? 0);
+    return peso > 0 ? peso : null;
+  });
 
   readonly servicios = signal<ServicioModel[]>([]);
   readonly elegidos = signal<number[]>([]);
@@ -73,6 +95,13 @@ export class FrmAtender implements OnInit {
   readonly valido = computed(() => this.observaciones().trim().length >= 3 && this.recetaValida());
 
   ngOnInit(): void {
+    // La especie y el peso de la mascota quedan como filtro inicial de la receta
+    this.srvMascota.obtener(this.data.cita.mascota_id).subscribe({
+      next: (r) => {
+        this.mascota.set(r.data);
+        this.filtroEspecie.set(r.data.especie ?? '');
+      },
+    });
     this.srvServicio.todos({ activo: true }).subscribe({
       next: (r) => this.servicios.set(r.data),
       error: (e) => this.ui.error(e),
@@ -103,6 +132,7 @@ export class FrmAtender implements OnInit {
           cantidad: Number(m.cantidad),
           dosis: m.dosis,
           entregado: esActivo(m.entregado),
+          busqueda: '',
         })));
         const antes: Record<number, number> = {};
         anteriores.filter((m) => esActivo(m.entregado))
@@ -122,8 +152,48 @@ export class FrmAtender implements OnInit {
   }
 
   agregarMedicamento() {
-    this.receta.update((lista) => [...lista, { medicamento_id: null, cantidad: 1, dosis: '', entregado: true }]);
+    this.receta.update((lista) => [...lista, { medicamento_id: null, cantidad: 1, dosis: '', entregado: true, busqueda: '' }]);
   }
+
+  // Medicamentos que cumplen los filtros y lo escrito en la línea i (máx. 40), sin los ya recetados
+  opciones(i: number): MedicamentoModel[] {
+    const palabras = this.receta()[i].busqueda.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const usados = new Set(this.receta().filter((_, j) => j !== i).map((l) => l.medicamento_id));
+    const peso = this.segunPeso() ? this.pesoMascota() : null;
+    return this.medicamentos()
+      .filter((m) => !usados.has(m.id!))
+      .filter((m) => !this.filtroCategoria() || m.categoria === this.filtroCategoria())
+      .filter((m) => sirvePara(m, this.filtroEspecie() || null, peso))
+      .filter((m) => {
+        const todo = `${m.nombre} ${m.marca} ${m.contenido} ${m.categoria ?? ''} ${m.descripcion ?? ''}`.toLowerCase();
+        return palabras.every((p) => todo.includes(p));
+      })
+      .slice(0, 40);
+  }
+
+  escribirMedicamento(i: number, texto: string | MedicamentoModel) {
+    if (typeof texto !== 'string') {
+      return;                      // al elegir una opción, el autocompletado envía el objeto
+    }
+    this.receta.update((lista) => lista.map((l, j) => j === i ? { ...l, busqueda: texto } : l));
+  }
+
+  elegirMedicamento(i: number, e: MatAutocompleteSelectedEvent) {
+    const m = e.option.value as MedicamentoModel;
+    this.receta.update((lista) => lista.map((l, j) => j === i ? { ...l, medicamento_id: m.id!, busqueda: '' } : l));
+  }
+
+  cambiarMedicamento(i: number) {
+    this.receta.update((lista) => lista.map((l, j) => j === i ? { ...l, medicamento_id: null, busqueda: '' } : l));
+  }
+
+  limpiarFiltros() {
+    this.filtroCategoria.set('');
+    this.filtroEspecie.set('');
+    this.segunPeso.set(false);
+  }
+
+  readonly mostrarNada = () => '';
 
   quitarMedicamento(i: number) {
     this.receta.update((lista) => lista.filter((_, j) => j !== i));
@@ -151,7 +221,7 @@ export class FrmAtender implements OnInit {
   aviso(i: number): string {
     const l = this.receta()[i];
     if (l.medicamento_id === null) {
-      return 'Elija el medicamento.';
+      return 'Busque y elija el medicamento.';
     }
     if (this.receta().some((otra, j) => j < i && otra.medicamento_id === l.medicamento_id)) {
       return 'Este medicamento ya está en la receta.';

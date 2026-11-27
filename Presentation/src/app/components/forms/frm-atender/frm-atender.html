@@ -26,20 +26,81 @@
     </div>
 
     <h3 class="subtitulo">Receta (opcional)</h3>
+    <!-- Filtros para encontrar el medicamento: por defecto, la especie y el peso de la mascota -->
+    <div class="filtros-receta">
+        <select class="campo" [ngModel]="filtroCategoria()" (ngModelChange)="filtroCategoria.set($event)" aria-label="Categoría">
+            <option value="">Todas las categorías</option>
+            @for (c of categorias(); track c) { <option [value]="c">{{c}}</option> }
+        </select>
+        <select class="campo" [ngModel]="filtroEspecie()" (ngModelChange)="filtroEspecie.set($event)" aria-label="Especie">
+            <option value="">Todas las especies</option>
+            @for (e of especiesCatalogo(); track e) { <option [value]="e">{{e}}</option> }
+        </select>
+        @if (pesoMascota(); as peso) {
+            <label class="chip-peso" [class.activo]="segunPeso()"
+                   matTooltip="Solo productos cuyo rango de peso incluye el de la mascota">
+                <input type="checkbox" [ngModel]="segunPeso()" (ngModelChange)="segunPeso.set($event)">
+                <mat-icon>monitor_weight</mat-icon> Para {{peso}} kg
+            </label>
+        }
+        <button type="button" class="btn-texto" (click)="limpiarFiltros()">Quitar filtros</button>
+    </div>
+    @if (mascota(); as m) {
+        <p class="nota">Filtrando para {{m.nombre}} ({{m.especie}}@if (pesoMascota()) {, {{pesoMascota()}} kg}). Puede cambiar los filtros.</p>
+    }
+
     @for (l of receta(); track $index; let i = $index) {
         <div class="linea-receta">
-            <div class="fila">
-                <select class="campo" [ngModel]="l.medicamento_id" (ngModelChange)="cambiar(i, 'medicamento_id', $event)"
-                        aria-label="Medicamento">
-                    <option [ngValue]="null" disabled>Elija un medicamento…</option>
-                    @for (m of medicamentos(); track m.id) {
-                        <option [ngValue]="m.id">{{m.nombre}} {{m.contenido}} ({{m.marca}}) · {{m.precio | colones}} · quedan {{m.stock}}</option>
+            @if (medicamento(l.medicamento_id); as m) {
+                <div class="producto">
+                    @if (urlImagen(m); as url) { <img [src]="url" [alt]="m.nombre"> }
+                    @else { <span class="sin-imagen"><mat-icon>medication</mat-icon></span> }
+                    <div class="texto-producto">
+                        <strong>{{m.nombre}} · {{m.contenido}}</strong>
+                        <small>{{m.marca}} · {{m.presentacion}}@if (m.especies) { · {{m.especies}} }@if (textoPeso(m)) { · {{textoPeso(m)}} }</small>
+                        <small>{{m.precio | colones}} c/u · quedan {{m.stock}}</small>
+                    </div>
+                    <button type="button" class="btn-icono btn-editar" (click)="cambiarMedicamento(i)"
+                            matTooltip="Cambiar medicamento" aria-label="Cambiar medicamento"><mat-icon>swap_horiz</mat-icon></button>
+                    <button type="button" class="btn-icono btn-eliminar" (click)="quitarMedicamento(i)"
+                            matTooltip="Quitar de la receta" aria-label="Quitar medicamento"><mat-icon>close</mat-icon></button>
+                </div>
+            } @else {
+                <div class="fila">
+                    <div class="buscador">
+                        <mat-icon>search</mat-icon>
+                        <input class="campo" placeholder="Buscar: nombre, marca, para qué sirve (ej. otitis, pulgas)…"
+                               [ngModel]="l.busqueda" (ngModelChange)="escribirMedicamento(i, $event)"
+                               [matAutocomplete]="autoMed" aria-label="Buscar medicamento">
+                    </div>
+                    <button type="button" class="btn-icono btn-eliminar" (click)="quitarMedicamento(i)"
+                            matTooltip="Quitar de la receta" aria-label="Quitar medicamento"><mat-icon>close</mat-icon></button>
+                </div>
+                <mat-autocomplete #autoMed="matAutocomplete" [displayWith]="mostrarNada"
+                                  (optionSelected)="elegirMedicamento(i, $event)" class="panel-busqueda">
+                    @for (m of opciones(i); track m.id) {
+                        <mat-option [value]="m">
+                            <div class="opcion con-foto">
+                                @if (urlImagen(m); as url) { <img [src]="url" alt=""> }
+                                @else { <span class="sin-imagen"><mat-icon>medication</mat-icon></span> }
+                                <div>
+                                    <span class="opcion-titulo">{{m.nombre}} · {{m.contenido}}</span>
+                                    <span class="opcion-detalle">
+                                        {{m.categoria}} · {{m.especies}}@if (textoPeso(m)) { · {{textoPeso(m)}} }
+                                    </span>
+                                    <span class="opcion-detalle">
+                                        {{m.marca}} · {{m.precio | colones}} ·
+                                        @if (m.stock < 1) { <b class="agotado">Agotado (se puede recetar para comprar afuera)</b> }
+                                        @else { quedan {{m.stock}} }
+                                    </span>
+                                </div>
+                            </div>
+                        </mat-option>
+                    } @empty {
+                        <mat-option disabled>Ningún medicamento con esos filtros. Pruebe “Quitar filtros”.</mat-option>
                     }
-                </select>
-                <button type="button" class="btn-icono btn-eliminar" (click)="quitarMedicamento(i)" aria-label="Quitar medicamento">
-                    <mat-icon>close</mat-icon>
-                </button>
-            </div>
+                </mat-autocomplete>
+            }
             <div class="fila">
                 <label class="etiqueta">
                     Cantidad
