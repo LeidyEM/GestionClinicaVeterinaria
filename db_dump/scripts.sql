@@ -1443,6 +1443,34 @@ INSERT INTO citas (mascota_id, veterinario_id, fecha_hora, motivo, estado, obser
     (1, 1, '2026-11-03 09:00:00', 'Desparasitación',           'Programada', NULL),
     (3, 2, '2026-11-05 14:30:00', 'Control posoperatorio',     'Programada', NULL);
 
+-- Citas próximas: se calculan a partir del día en que se crea la base, para que siempre haya
+-- citas futuras para probar (agenda, atender, recetar, remitir). Cada una cae en el primer día,
+-- desde "dias" en adelante, en que el veterinario trabaja a esa hora, sin feriados ni ausencias.
+INSERT INTO citas (mascota_id, veterinario_id, fecha_hora, motivo, estado)
+SELECT p.mascota_id, p.veterinario_id,
+       (SELECT MIN(TIMESTAMP(f.dia, p.hora))
+          FROM (SELECT DATE_ADD(CURDATE(), INTERVAL n.k DAY) AS dia
+                  FROM (SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15 UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18 UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21) n) f
+         WHERE f.dia >= DATE_ADD(CURDATE(), INTERVAL p.dias DAY)
+           AND EXISTS (SELECT 1 FROM horarios_veterinario hv
+                        WHERE hv.veterinario_id = p.veterinario_id
+                          AND hv.dia_semana = WEEKDAY(f.dia) + 1
+                          AND p.hora >= hv.hora_inicio AND p.hora < hv.hora_fin)
+           AND NOT EXISTS (SELECT 1 FROM feriados fe WHERE fe.fecha = f.dia AND fe.clinica_cierra = 1)
+           AND NOT EXISTS (SELECT 1 FROM ausencias_veterinario a
+                            WHERE a.veterinario_id = p.veterinario_id AND f.dia BETWEEN a.fecha_desde AND a.fecha_hasta)),
+       p.motivo, 'Programada'
+FROM (
+    SELECT 1 AS mascota_id, 1 AS veterinario_id, 1 AS dias, '09:00:00' AS hora, 'Control de peso' AS motivo UNION ALL
+    SELECT 2, 3,  1, '10:30:00', 'Revisión de la piel' UNION ALL
+    SELECT 3, 2,  2, '14:00:00', 'Control posoperatorio' UNION ALL
+    SELECT 4, 1,  2, '08:30:00', 'Vacunación anual' UNION ALL
+    SELECT 5, 1,  3, '11:00:00', 'Revisión general del ave' UNION ALL
+    SELECT 1, 1,  7, '15:00:00', 'Desparasitación' UNION ALL
+    SELECT 3, 2,  8, '09:30:00', 'Limpieza dental' UNION ALL
+    SELECT 2, 3, 10, '13:30:00', 'Control de dermatitis'
+) p;
+
 INSERT INTO cita_servicios (cita_id, servicio_id, precio_cobrado) VALUES
     (1, 1, 22000.00), (1, 2, 8000.00),
     (2, 1, 22000.00), (2, 3, 6000.00),
