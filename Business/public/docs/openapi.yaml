@@ -1999,6 +1999,31 @@ paths:
         '401': {$ref: '#/components/responses/NoAutenticado'}
         '403': {$ref: '#/components/responses/SinPermiso'}
         '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/reportes/productos":
+    get:
+      tags: ["reportes"]
+      summary: "Reporte: productos más vendidos"
+      operationId: "reporteProductos"
+      description: "Roles: Administrador. Suma las ventas entregadas (por fecha de entrega) y los medicamentos entregados en citas atendidas; separa unidades_venta y unidades_cita. Incluye total_unidades y total_ingresos."
+      parameters:
+        - name: desde
+          in: query
+          required: true
+          schema: {type: string}
+        - name: hasta
+          in: query
+          required: true
+          schema: {type: string}
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '422': {$ref: '#/components/responses/Validacion'}
+        '502': {$ref: '#/components/responses/SinDatos'}
   "/api/reportes/servicios":
     get:
       tags: ["reportes"]
