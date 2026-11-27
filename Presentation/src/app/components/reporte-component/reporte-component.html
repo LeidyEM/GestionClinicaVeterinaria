@@ -73,6 +73,44 @@
                 </div>
             </mat-tab>
 
+            <!-- 2b) Productos más vendidos -->
+            <mat-tab label="Productos más vendidos">
+                <div class="resumen-productos mt-4">
+                    <span><b>{{productos().length}}</b> productos distintos</span>
+                    <span><b>{{totalUnidades()}}</b> unidades</span>
+                    <span><b>{{totalProductos() | colones}}</b> en ventas</span>
+                </div>
+                <div class="tabla-contenedor mt-2">
+                    <table class="tabla-simple">
+                        <thead>
+                            <tr><th>#</th><th></th><th>Producto</th><th>Categoría</th>
+                                <th matTooltip="Mostrador y pedidos en línea entregados">Ventas</th>
+                                <th matTooltip="Entregados por el veterinario al atender">En citas</th>
+                                <th>Unidades</th><th>Ingresos</th><th class="w-1/5"></th></tr>
+                        </thead>
+                        <tbody>
+                            @for (p of productos(); track p.medicamento_id; let i = $index) {
+                                <tr>
+                                    <td class="posicion" [class.podio]="i < 3">{{i + 1}}</td>
+                                    <td>
+                                        @if (urlImagen(p); as url) { <img class="miniatura" [src]="url" [alt]="p.nombre" loading="lazy"> }
+                                    </td>
+                                    <td><b>{{p.nombre}}</b><small class="detalle">{{p.contenido}} · {{p.marca}}</small></td>
+                                    <td>{{p.categoria}}</td>
+                                    <td>{{p.unidades_venta}}</td>
+                                    <td>{{p.unidades_cita}}</td>
+                                    <td><b>{{p.unidades}}</b></td>
+                                    <td>{{p.ingresos | colones}}</td>
+                                    <td><div class="barra-fondo"><div class="barra" [style.width.%]="porcentaje(p.unidades, maxProductos())"></div></div></td>
+                                </tr>
+                            } @empty {
+                                <tr><td colspan="9" class="vacio">No se vendieron productos en el período.</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </mat-tab>
+
             <!-- 3) Citas por veterinario -->
             <mat-tab label="Por veterinario">
                 <div class="tabla-contenedor mt-4">

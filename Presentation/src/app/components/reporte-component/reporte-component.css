@@ -93,3 +93,40 @@
         background: none;
     }
 }
+
+/* ---- Productos más vendidos ---- */
+.resumen-productos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--lila-suave);
+    color: var(--primario);
+}
+
+.miniatura {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    border: 1px solid #eee;
+    background: #fff;
+    object-fit: contain;
+}
+
+.detalle {
+    display: block;
+    font-size: 12px;
+    color: #666;
+}
+
+.posicion {
+    font-weight: 700;
+    color: #888;
+}
+
+/* Los tres primeros se resaltan */
+.posicion.podio {
+    color: var(--primario);
+    font-size: 1.1rem;
+}

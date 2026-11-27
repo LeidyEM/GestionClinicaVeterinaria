@@ -15,7 +15,7 @@ export class DashboardService {
         return this.http.get<{ data: any }>(`${_SERVIDOR}/dashboard`);
     }
 
-    public reporte(nombre: 'citas-periodo' | 'servicios' | 'ingresos-mensuales' | 'citas-veterinario' | 'mascotas-especie',
+    public reporte(nombre: 'citas-periodo' | 'servicios' | 'productos' | 'ingresos-mensuales' | 'citas-veterinario' | 'mascotas-especie',
                    params: Parametros = {}) {
         return this.http.get<any>(`${_SERVIDOR}/reportes/${nombre}`, { params: limpiar(params) });
     }

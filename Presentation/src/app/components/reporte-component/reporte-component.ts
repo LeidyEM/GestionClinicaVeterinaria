@@ -7,6 +7,7 @@ import { DashboardService } from '../../shared/services/dashboard-service';
 import { UiService } from '../../shared/services/ui-service';
 import { ColonesPipe } from '../../shared/helpers/pipes/colones-pipe';
 import { CLINICA } from '../../shared/models/clinica';
+import { urlImagen } from '../../shared/models/medicamento-model';
 
 const MESES = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio',
   'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -27,8 +28,9 @@ export class ReporteComponent implements OnInit {
   readonly clinica = CLINICA;
 
   // Impresión: se imprime la pestaña abierta, con el rango que realmente se consultó
-  readonly titulos = ['Citas por período', 'Servicios más solicitados', 'Citas por veterinario',
-    'Ingresos mensuales', 'Mascotas por especie'];
+  readonly titulos = ['Citas por período', 'Servicios más solicitados', 'Productos más vendidos',
+    'Citas por veterinario', 'Ingresos mensuales', 'Mascotas por especie'];
+  readonly urlImagen = urlImagen;
   readonly pestana = signal(0);
   readonly fechaImpresion = signal('');
   private readonly rangoConsultado = signal({ desde: '', hasta: '', agrupacion: 'mes' });
@@ -44,12 +46,16 @@ export class ReporteComponent implements OnInit {
 
   readonly citasPeriodo = signal<any[]>([]);
   readonly servicios = signal<any[]>([]);
+  readonly productos = signal<any[]>([]);
+  readonly totalUnidades = signal(0);
+  readonly totalProductos = signal(0);
   readonly ingresos = signal<any[]>([]);
   readonly totalAnual = signal(0);
   readonly porVeterinario = signal<any[]>([]);
   readonly porEspecie = signal<any[]>([]);
 
   readonly maxServicios = computed(() => this.maximo(this.servicios(), 'veces_solicitado'));
+  readonly maxProductos = computed(() => this.maximo(this.productos(), 'unidades'));
   readonly maxIngresos = computed(() => this.maximo(this.ingresos(), 'ingresos'));
   readonly maxVeterinario = computed(() => this.maximo(this.porVeterinario(), 'total'));
   readonly maxEspecie = computed(() => this.maximo(this.porEspecie(), 'total'));
@@ -92,6 +98,14 @@ export class ReporteComponent implements OnInit {
       next: (r) => this.servicios.set(r.data),
       error: (e) => this.ui.error(e),
     });
+    this.srv.reporte('productos', rango).subscribe({
+      next: (r) => {
+        this.productos.set(r.data);
+        this.totalUnidades.set(Number(r.total_unidades ?? 0));
+        this.totalProductos.set(Number(r.total_ingresos ?? 0));
+      },
+      error: (e) => this.ui.error(e),
+    });
     this.srv.reporte('citas-veterinario', rango).subscribe({
       next: (r) => this.porVeterinario.set(r.data),
       error: (e) => this.ui.error(e),
@@ -116,8 +130,9 @@ export class ReporteComponent implements OnInit {
     switch (this.pestana()) {
       case 0: return `${periodo} · Agrupado por ${r.agrupacion === 'dia' ? 'día' : 'mes'}`;
       case 1:
-      case 2: return periodo;
-      case 3: return `Año ${this.anioConsultado()} · Total: ${new ColonesPipe().transform(this.totalAnual())}`;
+      case 3: return periodo;
+      case 2: return `${periodo} · ${this.totalUnidades()} unidades · ${new ColonesPipe().transform(this.totalProductos())}`;
+      case 4: return `Año ${this.anioConsultado()} · Total: ${new ColonesPipe().transform(this.totalAnual())}`;
       default: return 'Todas las mascotas registradas';
     }
   });
