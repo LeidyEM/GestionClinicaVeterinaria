@@ -95,6 +95,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
 
     //Inventario de medicamentos: el administrador lo mantiene; recepción y veterinarios consultan
     $api->get('/marcas', Medicamento::class . ':marcas')->add(new Roles([ADMIN]));
+    $api->get('/categorias-medicamento', Medicamento::class . ':categorias')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
 
     $api->group('/medicamentos', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Medicamento::class . ':read')->add(new Roles([ADMIN, RECEP, VET]));

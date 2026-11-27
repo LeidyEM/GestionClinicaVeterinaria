@@ -27,6 +27,10 @@ class Medicamento {
         return $this->reenviar($response, fn(DataService $d) => $d->get($path, $request->getQueryParams()));
     }
 
+    public function categorias(Request $request, Response $response, array $args): Response {
+        return $this->reenviar($response, fn(DataService $d) => $d->get('categorias-medicamento'));
+    }
+
     public function marcas(Request $request, Response $response, array $args): Response {
         return $this->reenviar($response, fn(DataService $d) => $d->get('marcas'));
     }

@@ -25,9 +25,13 @@ class Venta {
     // Catálogo de la tienda: productos de venta libre, activos y con existencias
     public function tienda(Request $request, Response $response, array $args): Response {
         $query = ['venta_libre' => 'true', 'activo' => 'true', 'con_stock' => 'true'];
-        $nombre = trim((string) ($request->getQueryParams()['nombre'] ?? ''));
-        if ($nombre !== '') {
-            $query['nombre'] = $nombre;
+        // Filtros del catálogo: texto, categoría, especie y peso de la mascota
+        $params = $request->getQueryParams();
+        foreach (['nombre', 'buscar', 'categoria_id', 'especie_id', 'peso'] as $campo) {
+            $valor = trim((string) ($params[$campo] ?? ''));
+            if ($valor !== '') {
+                $query[$campo] = $valor;
+            }
         }
         return $this->reenviar($response, fn(DataService $d) => $d->get('medicamentos', $query));
     }
