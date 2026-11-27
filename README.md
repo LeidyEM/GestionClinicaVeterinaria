@@ -38,7 +38,13 @@ Usuarios de prueba (contraseña `Clinica123*`): `administrador`, `recepcion`, `d
 
 ## Inventario de medicamentos
 
-- `marcas`, `medicamentos` y `cita_medicamentos` (receta de cada cita) en `db_dump/scripts.sql`.
+- `marcas`, `categorias_medicamento`, `medicamentos`, `medicamento_especies` y `cita_medicamentos` (receta de
+  cada cita) en `db_dump/scripts.sql`. El catálogo trae **137 productos** de 11 categorías (antipulgas, desparasitantes,
+  antibióticos, vacunas, productos para aves, conejos y reptiles…) con precio, descripción, imagen, especies y
+  rango de peso del animal (`peso_min_kg`, `peso_max_kg`).
+- Las imágenes están en `Presentation/public/imagenes/medicamentos/<categoría>/` en `.webp` de 600×600 (la base
+  solo guarda la ruta). En la **Tienda** el cliente filtra por categoría, especie o directamente por una de sus
+  mascotas (usa su especie y su peso) y ve el detalle de cada producto.
 - Al atender, el veterinario puede recetar medicamentos (opcional) con cantidad y dosis, e indicar si se
   **entregan en la clínica** (rebajan el inventario y se cobran en la cita) o si el dueño los compra afuera.
   La receta se guarda en una sola transacción: si algún medicamento no tiene existencias, no se guarda nada.

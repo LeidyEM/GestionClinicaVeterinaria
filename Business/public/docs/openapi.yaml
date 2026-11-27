@@ -1244,6 +1244,21 @@ paths:
         '401': {$ref: '#/components/responses/NoAutenticado'}
         '403': {$ref: '#/components/responses/SinPermiso'}
         '502': {$ref: '#/components/responses/SinDatos'}
+  "/api/categorias-medicamento":
+    get:
+      tags: ["medicamentos"]
+      summary: "Categorías del catálogo (antipulgas, antibióticos, vacunas…)"
+      operationId: "categoriaMedicamentoRead"
+      description: "Roles: Administrador, Recepcionista, Veterinario, Cliente"
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema: {type: object}
+        '401': {$ref: '#/components/responses/NoAutenticado'}
+        '403': {$ref: '#/components/responses/SinPermiso'}
+        '502': {$ref: '#/components/responses/SinDatos'}
   "/api/marcas":
     get:
       tags: ["medicamentos"]
@@ -2134,11 +2149,25 @@ paths:
       tags: ["tienda"]
       summary: "Catálogo de la tienda (venta libre, activos y con existencias)"
       operationId: "tiendaProductos"
-      description: "Roles: Administrador, Recepcionista, Cliente"
+      description: "Roles: Administrador, Recepcionista, Cliente. Cada producto trae categoría, descripción, imagen (ruta dentro de /imagenes), especies y rango de peso."
       parameters:
         - name: nombre
           in: query
           schema: {type: string}
+        - name: buscar
+          in: query
+          description: "Texto en nombre, marca, contenido o descripción"
+          schema: {type: string}
+        - name: categoria_id
+          in: query
+          schema: {type: integer}
+        - name: especie_id
+          in: query
+          schema: {type: integer}
+        - name: peso
+          in: query
+          description: "Peso de la mascota en kg: solo productos cuyo rango lo incluye"
+          schema: {type: number}
       responses:
         '200':
           description: Correcto
@@ -2699,12 +2728,18 @@ components:
         entregado: {type: boolean, description: "true: se entrega y cobra en la clínica (rebaja inventario); false: el dueño lo compra afuera"}
     Medicamento:
       type: object
-      required: [nombre, marca, presentacion, contenido, precio]
+      required: [nombre, marca, categoria_id, especies, presentacion, contenido, precio]
       properties:
         nombre: {type: string, example: Drontal Plus}
         marca: {type: string, example: Bayer}
-        presentacion: {type: string, enum: [Tableta, Tableta masticable, Cápsula, Jarabe, Suspensión oral, Inyectable, Pipeta, Gotas, Crema, Shampoo, Collar]}
+        categoria_id: {type: integer, example: 5}
+        especies: {type: array, items: {type: integer}, description: "Id de las especies para las que sirve", example: [1]}
+        presentacion: {type: string, enum: [Tableta, Tableta masticable, Cápsula, Jarabe, Suspensión oral, Solución oral, Solución, Inyectable, Pipeta, Gotas, Crema, Pomada, Gel, Pasta, Polvo, Spray, Shampoo, Collar, Implante]}
         contenido: {type: string, description: "Concentración o rango de peso", example: Perros hasta 10 kg}
+        descripcion: {type: string, maxLength: 255, example: Desparasitante interno de amplio espectro.}
+        imagen: {type: string, description: "Ruta dentro de Presentation/public/imagenes", example: medicamentos/desparasitantes-internos/drontal-plus.webp}
+        peso_min_kg: {type: number, nullable: true}
+        peso_max_kg: {type: number, nullable: true, example: 10}
         precio: {type: number, description: "Precio por unidad en colones", example: 1550}
         stock: {type: integer, minimum: 0, description: "Existencias iniciales (solo al crear)", example: 40}
         stock_minimo: {type: integer, minimum: 0, example: 10}
@@ -2718,6 +2753,12 @@ components:
         marca: {type: string}
         presentacion: {type: string}
         contenido: {type: string}
+        categoria_id: {type: integer}
+        especies: {type: array, items: {type: integer}}
+        descripcion: {type: string}
+        imagen: {type: string}
+        peso_min_kg: {type: number, nullable: true}
+        peso_max_kg: {type: number, nullable: true}
         precio: {type: number, example: 1600}
         stock_minimo: {type: integer, minimum: 0}
         activo: {type: boolean}
