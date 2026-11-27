@@ -14,18 +14,52 @@
         <!-- Catálogo de venta libre -->
         <section class="tarjeta catalogo">
             <div class="filtros">
-                <input placeholder="Buscar producto o marca" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+                <input placeholder="Buscar producto, marca o para qué sirve" [ngModel]="busqueda()" (ngModelChange)="busqueda.set($event)">
+                <select [ngModel]="categoria()" (ngModelChange)="categoria.set($event)">
+                    <option value="">Todas las categorías</option>
+                    @for (c of categorias(); track c) { <option [value]="c">{{c}}</option> }
+                </select>
+                @if (mascotas().length) {
+                    <select [ngModel]="mascotaId()" (ngModelChange)="elegirMascota($event)" class="filtro-mascota">
+                        <option value="">Para cualquier mascota</option>
+                        @for (m of mascotas(); track m.id) {
+                            <option [value]="m.id">Para {{m.nombre}} ({{m.especie}}@if (m.peso_kg) {, {{m.peso_kg}} kg})</option>
+                        }
+                    </select>
+                }
+                @if (!mascota()) {
+                    <select [ngModel]="especie()" (ngModelChange)="especie.set($event)">
+                        <option value="">Todas las especies</option>
+                        @for (e of especies(); track e) { <option [value]="e">{{e}}</option> }
+                    </select>
+                }
+                <button class="btn btn-sec" (click)="limpiarFiltros()">Limpiar</button>
             </div>
+            @if (mascota(); as m) {
+                <p class="aviso-mascota">
+                    <mat-icon>pets</mat-icon>
+                    Mostrando los productos que le sirven a {{m.nombre}} ({{m.especie}}@if (m.peso_kg) {, {{m.peso_kg}} kg}).
+                </p>
+            }
             @if (cargando()) {
                 <p class="vacio">Cargando productos…</p>
             } @else {
                 <div class="productos">
                     @for (p of visibles(); track p.id) {
                         <article class="producto" [class.elegido]="enCarrito(p) > 0">
-                            <mat-icon class="icono-producto">medication</mat-icon>
+                            <button type="button" class="foto" (click)="detalle.set(p)" [attr.aria-label]="'Ver detalle de ' + p.nombre">
+                                @if (urlImagen(p); as url) {
+                                    <img [src]="url" [alt]="p.nombre + ' ' + p.contenido" loading="lazy">
+                                } @else {
+                                    <mat-icon class="icono-producto">medication</mat-icon>
+                                }
+                            </button>
+                            <span class="categoria">{{p.categoria}}</span>
                             <h3>{{p.nombre}}</h3>
                             <p class="contenido">{{p.contenido}}</p>
                             <p class="marca">{{p.marca}} · {{p.presentacion}}</p>
+                            @if (p.descripcion) { <p class="descripcion">{{p.descripcion}}</p> }
+                            <button type="button" class="ver-mas" (click)="detalle.set(p)">Ver detalle</button>
                             <p class="precio">{{p.precio | colones}}</p>
                             <p class="existencias" [class.pocas]="pocos(p)">
                                 {{ pocos(p) ? 'Quedan ' + p.stock : 'Disponible' }}
@@ -39,7 +73,7 @@
                             </div>
                         </article>
                     } @empty {
-                        <p class="vacio">No hay productos disponibles en este momento.</p>
+                        <p class="vacio">No hay productos con esos filtros.</p>
                     }
                 </div>
                 <p class="nota-receta">
@@ -48,6 +82,36 @@
                 </p>
             }
         </section>
+
+        <!-- Detalle del producto -->
+        @if (detalle(); as p) {
+            <div class="fondo-detalle" (click)="detalle.set(null)">
+                <article class="tarjeta detalle" (click)="$event.stopPropagation()" role="dialog" aria-modal="true" [attr.aria-label]="p.nombre">
+                    <button type="button" class="cerrar" (click)="detalle.set(null)" aria-label="Cerrar"><mat-icon>close</mat-icon></button>
+                    @if (urlImagen(p); as url) { <img [src]="url" [alt]="p.nombre + ' ' + p.contenido"> }
+                    <div class="info-detalle">
+                        <span class="categoria">{{p.categoria}}</span>
+                        <h2>{{p.nombre}}</h2>
+                        <p class="contenido">{{p.contenido}} · {{p.presentacion}}</p>
+                        <p class="marca">{{p.marca}}</p>
+                        @if (p.descripcion) { <p>{{p.descripcion}}</p> }
+                        <dl>
+                            <dt>Para</dt><dd>{{p.especies}}</dd>
+                            @if (textoPeso(p)) { <dt>Peso</dt><dd>{{textoPeso(p)}}</dd> }
+                        </dl>
+                        <p class="precio">{{p.precio | colones}}</p>
+                        <div class="cantidad">
+                            <button type="button" class="btn-cantidad" (click)="cambiar(p, -1)" [disabled]="enCarrito(p) === 0"
+                                    aria-label="Quitar una unidad"><mat-icon>remove</mat-icon></button>
+                            <span>{{enCarrito(p)}}</span>
+                            <button type="button" class="btn-cantidad" (click)="cambiar(p, 1)" [disabled]="enCarrito(p) >= p.stock"
+                                    aria-label="Agregar una unidad"><mat-icon>add</mat-icon></button>
+                        </div>
+                        <p class="aviso-peso"><mat-icon>info</mat-icon> Verifique el peso de su mascota antes de comprar. Si tiene dudas, consúltenos.</p>
+                    </div>
+                </article>
+            </div>
+        }
 
         <!-- Pedido -->
         <aside class="tarjeta pedido">

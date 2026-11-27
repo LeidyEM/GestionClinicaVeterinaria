@@ -2,7 +2,9 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { MedicamentoModel } from '../../shared/models/medicamento-model';
+import { MedicamentoModel, sirvePara, textoPeso, urlImagen } from '../../shared/models/medicamento-model';
+import { MascotaModel } from '../../shared/models/mascota-model';
+import { MascotaService } from '../../shared/services/mascota-service';
 import { DIAS_PARA_RETIRAR } from '../../shared/models/venta-model';
 import { VentaService } from '../../shared/services/venta-service';
 import { UiService } from '../../shared/services/ui-service';
@@ -25,19 +27,41 @@ export class TiendaComponent implements OnInit {
   readonly srv = inject(VentaService);
   private readonly ui = inject(UiService);
   private readonly router = inject(Router);
+  private readonly srvMascota = inject(MascotaService);
+
+  readonly urlImagen = urlImagen;
+  readonly textoPeso = textoPeso;
 
   readonly diasParaRetirar = DIAS_PARA_RETIRAR;
   readonly productos = signal<MedicamentoModel[]>([]);
   readonly cargando = signal(true);
   readonly busqueda = signal('');
+  readonly categoria = signal('');
+  readonly especie = signal('');
+  // Mascota del cliente: filtra por su especie y su peso
+  readonly mascotas = signal<MascotaModel[]>([]);
+  readonly mascotaId = signal('');
+  readonly mascota = computed(() => this.mascotas().find((m) => String(m.id) === this.mascotaId()) ?? null);
+  // Producto abierto en el detalle
+  readonly detalle = signal<MedicamentoModel | null>(null);
   readonly carrito = signal<LineaCarrito[]>([]);
   readonly nota = signal('');
   readonly enviando = signal(false);
 
+  // Categorías y especies que tienen productos en la tienda
+  readonly categorias = computed(() => [...new Set(this.productos().map((p) => p.categoria ?? ''))].filter((c) => c).sort());
+  readonly especies = computed(() => [...new Set(this.productos().flatMap((p) => (p.especies ?? '').split(', ')))]
+    .filter((e) => e).sort());
+
   readonly visibles = computed(() => {
     const texto = this.busqueda().trim().toLowerCase();
+    const mascota = this.mascota();
+    const especie = mascota?.especie ?? (this.especie() || null);
+    const peso = mascota?.peso_kg ? Number(mascota.peso_kg) : null;
     return this.productos().filter((p) =>
-      !texto || `${p.nombre} ${p.contenido} ${p.marca}`.toLowerCase().includes(texto));
+      (!texto || `${p.nombre} ${p.contenido} ${p.marca} ${p.descripcion ?? ''}`.toLowerCase().includes(texto))
+      && (!this.categoria() || p.categoria === this.categoria())
+      && sirvePara(p, especie, peso));
   });
   readonly total = computed(() => this.carrito()
     .reduce((suma, l) => suma + l.cantidad * Number(l.producto.precio), 0));
@@ -48,6 +72,21 @@ export class TiendaComponent implements OnInit {
   ngOnInit(): void {
     this.cargarCatalogo();
     this.srv.filtrar({ estado: 'Pendiente' }, 0, 1);
+    this.srvMascota.todos().subscribe({ next: (r) => this.mascotas.set(r.data) });
+  }
+
+  elegirMascota(id: string) {
+    this.mascotaId.set(id);
+    if (id) {
+      this.especie.set('');
+    }
+  }
+
+  limpiarFiltros() {
+    this.busqueda.set('');
+    this.categoria.set('');
+    this.especie.set('');
+    this.mascotaId.set('');
   }
 
   cargarCatalogo() {
