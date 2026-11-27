@@ -7,22 +7,37 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MedicamentoService } from '../../shared/services/medicamento-service';
 import { UiService } from '../../shared/services/ui-service';
 import { AuthService } from '../../shared/services/auth-service';
-import { MedicamentoModel, PRESENTACIONES } from '../../shared/models/medicamento-model';
+import { CategoriaMedicamentoModel, MedicamentoModel, PRESENTACIONES, textoPeso, urlImagen } from '../../shared/models/medicamento-model';
+import { EspecieModel } from '../../shared/models/mascota-model';
 import { CampoForm } from '../../shared/models/interfaces';
+import { EspecieService } from '../../shared/services/especie-service';
 import { Roles } from '../../shared/models/roles';
 import { ColonesPipe } from '../../shared/helpers/pipes/colones-pipe';
 import { esActivo } from '../../shared/helpers/utilidades';
 
-function campos(marcas: string[]): CampoForm[] {
+function campos(marcas: string[], categorias: CategoriaMedicamentoModel[], especies: EspecieModel[]): CampoForm[] {
   return [
     { nombre: 'nombre', etiqueta: 'Nombre comercial', tipo: 'text', requerido: true, max: 100,
       patron: /^.{2,}$/, mensajePatron: 'Mínimo 2 caracteres' },
     { nombre: 'marca', etiqueta: 'Marca o laboratorio', tipo: 'text', requerido: true, max: 80,
       ayuda: marcas.length ? `Registradas: ${marcas.join(', ')}` : undefined },
+    { nombre: 'categoria_id', etiqueta: 'Categoría', tipo: 'select', requerido: true, numerico: true,
+      opciones: categorias.map((c) => ({ valor: c.id, texto: c.nombre })) },
     { nombre: 'presentacion', etiqueta: 'Presentación', tipo: 'select', requerido: true,
       opciones: PRESENTACIONES.map((p) => ({ valor: p, texto: p })), porDefecto: 'Tableta' },
     { nombre: 'contenido', etiqueta: 'Contenido', tipo: 'text', requerido: true, max: 60,
       ayuda: 'Concentración o rango de peso. Ej.: 16 mg, Perros hasta 10 kg' },
+    { nombre: 'descripcion', etiqueta: 'Descripción', tipo: 'textarea', max: 255,
+      ayuda: 'Para qué sirve, en palabras sencillas (se muestra en la tienda)' },
+    { nombre: 'especies', etiqueta: 'Para qué especies', tipo: 'casillas', requerido: true, numerico: true,
+      opciones: especies.map((e) => ({ valor: e.id!, texto: e.nombre })) },
+    { nombre: 'peso_min_kg', etiqueta: 'Peso mínimo del animal (kg)', tipo: 'number',
+      patron: /^\d+(\.\d{1,2})?$/, mensajePatron: 'Peso inválido', ayuda: 'Vacío = sin mínimo' },
+    { nombre: 'peso_max_kg', etiqueta: 'Peso máximo del animal (kg)', tipo: 'number',
+      patron: /^\d+(\.\d{1,2})?$/, mensajePatron: 'Peso inválido', ayuda: 'Vacío = sin máximo' },
+    { nombre: 'imagen', etiqueta: 'Imagen', tipo: 'text', max: 255,
+      patron: /^[a-z0-9/_.-]+\.(webp|jpg|jpeg|png)$/, mensajePatron: 'Ruta en minúsculas, sin espacios, terminada en .webp, .jpg o .png',
+      ayuda: 'Ruta dentro de public/imagenes. Ej.: medicamentos/antipulgas-garrapatas/nexgard-2-4kg-perro.webp' },
     { nombre: 'precio', etiqueta: 'Precio por unidad (₡)', tipo: 'number', requerido: true,
       patron: /^\d+(\.\d{1,2})?$/, mensajePatron: 'Precio inválido' },
     { nombre: 'stock', etiqueta: 'Existencias iniciales', tipo: 'number', requerido: true, soloCrear: true,
@@ -56,20 +71,27 @@ export class InventarioComponent implements OnInit {
 
   readonly esActivo = esActivo;
   readonly puedeEditar = computed(() => this.srvAuth.tieneRol(Roles.Admin));
+  readonly urlImagen = urlImagen;
+  readonly textoPeso = textoPeso;
   readonly columnas = computed(() => this.puedeEditar()
-    ? ['nombre', 'marca', 'precio', 'stock', 'activo', 'botonera']
-    : ['nombre', 'marca', 'precio', 'stock', 'activo']);
+    ? ['imagen', 'nombre', 'categoria', 'marca', 'precio', 'stock', 'activo', 'botonera']
+    : ['imagen', 'nombre', 'categoria', 'marca', 'precio', 'stock', 'activo']);
 
-  filtro = { nombre: '', marca: '', activo: '', stock_bajo: false };
+  filtro = { nombre: '', marca: '', categoria_id: '', especie_id: '', activo: '', stock_bajo: false };
   size = 10;
   pagina = 0;
 
   readonly datos = computed(() => this.srv.lista.value()?.data ?? []);
   readonly total = computed(() => this.srv.lista.value()?.pagination?.total ?? 0);
   private readonly marcas = signal<string[]>([]);
+  readonly categorias = signal<CategoriaMedicamentoModel[]>([]);
+  readonly especies = signal<EspecieModel[]>([]);
+  private readonly srvEspecie = inject(EspecieService);
 
   ngOnInit(): void {
     this.buscar();
+    this.srv.categorias().subscribe({ next: (r) => this.categorias.set(r.data) });
+    this.srvEspecie.todos().subscribe({ next: (r) => this.especies.set(r.data) });
     if (this.puedeEditar()) {
       this.srv.marcas().subscribe({ next: (r) => this.marcas.set(r.data.map((m) => m.nombre)) });
     }
@@ -86,7 +108,7 @@ export class InventarioComponent implements OnInit {
   }
 
   limpiar() {
-    this.filtro = { nombre: '', marca: '', activo: '', stock_bajo: false };
+    this.filtro = { nombre: '', marca: '', categoria_id: '', especie_id: '', activo: '', stock_bajo: false };
     this.buscar();
   }
 
@@ -95,11 +117,17 @@ export class InventarioComponent implements OnInit {
   }
 
   nuevo() {
-    this.ui.formulario('Nuevo medicamento', campos(this.marcas())).subscribe((d) => d && this.guardar(d));
+    this.ui.formulario('Nuevo medicamento', this.camposForm()).subscribe((d) => d && this.guardar(d));
   }
 
   editar(m: MedicamentoModel) {
-    this.ui.formulario('Editar medicamento', campos(this.marcas()), m).subscribe((d) => d && this.guardar(d, m.id));
+    // "especies" viene como texto ("Perro, Gato"); el formulario usa los id
+    this.ui.formulario('Editar medicamento', this.camposForm(), { ...m, especies: m.especie_ids ?? '' })
+      .subscribe((d) => d && this.guardar(d, m.id));
+  }
+
+  private camposForm(): CampoForm[] {
+    return campos(this.marcas(), this.categorias(), this.especies());
   }
 
   // Llegó mercadería del proveedor: se suman unidades al stock

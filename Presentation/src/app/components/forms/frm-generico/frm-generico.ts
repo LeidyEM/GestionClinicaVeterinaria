@@ -42,7 +42,11 @@ export class FrmGenerico {
   private reglas(s: any, c: CampoForm): void {
     const ruta = s[c.nombre];
 
-    if (c.requerido && c.tipo !== 'checkbox') {
+    if (c.requerido && c.tipo === 'casillas') {
+      validate(ruta, (context: any) => (context.value() ?? []).length
+        ? null
+        : { kind: 'required', message: `Elija al menos una opción en ${c.etiqueta}` });
+    } else if (c.requerido && c.tipo !== 'checkbox') {
       required(ruta, { message: `${c.etiqueta} es requerido` });
     }
     if (c.max && TEXTO.includes(c.tipo)) {
@@ -76,11 +80,29 @@ export class FrmGenerico {
         case 'time':
           valores[c.nombre] = actual ? String(actual).slice(0, 5) : '';
           break;
+        case 'casillas':
+          // Puede venir como lista o como texto "1,2" (lo que devuelve la API)
+          valores[c.nombre] = (Array.isArray(actual) ? actual : String(actual ?? '').split(','))
+            .map((v: any) => String(v).trim()).filter((v: string) => v !== '');
+          break;
         default:
           valores[c.nombre] = actual ?? '';
       }
     }
     return valores;
+  }
+
+  // Casillas: ¿está marcada la opción? / marca o desmarca
+  marcado(nombre: string, valor: string | number): boolean {
+    return (this.modelo()[nombre] ?? []).includes(String(valor));
+  }
+
+  alternar(nombre: string, valor: string | number, marcar: boolean): void {
+    const v = String(valor);
+    this.modelo.update((m) => {
+      const lista: string[] = (m[nombre] ?? []).filter((x: string) => x !== v);
+      return { ...m, [nombre]: marcar ? [...lista, v] : lista };
+    });
   }
 
   // Convierte los valores al tipo que espera la API
@@ -89,7 +111,9 @@ export class FrmGenerico {
     const salida: Record<string, any> = {};
     for (const c of this.campos) {
       let valor = modelo[c.nombre];
-      if (c.tipo === 'select' && c.numerico) {
+      if (c.tipo === 'casillas') {
+        valor = (valor ?? []).map((v: string) => (c.numerico ? Number(v) : v));
+      } else if (c.tipo === 'select' && c.numerico) {
         valor = valor === '' ? null : Number(valor);
       } else if (c.tipo === 'number') {
         valor = valor === null || valor === '' ? null : Number(valor);

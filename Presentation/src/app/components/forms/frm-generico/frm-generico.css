@@ -15,3 +15,31 @@
     height: 18px;
     accent-color: var(--primario);
 }
+
+/* Varias casillas (ej. especies de un medicamento) */
+.grupo-casillas {
+    border: 1px solid #c9c2d6;
+    border-radius: 6px;
+    padding: 6px 14px 8px;
+}
+
+.grupo-casillas legend {
+    padding: 0 6px;
+    font-size: 13px;
+    color: var(--primario);
+}
+
+.opciones-casillas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+}
+
+.opciones-casillas .casilla {
+    margin: 4px 0;
+}
+
+.ayuda-casillas {
+    font-size: 12px;
+    color: #666;
+}

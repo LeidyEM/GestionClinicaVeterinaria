@@ -47,12 +47,13 @@ export interface Opcion {
 export interface CampoForm {
     nombre: string;
     etiqueta: string;
-    tipo: 'text' | 'email' | 'password' | 'number' | 'date' | 'time' | 'textarea' | 'select' | 'checkbox';
+    // casillas: varias casillas de verificación; el valor es una lista (ej. especies de un medicamento)
+    tipo: 'text' | 'email' | 'password' | 'number' | 'date' | 'time' | 'textarea' | 'select' | 'checkbox' | 'casillas';
     requerido?: boolean;
     max?: number;              // máximo de caracteres
     patron?: RegExp;
     mensajePatron?: string;
-    opciones?: Opcion[];       // para select
+    opciones?: Opcion[];       // para select y casillas
     numerico?: boolean;        // el valor del select se envía como número
     soloCrear?: boolean;       // solo se muestra al crear (usuario, contraseña…)
     porDefecto?: string | number | boolean;

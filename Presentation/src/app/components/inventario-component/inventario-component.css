@@ -50,3 +50,21 @@
     width: 14px;
     height: 14px;
 }
+
+/* Foto del producto */
+.miniatura {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    border: 1px solid #eee;
+    background: #fff;
+    object-fit: contain;
+}
+
+.sin-imagen {
+    color: var(--primario-medio);
+    background: var(--lila-suave);
+}

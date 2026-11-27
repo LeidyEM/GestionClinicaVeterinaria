@@ -11,6 +11,23 @@
                         {{c.etiqueta}}
                     </label>
                 }
+                @case ('casillas') {
+                    <fieldset class="grupo-casillas">
+                        <legend>{{c.etiqueta}}</legend>
+                        <div class="opciones-casillas">
+                            @for (o of c.opciones ?? []; track o.valor) {
+                                <label class="casilla">
+                                    <input type="checkbox" [checked]="marcado(c.nombre, o.valor)"
+                                           (change)="alternar(c.nombre, o.valor, $any($event.target).checked)">
+                                    {{o.texto}}
+                                </label>
+                            }
+                        </div>
+                        @if (campo().invalid()) {
+                            @for (e of campo().errors(); track e.kind) { <p class="mensaje-error">{{e.message}}</p> }
+                        } @else if (c.ayuda) { <p class="ayuda-casillas">{{c.ayuda}}</p> }
+                    </fieldset>
+                }
                 @case ('select') {
                     <mat-form-field appearance="outline">
                         <mat-label>{{c.etiqueta}}</mat-label>

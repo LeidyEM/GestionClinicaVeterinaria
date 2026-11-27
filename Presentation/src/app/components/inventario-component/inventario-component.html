@@ -8,6 +8,14 @@
         <div class="filtros">
             <input placeholder="Buscar por nombre" [(ngModel)]="filtro.nombre" (keyup.enter)="buscar()">
             <input placeholder="Marca" [(ngModel)]="filtro.marca" (keyup.enter)="buscar()">
+            <select [ngModel]="filtro.categoria_id" (ngModelChange)="filtro.categoria_id = $event; buscar()">
+                <option value="">Todas las categorías</option>
+                @for (c of categorias(); track c.id) { <option [value]="c.id">{{c.nombre}}</option> }
+            </select>
+            <select [ngModel]="filtro.especie_id" (ngModelChange)="filtro.especie_id = $event; buscar()">
+                <option value="">Todas las especies</option>
+                @for (e of especies(); track e.id) { <option [value]="e.id">{{e.nombre}}</option> }
+            </select>
             <select [ngModel]="filtro.activo" (ngModelChange)="filtro.activo = $event; buscar()">
                 <option value="">Todos</option>
                 <option value="true">Activos</option>
@@ -26,13 +34,28 @@
 
         <div class="tabla-contenedor">
             <table mat-table [dataSource]="datos()" class="tabla">
+                <ng-container matColumnDef="imagen">
+                    <th mat-header-cell *matHeaderCellDef></th>
+                    <td mat-cell *matCellDef="let m">
+                        @if (urlImagen(m); as url) {
+                            <img class="miniatura" [src]="url" [alt]="m.nombre" loading="lazy">
+                        } @else {
+                            <span class="miniatura sin-imagen"><mat-icon>medication</mat-icon></span>
+                        }
+                    </td>
+                </ng-container>
                 <ng-container matColumnDef="nombre">
                     <th mat-header-cell *matHeaderCellDef>Medicamento</th>
-                    <td mat-cell *matCellDef="let m">
+                    <td mat-cell *matCellDef="let m" [matTooltip]="m.descripcion ?? ''">
                         <strong>{{m.nombre}}</strong>
                         <small class="detalle">{{m.presentacion}} · {{m.contenido}}</small>
+                        <small class="detalle">{{m.especies}}@if (textoPeso(m)) { · {{textoPeso(m)}} }</small>
                         @if (esActivo(m.venta_libre)) { <small class="venta-libre" matTooltip="Se puede encargar en línea"><mat-icon>storefront</mat-icon> Venta libre</small> }
                     </td>
+                </ng-container>
+                <ng-container matColumnDef="categoria">
+                    <th mat-header-cell *matHeaderCellDef>Categoría</th>
+                    <td mat-cell *matCellDef="let m">{{m.categoria}}</td>
                 </ng-container>
                 <ng-container matColumnDef="marca">
                     <th mat-header-cell *matHeaderCellDef>Marca</th>
