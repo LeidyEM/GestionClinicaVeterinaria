@@ -8,7 +8,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Los cinco reportes del sistema. Cada uno llama a su procedimiento almacenado.
+// Los seis reportes del sistema. Cada uno llama a su procedimiento almacenado.
 class Reporte {
 
     public function __construct(private ContainerInterface $container) {}
@@ -81,6 +81,40 @@ class Reporte {
 
         return $this->json($response, [
             'parametros' => ['desde' => $desde, 'hasta' => $hasta],
+            'data' => $rows,
+        ], 200);
+    }
+
+    // 2b) Productos más vendidos (ventas entregadas + medicamentos entregados en citas)
+    public function productos(Request $request, Response $response, array $args): Response {
+        $errors = [];
+        $params = $request->getQueryParams();
+        $desde = trim((string) ($params['desde'] ?? date('Y-01-01')));
+        $hasta = trim((string) ($params['hasta'] ?? date('Y-12-31')));
+
+        $desdeDt = \DateTimeImmutable::createFromFormat('!Y-m-d', $desde);
+        if ($desdeDt === false || $desdeDt->format('Y-m-d') !== $desde) {
+            $errors['desde'] = 'Debe tener el formato Y-m-d.';
+        }
+        $hastaDt = \DateTimeImmutable::createFromFormat('!Y-m-d', $hasta);
+        if ($hastaDt === false || $hastaDt->format('Y-m-d') !== $hasta) {
+            $errors['hasta'] = 'Debe tener el formato Y-m-d.';
+        }
+        if ($errors === [] && $hasta < $desde) {
+            $errors['hasta'] = 'No puede ser anterior a la fecha inicial.';
+        }
+
+        if ($errors !== []) {
+            return $this->json($response, ['errors' => $errors], 422);
+        }
+
+        $eloquent = $this->container->get('eloquent');
+        $rows = $eloquent->connection()->select('CALL sp_reporte_productos(?, ?)', [$desde, $hasta]);
+
+        return $this->json($response, [
+            'parametros' => ['desde' => $desde, 'hasta' => $hasta],
+            'total_unidades' => array_sum(array_map(fn($r) => (int) $r->unidades, $rows)),
+            'total_ingresos' => array_sum(array_map(fn($r) => (float) $r->ingresos, $rows)),
             'data' => $rows,
         ], 200);
     }

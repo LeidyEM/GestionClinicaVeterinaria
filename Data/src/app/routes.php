@@ -168,6 +168,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
     $api->group('/reportes', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('/citas-periodo', Reporte::class . ':citasPeriodo');
         $endpoint->get('/servicios', Reporte::class . ':servicios');
+        $endpoint->get('/productos', Reporte::class . ':productos');
         $endpoint->get('/ingresos-mensuales', Reporte::class . ':ingresosMensuales');
         $endpoint->get('/citas-veterinario', Reporte::class . ':citasVeterinario');
         $endpoint->get('/mascotas-especie', Reporte::class . ':mascotasEspecie');

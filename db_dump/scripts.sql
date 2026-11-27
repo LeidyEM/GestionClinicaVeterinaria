@@ -471,6 +471,33 @@ BEGIN
     ORDER BY veces_solicitado DESC, ingresos DESC;
 END //
 
+-- 2b) Productos más vendidos: suma lo vendido sin cita (mostrador y pedidos en línea ya entregados,
+--     por fecha de entrega) y lo entregado en citas atendidas. Separa las unidades de cada origen.
+CREATE PROCEDURE sp_reporte_productos(IN p_desde DATE, IN p_hasta DATE)
+BEGIN
+    SELECT m.id AS medicamento_id, m.nombre, m.contenido, ma.nombre AS marca, cm.nombre AS categoria, m.imagen,
+           SUM(t.unidades) AS unidades,
+           SUM(IF(t.origen = 'Venta', t.unidades, 0)) AS unidades_venta,
+           SUM(IF(t.origen = 'Cita', t.unidades, 0)) AS unidades_cita,
+           SUM(t.monto) AS ingresos
+    FROM (
+        SELECT vd.medicamento_id, 'Venta' AS origen, vd.cantidad AS unidades, vd.cantidad * vd.precio_unitario AS monto
+        FROM venta_detalles vd
+        INNER JOIN ventas v ON vd.venta_id = v.id
+        WHERE v.estado = 'Entregada' AND DATE(v.fecha_entrega) BETWEEN p_desde AND p_hasta
+        UNION ALL
+        SELECT cme.medicamento_id, 'Cita', cme.cantidad, cme.cantidad * cme.precio_unitario
+        FROM cita_medicamentos cme
+        INNER JOIN citas c ON cme.cita_id = c.id
+        WHERE cme.entregado = 1 AND c.estado = 'Atendida' AND DATE(c.fecha_hora) BETWEEN p_desde AND p_hasta
+    ) t
+    INNER JOIN medicamentos m ON t.medicamento_id = m.id
+    INNER JOIN marcas ma ON m.marca_id = ma.id
+    INNER JOIN categorias_medicamento cm ON m.categoria_id = cm.id
+    GROUP BY m.id, m.nombre, m.contenido, ma.nombre, cm.nombre, m.imagen
+    ORDER BY unidades DESC, ingresos DESC;
+END //
+
 -- 3) Ingresos por mes de un año: citas atendidas (servicios + medicamentos entregados)
 --    más las ventas de mostrador entregadas
 CREATE PROCEDURE sp_reporte_ingresos_mensuales(IN p_anio INT)
