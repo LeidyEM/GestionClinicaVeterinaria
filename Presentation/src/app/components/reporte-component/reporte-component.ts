@@ -65,6 +65,18 @@ export class ReporteComponent implements OnInit {
   }
 
   // Reportes que dependen del rango de fechas
+  // Vuelve a los filtros iniciales (año actual, por mes) y recarga los reportes
+  limpiar() {
+    this.filtro = {
+      desde: `${this.anioActual}-01-01`,
+      hasta: `${this.anioActual}-12-31`,
+      agrupacion: 'mes',
+      anio: this.anioActual,
+    };
+    this.consultar();
+    this.consultarAnio();
+  }
+
   consultar() {
     if (this.filtro.desde > this.filtro.hasta) {
       this.ui.exito('La fecha "desde" debe ser menor o igual a "hasta"');

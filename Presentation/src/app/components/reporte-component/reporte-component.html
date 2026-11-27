@@ -13,6 +13,9 @@
                 <option value="dia">Agrupar por día</option>
             </select>
             <button class="btn" (click)="consultar()"><mat-icon>query_stats</mat-icon> Consultar</button>
+            <button class="btn btn-sec" (click)="limpiar()" matTooltip="Vuelve al año actual agrupado por mes">
+                <mat-icon>filter_alt_off</mat-icon> Limpiar
+            </button>
             <span class="flex-1"></span>
             <button class="btn btn-sec" (click)="imprimir()" matTooltip="Imprime o guarda en PDF el reporte de la pestaña abierta">
                 <mat-icon>print</mat-icon> Imprimir
