@@ -90,6 +90,23 @@ export class CitasComponent implements OnInit {
     this.buscar();
   }
 
+  // Atendidas, canceladas y "no asistió" casi siempre son pasadas: se quita "desde" para que aparezcan
+  cambiarEstado(estado: string) {
+    this.filtro.estado = estado;
+    if (estado && estado !== 'Programada' && this.filtro.desde === fechaLocal()) {
+      this.filtro.desde = '';
+      this.filtro.orden = 'desc';
+    }
+    this.buscar();
+  }
+
+  // Mismo filtro (estado, veterinario) pero sin la fecha "desde"
+  incluirPasadas() {
+    this.filtro.desde = '';
+    this.filtro.orden = 'desc';
+    this.buscar();
+  }
+
   todas() {
     this.filtro = { desde: '', hasta: '', estado: '', veterinario_id: '', orden: 'desc' };
     this.buscar();

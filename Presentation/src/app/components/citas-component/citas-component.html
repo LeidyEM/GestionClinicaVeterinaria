@@ -12,7 +12,7 @@
         <div class="filtros">
             <label class="rango">Desde <input type="date" [ngModel]="filtro.desde" (ngModelChange)="filtro.desde = $event; buscar()"></label>
             <label class="rango">Hasta <input type="date" [ngModel]="filtro.hasta" (ngModelChange)="filtro.hasta = $event; buscar()"></label>
-            <select [ngModel]="filtro.estado" (ngModelChange)="filtro.estado = $event; buscar()">
+            <select [ngModel]="filtro.estado" (ngModelChange)="cambiarEstado($event)">
                 <option value="">Todos los estados</option>
                 @for (e of estados; track e) { <option [value]="e">{{e}}</option> }
             </select>
@@ -98,7 +98,16 @@
                 <tr mat-row *matRowDef="let row; columns: columnas();"></tr>
             </table>
             @if (!datos().length && !srv.lista.isLoading()) {
-                <p class="vacio">No hay citas con ese filtro.</p>
+                <div class="vacio">
+                    @if (filtro.desde) {
+                        <p>No hay citas desde el {{filtro.desde | fecha}} con ese filtro.</p>
+                        <button class="btn btn-sec mt-2" (click)="incluirPasadas()">
+                            <mat-icon>history</mat-icon> Buscar también en las pasadas
+                        </button>
+                    } @else {
+                        <p>No hay citas con ese filtro.</p>
+                    }
+                </div>
             }
         </div>
         <mat-paginator [length]="total()" [pageSize]="size" [pageIndex]="pagina"
