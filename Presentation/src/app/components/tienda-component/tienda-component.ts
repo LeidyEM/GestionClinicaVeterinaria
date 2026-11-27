@@ -107,8 +107,39 @@ export class TiendaComponent implements OnInit {
     return this.carrito().find((l) => l.producto.id === p.id)?.cantidad ?? 0;
   }
 
+  // Las condiciones del pedido se muestran una vez, al agregar el primer producto
+  private avisoAceptado = this.leerAviso();
+
+  private leerAviso(): boolean {
+    try {
+      return sessionStorage.getItem('aviso_pedido') === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  private mostrarAviso() {
+    this.ui.aviso('Cómo funciona su pedido',
+      `• Las unidades quedan apartadas para usted.\n` +
+      `• Retírelo y páguelo en la clínica en los próximos ${DIAS_PARA_RETIRAR} días hábiles ` +
+      `(no cuentan domingos ni feriados).\n` +
+      `• Puede pagar con efectivo, tarjeta o SINPE Móvil.\n` +
+      `• Si no lo retira a tiempo, el pedido se cancela solo.`,
+      'shopping_bag', 'Entendido').subscribe(() => {
+        this.avisoAceptado = true;
+        try {
+          sessionStorage.setItem('aviso_pedido', '1');
+        } catch {
+          // sin almacenamiento: se volverá a mostrar la próxima vez, no pasa nada
+        }
+      });
+  }
+
   // Suma o resta unidades sin pasar de las existencias
   cambiar(p: MedicamentoModel, delta: number) {
+    if (delta > 0 && !this.carrito().length && !this.avisoAceptado) {
+      this.mostrarAviso();
+    }
     const nueva = Math.min(Math.max(this.enCarrito(p) + delta, 0), Number(p.stock));
     this.carrito.update((lista) => {
       const sin = lista.filter((l) => l.producto.id !== p.id);
@@ -133,8 +164,8 @@ export class TiendaComponent implements OnInit {
       return;
     }
     this.ui.confirmar(
-      `Su pedido queda apartado. Retírelo y páguelo en la clínica en los próximos ${DIAS_PARA_RETIRAR} días hábiles; ` +
-      'si no, se cancela solo. ¿Enviar el pedido?', 'Sí, enviar pedido')
+      `¿Enviar el pedido de ${this.unidades()} ${this.unidades() === 1 ? 'producto' : 'productos'} por ` +
+      `${new ColonesPipe().transform(this.total())}?`, 'Sí, enviar pedido')
       .subscribe((ok) => {
         if (!ok) {
           return;

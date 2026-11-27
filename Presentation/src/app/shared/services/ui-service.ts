@@ -47,6 +47,16 @@ export class UiService {
     return `Error ${err.status}.`;
   }
 
+  // Aviso que se debe aceptar: solo tiene el botón Aceptar y no se cierra haciendo clic afuera
+  public aviso(titulo: string, texto: string, icono = 'info', textoAceptado = 'Aceptar'): Observable<boolean> {
+    return this.dialog.open(DialogoGeneral, {
+      width: '90vw',
+      maxWidth: '28rem',
+      disableClose: true,
+      data: { icono, titulo, texto, textoAceptado },
+    }).afterClosed().pipe(map((r) => r === true));
+  }
+
   public confirmar(texto: string, textoAceptado = 'Sí, continuar'): Observable<boolean> {
     return this.dialog.open(DialogoGeneral, {
       width: '90vw',
