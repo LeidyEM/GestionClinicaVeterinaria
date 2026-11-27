@@ -12,7 +12,7 @@ export class DuenoService extends CrudService<DuenoModel> {
     // Busca clientes por nombre o por cédula (si el texto son solo números), máximo 10
     public buscar(texto: string) {
         const t = texto.trim();
-        const params = /^\d+$/.test(t) ? { cedula: t } : { nombre: t };
+        const params: Record<string, string> = /^\d+$/.test(t) ? { cedula: t } : { nombre: t };
         return this.http.get<RespuestaLista<DuenoModel>>(`${this.url}/filter/0/10`, { params });
     }
 
