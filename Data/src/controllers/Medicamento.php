@@ -16,7 +16,8 @@ use Psr\Container\ContainerInterface;
 class Medicamento {
 
     public const PRESENTACIONES = ['Tableta', 'Tableta masticable', 'Cápsula', 'Jarabe', 'Suspensión oral',
-        'Inyectable', 'Pipeta', 'Gotas', 'Crema', 'Shampoo', 'Collar'];
+        'Solución oral', 'Solución', 'Inyectable', 'Pipeta', 'Gotas', 'Crema', 'Pomada', 'Gel', 'Pasta', 'Polvo',
+        'Spray', 'Shampoo', 'Collar', 'Implante'];
 
     public function __construct(private ContainerInterface $container) {}
 
@@ -90,10 +91,21 @@ class Medicamento {
             return $this->json($response, ['errors' => $errors], 422);
         }
 
+        if (!array_key_exists('especies', $values)) {
+            $errors['especies'] = 'Indique al menos una especie.';
+            return $this->json($response, ['errors' => $errors], 422);
+        }
+
         try {
             $values['marca_id'] = $this->marcaId($values['marca']);
             unset($values['marca']);
-            $row = MedicamentoModel::create($values);
+            $especies = $values['especies'];
+            unset($values['especies']);
+            $row = $this->container->get('eloquent')->connection()->transaction(function () use ($values, $especies) {
+                $row = MedicamentoModel::create($values);
+                $this->guardarEspecies($row->id, $especies);
+                return $row;
+            });
         } catch (QueryException $exception) {
             return $this->errorBd($response, $exception);
         }
@@ -130,7 +142,14 @@ class Medicamento {
                 $values['marca_id'] = $this->marcaId($values['marca']);
                 unset($values['marca']);
             }
-            $row->fill($values)->save();
+            $especies = $values['especies'] ?? null;
+            unset($values['especies']);
+            $this->container->get('eloquent')->connection()->transaction(function () use ($row, $values, $especies) {
+                $row->fill($values)->save();
+                if ($especies !== null) {
+                    $this->guardarEspecies($row->id, $especies);
+                }
+            });
         } catch (QueryException $exception) {
             return $this->errorBd($response, $exception);
         }
@@ -182,6 +201,14 @@ class Medicamento {
         return $this->json($response, ['message' => 'Medicamento eliminado exitosamente'], 200);
     }
 
+    // Categorías del catálogo (antipulgas, antibióticos, vacunas…)
+    public function categorias(Request $request, Response $response, array $args): Response {
+        $eloquent = $this->container->get('eloquent');
+        $rows = $eloquent->table('categorias_medicamento')->orderBy('nombre')->get()->toArray();
+
+        return $this->json($response, ['data' => $rows], 200);
+    }
+
     // Marcas registradas (para sugerir al escribir la marca)
     public function marcas(Request $request, Response $response, array $args): Response {
         $this->container->get('eloquent');
@@ -190,23 +217,72 @@ class Medicamento {
         return $this->json($response, ['data' => $rows], 200);
     }
 
-    // Medicamento con el nombre de su marca y si está por debajo del mínimo
+    // Reemplaza las especies del medicamento
+    private function guardarEspecies(int $medicamentoId, array $especies): void {
+        $db = $this->container->get('eloquent')->connection();
+        $db->table('medicamento_especies')->where('medicamento_id', $medicamentoId)->delete();
+        foreach ($especies as $especieId) {
+            $db->table('medicamento_especies')->insert(['medicamento_id' => $medicamentoId, 'especie_id' => $especieId]);
+        }
+    }
+
+    // Medicamento con su marca, categoría, especies y si está por debajo del mínimo
     private function consulta() {
         return MedicamentoModel::query()
             ->select([
                 'medicamentos.id', 'medicamentos.nombre', 'medicamentos.marca_id', 'marcas.nombre as marca',
-                'medicamentos.presentacion', 'medicamentos.contenido', 'medicamentos.precio',
+                'medicamentos.categoria_id', 'categorias_medicamento.nombre as categoria',
+                'medicamentos.presentacion', 'medicamentos.contenido', 'medicamentos.descripcion',
+                'medicamentos.imagen', 'medicamentos.peso_min_kg', 'medicamentos.peso_max_kg', 'medicamentos.precio',
                 'medicamentos.stock', 'medicamentos.stock_minimo', 'medicamentos.activo',
                 'medicamentos.venta_libre',
             ])
             ->selectRaw('(medicamentos.stock <= medicamentos.stock_minimo) AS stock_bajo')
-            ->join('marcas', 'medicamentos.marca_id', '=', 'marcas.id');
+            // Especies como texto ("Perro, Gato") y sus id ("1,2") para el formulario
+            ->selectRaw("(SELECT GROUP_CONCAT(e.nombre ORDER BY e.id SEPARATOR ', ') FROM medicamento_especies me
+                          JOIN especies e ON e.id = me.especie_id WHERE me.medicamento_id = medicamentos.id) AS especies")
+            ->selectRaw("(SELECT GROUP_CONCAT(me.especie_id ORDER BY me.especie_id) FROM medicamento_especies me
+                          WHERE me.medicamento_id = medicamentos.id) AS especie_ids")
+            ->join('marcas', 'medicamentos.marca_id', '=', 'marcas.id')
+            ->join('categorias_medicamento', 'medicamentos.categoria_id', '=', 'categorias_medicamento.id');
     }
 
     private function filtros($query, array $params) {
         $nombre = trim((string) ($params['nombre'] ?? ''));
         if ($nombre !== '') {
             $query->where('medicamentos.nombre', 'like', "%{$nombre}%");
+        }
+
+        // Búsqueda libre en la tienda: nombre, marca, contenido o descripción
+        $texto = trim((string) ($params['buscar'] ?? ''));
+        if ($texto !== '') {
+            $query->where(function ($w) use ($texto) {
+                $w->where('medicamentos.nombre', 'like', "%{$texto}%")
+                    ->orWhere('marcas.nombre', 'like', "%{$texto}%")
+                    ->orWhere('medicamentos.contenido', 'like', "%{$texto}%")
+                    ->orWhere('medicamentos.descripcion', 'like', "%{$texto}%");
+            });
+        }
+
+        $categoria = filter_var($params['categoria_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($categoria !== false && $categoria !== null) {
+            $query->where('medicamentos.categoria_id', $categoria);
+        }
+
+        $especie = filter_var($params['especie_id'] ?? null, FILTER_VALIDATE_INT);
+        if ($especie !== false && $especie !== null) {
+            $query->whereExists(function ($sub) use ($especie) {
+                $sub->selectRaw('1')->from('medicamento_especies')
+                    ->whereColumn('medicamento_especies.medicamento_id', 'medicamentos.id')
+                    ->where('medicamento_especies.especie_id', $especie);
+            });
+        }
+
+        // Peso de la mascota: solo los productos cuyo rango lo incluye (sin rango = sirve para cualquier peso)
+        $peso = filter_var($params['peso'] ?? null, FILTER_VALIDATE_FLOAT);
+        if ($peso !== false && $peso !== null && $peso > 0) {
+            $query->where(fn($w) => $w->whereNull('medicamentos.peso_min_kg')->orWhere('medicamentos.peso_min_kg', '<=', $peso))
+                ->where(fn($w) => $w->whereNull('medicamentos.peso_max_kg')->orWhere('medicamentos.peso_max_kg', '>=', $peso));
         }
 
         $marca = trim((string) ($params['marca'] ?? ''));
@@ -282,6 +358,56 @@ class Medicamento {
                 $errors['stock_minimo'] = 'Debe ser un número entero mayor o igual a 0.';
             }
             $values['stock_minimo'] = (int) $minimo;
+        }
+
+        if (!$parcial || array_key_exists('categoria_id', $data)) {
+            $categoria = filter_var($data['categoria_id'] ?? null, FILTER_VALIDATE_INT);
+            if ($categoria === false || $categoria === null
+                || !$this->container->get('eloquent')->table('categorias_medicamento')->where('id', $categoria)->exists()) {
+                $errors['categoria_id'] = 'Debe elegir una categoría válida.';
+            }
+            $values['categoria_id'] = (int) $categoria;
+        }
+
+        // Opcionales: descripción e imagen (ruta dentro de imagenes/, sin "..")
+        foreach (['descripcion' => 255, 'imagen' => 255] as $campo => $max) {
+            if (array_key_exists($campo, $data)) {
+                $valor = trim((string) ($data[$campo] ?? ''));
+                if (mb_strlen($valor) > $max) {
+                    $errors[$campo] = "Debe tener máximo {$max} caracteres.";
+                }
+                $rutaInvalida = preg_match('#^[a-z0-9/_.-]+\.(webp|jpg|jpeg|png)$#', $valor) !== 1 || str_contains($valor, '..');
+                if ($campo === 'imagen' && $valor !== '' && $rutaInvalida) {
+                    $errors['imagen'] = 'Debe ser una ruta como medicamentos/categoria/archivo.webp (minúsculas, sin espacios).';
+                }
+                $values[$campo] = $valor === '' ? null : $valor;
+            }
+        }
+
+        foreach (['peso_min_kg', 'peso_max_kg'] as $campo) {
+            if (array_key_exists($campo, $data)) {
+                $valor = $data[$campo];
+                if ($valor === null || $valor === '') {
+                    $values[$campo] = null;
+                } elseif (!is_numeric($valor) || (float) $valor < 0 || (float) $valor > 1000) {
+                    $errors[$campo] = 'Debe ser un peso en kg entre 0 y 1000.';
+                } else {
+                    $values[$campo] = round((float) $valor, 2);
+                }
+            }
+        }
+        if (isset($values['peso_min_kg'], $values['peso_max_kg']) && $values['peso_min_kg'] > $values['peso_max_kg']) {
+            $errors['peso_max_kg'] = 'El peso máximo debe ser mayor o igual al mínimo.';
+        }
+
+        // Especies: lista de id (al menos una)
+        if (array_key_exists('especies', $data)) {
+            $ids = is_array($data['especies']) ? array_values(array_unique(array_map('intval', $data['especies']))) : [];
+            $existen = $ids === [] ? 0 : $this->container->get('eloquent')->table('especies')->whereIn('id', $ids)->count();
+            if ($ids === [] || $existen !== count($ids)) {
+                $errors['especies'] = 'Elija al menos una especie válida.';
+            }
+            $values['especies'] = $ids;
         }
 
         foreach (['activo', 'venta_libre'] as $campo) {

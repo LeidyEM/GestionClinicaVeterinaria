@@ -15,8 +15,13 @@ class Medicamento extends Model {
     protected $fillable = [
         'nombre',
         'marca_id',
+        'categoria_id',
         'presentacion',
         'contenido',
+        'descripcion',
+        'imagen',
+        'peso_min_kg',
+        'peso_max_kg',
         'precio',
         'stock',
         'stock_minimo',
@@ -27,6 +32,9 @@ class Medicamento extends Model {
     protected $casts = [
         'id' => 'integer',
         'marca_id' => 'integer',
+        'categoria_id' => 'integer',
+        'peso_min_kg' => 'float',
+        'peso_max_kg' => 'float',
         'precio' => 'float',
         'stock' => 'integer',
         'stock_minimo' => 'integer',

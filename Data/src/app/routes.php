@@ -144,6 +144,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
 
     //Inventario de medicamentos
     $api->get('/marcas', Medicamento::class . ':marcas');
+    $api->get('/categorias-medicamento', Medicamento::class . ':categorias');
 
     $api->group('/medicamentos', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Medicamento::class . ':read');
