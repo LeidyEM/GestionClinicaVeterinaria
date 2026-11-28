@@ -99,6 +99,7 @@ docker compose exec webnegocio composer test
 | La aplicación usa el usuario `clinica_app`, no `root`; su contraseña se lee de un secreto, no está en el repositorio | `db_dump/usuario_app.sh` |
 | Llaves fuera de la imagen: el `.env` lo genera el entrypoint con secretos de Docker | `*/docker-entrypoint.sh`, `*.txt` |
 | CORS con lista de orígenes y cabeceras de seguridad | `Business/src/app/App.php`, `Presentation/nginx` |
+| Content-Security-Policy: el navegador solo ejecuta scripts del propio sitio (protege la sesión si se colara código en un dato) | `Presentation/nginx/cabeceras-seguridad.conf` |
 | Errores sin detalles internos | `addErrorMiddleware(false, …)` |
 | La documentación de la API (Swagger) no se publica en producción | `Business/Dockerfile` (`MOSTRAR_DOCS`) |
 

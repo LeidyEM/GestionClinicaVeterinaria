@@ -1,11 +1,3 @@
-# ==========================================================================
-#  Nginx de la capa de PRESENTACIÓN (misma idea que CitasMedicas)
-#  - Sirve la SPA de Angular
-#  - Reenvía /api/* y las fotos (/uploads/*) a la capa de NEGOCIO. Así el navegador
-#    solo habla con un dominio: no hay CORS ni "mixed content", y la URL de negocio
-#    se cambia con una variable de entorno sin recompilar Angular.
-#  ${PORT}, ${BUSINESS_URL} y ${NGINX_LOCAL_RESOLVERS} los reemplaza envsubst.
-# ==========================================================================
 server {
     listen ${PORT};
     listen [::]:${PORT};
@@ -18,10 +10,8 @@ server {
     # Fotos de mascotas de hasta 5 MB
     client_max_body_size 6m;
 
-    # Cabeceras de seguridad
-    add_header X-Content-Type-Options "nosniff" always;
-    add_header X-Frame-Options "DENY" always;
-    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    # Cabeceras de seguridad (incluida la Content-Security-Policy)
+    include /etc/nginx/snippets/cabeceras-seguridad.conf;
 
     # DNS dinámico: la IP de la capa de negocio puede cambiar en el hosting
     resolver ${NGINX_LOCAL_RESOLVERS} valid=30s ipv6=off;
@@ -39,17 +29,19 @@ server {
         proxy_read_timeout    90s;
     }
 
-    # Archivos con hash de Angular: caché larga
+    # Archivos con hash de Angular
     location ~* \.(?:js|css|woff2?|ttf|svg|png|jpg|jpeg|gif|ico|webp)$ {
         try_files $uri =404;
         expires 30d;
         add_header Cache-Control "public, immutable";
+        include /etc/nginx/snippets/cabeceras-seguridad.conf;
     }
 
-    # Rutas del router de Angular -> index.html
+    # Rutas del router de Angular index.html
     location / {
         try_files $uri $uri/ /index.html;
         add_header Cache-Control "no-cache";
+        include /etc/nginx/snippets/cabeceras-seguridad.conf;
     }
 
     gzip on;

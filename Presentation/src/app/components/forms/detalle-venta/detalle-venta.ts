@@ -30,7 +30,7 @@ export class DetalleVenta implements OnInit {
     });
   }
 
-  // Comprobante para imprimir o guardar en PDF (se abre en una ventana aparte, solo con la venta)
+  // Comprobante para imprimir o guardar en PDF
   imprimir() {
     const v = this.venta();
     if (!v) {
@@ -85,7 +85,7 @@ export class DetalleVenta implements OnInit {
                  padding: 4px 24px; border-radius: 12px; pointer-events: none; }
         @page { margin: 12mm; }
       </style></head>
-      <body onload="window.print()" onafterprint="window.close()">
+      <body>
       <div class="hoja">
         ${sello}
         <header>
@@ -118,6 +118,20 @@ export class DetalleVenta implements OnInit {
       </div>
       </body></html>`);
     ventana.document.close();
-    ventana.focus();
+
+    
+    //no deja ejecutar codigo escrito dentro del HTML
+    const imprimirHoja = () => {
+      ventana.focus();
+      ventana.print();
+    };
+    ventana.onafterprint = () => ventana.close();
+    const logo = ventana.document.querySelector('img');
+    if (logo && !logo.complete) {
+      logo.onload = imprimirHoja;
+      logo.onerror = imprimirHoja;
+    } else {
+      imprimirHoja();
+    }
   }
 }
