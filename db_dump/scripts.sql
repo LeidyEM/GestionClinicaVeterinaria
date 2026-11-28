@@ -151,17 +151,15 @@ CREATE TABLE categorias_medicamento (
     nombre VARCHAR(60) NOT NULL UNIQUE
 );
 
--- La marca (laboratorio) va en su propia tabla para que no quede escrita de dos formas
+-- Marcas (laboratorios)
 CREATE TABLE marcas (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(80) NOT NULL UNIQUE
 );
 
--- Cada fila es un producto que se vende por unidad (una tableta, una pipeta, un frasco).
--- contenido: concentración o rango de peso ("16 mg", "Perros hasta 10 kg").
--- peso_min_kg / peso_max_kg: rango de peso del animal al que va dirigido (NULL = sin límite);
--- sirve para filtrar "lo que le sirve a mi mascota". Las especies van en medicamento_especies.
--- imagen: ruta dentro de Presentation/public/imagenes (ej. medicamentos/antipulgas-garrapatas/nexgard-2-4kg-perro.webp)
+-- Productos que se venden por unidad
+-- peso_min_kg / peso_max_kg: NULL = sin límite; las especies van en medicamento_especies
+-- imagen: ruta dentro de Presentation/public/imagenes
 CREATE TABLE medicamentos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
@@ -191,7 +189,7 @@ CREATE TABLE medicamentos (
     FOREIGN KEY (categoria_id) REFERENCES categorias_medicamento(id)
 );
 
--- Especies para las que sirve cada medicamento (muchos a muchos: un producto puede ser para perros y gatos)
+-- Especies de cada medicamento (muchos a muchos)
 CREATE TABLE medicamento_especies (
     medicamento_id INT NOT NULL,
     especie_id INT NOT NULL,
@@ -235,9 +233,8 @@ CREATE TABLE cita_servicios (
     FOREIGN KEY (servicio_id) REFERENCES servicios(id)
 );
 
--- Receta de la cita: lo que el veterinario indicó, con la dosis.
--- entregado = 1: se vendió en la clínica (rebaja el inventario y se cobra a precio_unitario,
--- el precio de ese día). entregado = 0: el dueño lo compra afuera (sin precio).
+-- Receta de la cita
+-- entregado = 1: se vendió en la clínica al precio de ese día; 0: lo compra afuera
 CREATE TABLE cita_medicamentos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     cita_id INT NOT NULL,
@@ -254,10 +251,8 @@ CREATE TABLE cita_medicamentos (
     FOREIGN KEY (medicamento_id) REFERENCES medicamentos(id)
 );
 
--- Venta de productos sin cita (el cliente llega solo a comprar).
--- dueno_id es opcional: puede ser alguien que no está registrado (su nombre va en observaciones).
--- Pedido en línea: el cliente encarga productos de venta libre ('En línea' + 'Pendiente'), las
--- unidades quedan apartadas y paga al retirar en la clínica (pasa a 'Entregada' con fecha_entrega).
+-- Ventas sin cita: mostrador (dueno_id opcional) o pedido en línea
+-- El pedido aparta las unidades y se paga al retirar
 CREATE TABLE ventas (
     id INT AUTO_INCREMENT PRIMARY KEY,
     fecha DATETIME NOT NULL,                 -- cuándo se registró la venta o se hizo el pedido
@@ -471,8 +466,7 @@ BEGIN
     ORDER BY veces_solicitado DESC, ingresos DESC;
 END //
 
--- 2b) Productos más vendidos: suma lo vendido sin cita (mostrador y pedidos en línea ya entregados,
---     por fecha de entrega) y lo entregado en citas atendidas. Separa las unidades de cada origen.
+-- 2b) Productos más vendidos: ventas entregadas + entregas en citas
 CREATE PROCEDURE sp_reporte_productos(IN p_desde DATE, IN p_hasta DATE)
 BEGIN
     SELECT m.id AS medicamento_id, m.nombre, m.contenido, ma.nombre AS marca, cm.nombre AS categoria, m.imagen,
@@ -498,8 +492,7 @@ BEGIN
     ORDER BY unidades DESC, ingresos DESC;
 END //
 
--- 3) Ingresos por mes de un año: citas atendidas (servicios + medicamentos entregados)
---    más las ventas de mostrador entregadas
+-- 3) Ingresos por mes de un año
 CREATE PROCEDURE sp_reporte_ingresos_mensuales(IN p_anio INT)
 BEGIN
     SELECT t.mes,
@@ -570,7 +563,7 @@ INSERT INTO personal (usuario_id, nombre_completo, cedula, telefono, correo) VAL
     (1, 'Laura Jiménez Soto',  '701230456', '8800-1101', 'laura.jimenez@clinicavet.cr'),
     (2, 'Pablo Araya Campos',  '702340567', '8800-1102', 'pablo.araya@clinicavet.cr');
 
--- Misma lista que Business/src/Services/Especialidades.php (el id 1 es Medicina General)
+-- Igual que Especialidades.php (1 = Medicina General)
 INSERT INTO especialidades (nombre) VALUES
     ('Medicina General'), ('Cirugía'), ('Dermatología'), ('Cardiología'),
     ('Odontología'), ('Oftalmología'), ('Traumatología'), ('Animales exóticos');
@@ -646,11 +639,8 @@ JOIN (
     SELECT 'Reptil', 'Iguana'
 ) r ON r.especie = e.nombre;
 
--- Vacunación y desparasitación cobran solo la aplicación: la vacuna o el antiparasitario se cobran
--- aparte desde el inventario (así el precio depende del producto y del peso de la mascota).
--- Precios en colones. Nunca por debajo de las tarifas mínimas recomendadas por el Colegio de
--- Médicos Veterinarios de Costa Rica (vigentes desde enero 2025) y un poco más bajos que lo
--- que cobra una clínica privada promedio, sobre todo en la GAM.
+-- Precios en colones, según las tarifas mínimas del Colegio de Médicos Veterinarios
+-- Vacunación y desparasitación cobran solo la aplicación; el producto va aparte
 INSERT INTO servicios (nombre, descripcion, precio) VALUES
     ('Consulta general',      'Revisión clínica completa de la mascota',        22000.00),
     ('Vacunación',            'Revisión y aplicación de la vacuna (la vacuna se cobra aparte)',    8000.00),
@@ -663,11 +653,8 @@ INSERT INTO servicios (nombre, descripcion, precio) VALUES
     ('Radiografía',           'Estudio radiográfico digital',                   40000.00),
     ('Microchip',             'Implante e inscripción de microchip',            20000.00);
 
--- Catálogo de medicamentos: precios por unidad tomados de tiendas veterinarias de Costa Rica (2025-2026),
--- un poco por debajo de la referencia. El stock ya descuenta lo vendido en las citas de ejemplo.
--- Venta libre = se puede encargar en línea; los que necesitan receta o los aplica el veterinario no.
--- Vacunas: aplicación + vacuna queda igual o por encima del mínimo del Colegio
--- (múltiple: ₡8.000 + ₡11.500 = ₡19.500; antirrábica: ₡8.000 + ₡7.000 = ₡15.000)
+-- Catálogo con precios de referencia de tiendas veterinarias de Costa Rica
+-- El stock ya descuenta las citas de ejemplo
 INSERT INTO categorias_medicamento (nombre) VALUES
     ('Antibióticos'),
     ('Antiinflamatorios y dolor'),
@@ -1470,9 +1457,8 @@ INSERT INTO citas (mascota_id, veterinario_id, fecha_hora, motivo, estado, obser
     (1, 1, '2026-11-03 09:00:00', 'Desparasitación',           'Programada', NULL),
     (3, 2, '2026-11-05 14:30:00', 'Control posoperatorio',     'Programada', NULL);
 
--- Citas próximas: se calculan a partir del día en que se crea la base, para que siempre haya
--- citas futuras para probar (agenda, atender, recetar, remitir). Cada una cae en el primer día,
--- desde "dias" en adelante, en que el veterinario trabaja a esa hora, sin feriados ni ausencias.
+-- Citas futuras a partir del día en que se crea la base
+-- Caen en el primer día en que el veterinario trabaja a esa hora
 INSERT INTO citas (mascota_id, veterinario_id, fecha_hora, motivo, estado)
 SELECT p.mascota_id, p.veterinario_id,
        (SELECT MIN(TIMESTAMP(f.dia, p.hora))

@@ -1,6 +1,6 @@
 # ==========================================================================
 #  Ailumi Clínica Veterinaria - despliegue de PRODUCCIÓN en una VM
-#  (Oracle Cloud, Google Cloud, Azure...). Misma estructura que CitasMedicas.
+#  (Oracle Cloud, Google Cloud, Azure...).
 #
 #  Uso:
 #    cp .env.prod.example .env.prod      # y editar los valores

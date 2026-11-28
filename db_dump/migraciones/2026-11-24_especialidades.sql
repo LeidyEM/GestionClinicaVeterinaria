@@ -1,21 +1,3 @@
--- ==========================================================================
---  Migración: catálogo de especialidades (24/11/2026)
---
---  Solo para una base que YA existe (la carpeta ./mysql tiene datos). Una base nueva
---  no la necesita: scripts.sql ya trae la tabla especialidades.
---  Se ejecuta UNA sola vez y como root (clinica_app no puede alterar tablas):
---
---    docker exec base_datos_vet sh -c 'mysql -uroot -p$(cat /run/secrets/db_password) < /docker-entrypoint-initdb.d/migraciones/2026-11-24_especialidades.sql'
---
---  Qué hace:
---    1. Crea la tabla especialidades con la lista de la clínica.
---    2. Cambia veterinarios.especialidad (texto) por especialidad_id (llave foránea).
---    3. Cambia citas.especialidad_remitida (texto) por especialidad_remitida_id (llave foránea).
---    4. Vuelve a crear los procedimientos que leían esas columnas.
---  Si alguna especialidad escrita a mano no está en la lista, se agrega al catálogo
---  para no perder datos. La comparación de MySQL no distingue mayúsculas ni tildes,
---  así que "dermatologia" queda unida a "Dermatología".
--- ==========================================================================
 SET NAMES utf8mb4;
 USE clinica_veterinaria;
 
