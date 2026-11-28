@@ -261,7 +261,7 @@ class Servicio {
             return $this->json($response, ['error' => 'Servicio no encontrado.'], 404);
         }
 
-        // Solo se pueden eliminar los servicios que nunca se han usado en una cita.
+        // Solo si nunca se usó en una cita
         if ($eloquent->table('cita_servicios')->where('servicio_id', $row->id)->exists()) {
             return $this->json($response,
                 ['error' => 'No se puede eliminar el servicio porque ya se usó en citas. Desactívelo en su lugar.'], 409);

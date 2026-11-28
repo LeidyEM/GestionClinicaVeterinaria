@@ -1,12 +1,4 @@
 #!/bin/sh
-# ==========================================================================
-#  Entrypoint de la capa de DATOS (igual que en CitasMedicas)
-#  - Ajusta el puerto de Apache a $PORT
-#  - Lee la contraseña de la BD desde DB_PASSW o desde DB_PASSWORD_FILE (secreto)
-#  - Genera /var/www/html/.env
-#  - Si INTERNAL_KEY está definida, Apache solo atiende peticiones que traigan
-#    la cabecera X-Internal-Key correcta (la envía la capa de negocio)
-# ==========================================================================
 set -e
 
 PORT="${PORT:-80}"
@@ -22,7 +14,6 @@ fi
 DB_PASSW="$(printf '%s' "$DB_PASSW" | tr -d '\r\n')"
 INTERNAL_KEY="$(printf '%s' "$INTERNAL_KEY" | tr -d '\r\n')"
 
-# Certificado CA del proveedor de BD en la nube (Aiven, Azure...): ruta o contenido PEM
 CA_FILE=/usr/local/share/db-ca.pem
 if [ -n "$DB_SSL_CA_PEM" ]; then
     printf '%s\n' "$DB_SSL_CA_PEM" | tr -d '\r' > "$CA_FILE"
@@ -44,12 +35,9 @@ ENV_FILE=/var/www/html/.env
 chown www-data:www-data "$ENV_FILE"
 chmod 640 "$ENV_FILE"
 
-# La carpeta de fotos puede venir de un volumen: Apache (www-data) debe poder escribir en ella
-# (en Windows las carpetas compartidas no siempre permiten chown: no se detiene si falla)
 mkdir -p /var/www/html/public/uploads/mascotas || true
 chown -R www-data:www-data /var/www/html/public/uploads 2>/dev/null || true
 
-# --- Protección de la capa de datos con llave interna -------------------
 CONF=/etc/apache2/conf-enabled/zz-internal-key.conf
 if [ -n "$INTERNAL_KEY" ]; then
     case "$INTERNAL_KEY" in

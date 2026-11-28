@@ -135,7 +135,7 @@ class Dueno {
         }
         $values['nombre_completo'] = $nombre_completo;
 
-        // NACIONAL: 9 dígitos. DIMEX: 11 o 12 dígitos. Si no se indica, se toma como NACIONAL.
+        // NACIONAL por defecto
         $tipo = strtoupper(trim((string) ($data['tipo_identificacion'] ?? 'NACIONAL')));
         if (!in_array($tipo, ['NACIONAL', 'DIMEX'], true)) {
             $errors['tipo_identificacion'] = 'Debe ser NACIONAL o DIMEX.';
@@ -179,12 +179,12 @@ class Dueno {
         }
         $values['direccion'] = $direccion;
 
-        // Contraseña temporal: la generó la clínica y el cliente debe cambiarla al entrar
+        // Contraseña temporal
         $temporal = filter_var($data['temporal'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         if ($withAccount) {
             $username = trim((string) ($data['username'] ?? ''));
-            // Sin usuario: se arma con el nombre (lo usa la cuenta automática de mostrador)
+            // Sin usuario: se genera con el nombre
             if ($username === '' && $nombre_completo !== '') {
                 $username = $this->usuarioDisponible($nombre_completo);
             }
@@ -249,7 +249,7 @@ class Dueno {
             throw $exception;
         }
 
-        // Si se creó la cuenta se devuelve el usuario (puede haberse generado con el nombre)
+        // Devuelve el usuario si se creó la cuenta
         $datos = $row->toArray() + ($withAccount ? ['username' => $username] : []);
         return $this->json($response, ['data' => $datos], 201);
     }
@@ -276,7 +276,7 @@ class Dueno {
             $values['nombre_completo'] = $nombre_completo;
         }
 
-        // Si cambia el tipo o la cédula, se valida la combinación (lo que no venga se toma del registro actual)
+        // Valida tipo y cédula juntos
         if (array_key_exists('tipo_identificacion', $data) || array_key_exists('cedula', $data)) {
             $tipo = strtoupper(trim((string) ($data['tipo_identificacion'] ?? $row->tipo_identificacion ?? 'NACIONAL')));
             $cedula = trim((string) ($data['cedula'] ?? $row->cedula ?? ''));
@@ -374,7 +374,7 @@ class Dueno {
             return $this->json($response,
                 ['error' => 'No se puede eliminar el dueño porque tiene mascotas registradas.'], 409);
         }
-        // Sus compras y pedidos se conservan en el historial de ventas
+        // Sus ventas quedan en el historial
         if ($eloquent->table('ventas')->where('dueno_id', $row->id)->exists()
             || ($row->usuario_id !== null && $eloquent->table('ventas')->where('usuario_id', $row->usuario_id)->exists())) {
             return $this->json($response,
@@ -410,7 +410,7 @@ class Dueno {
         $username = trim((string) ($data['username'] ?? ''));
         $password = (string) ($data['password'] ?? '');
         $temporal = filter_var($data['temporal'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        // Sin usuario: se arma con el nombre del dueño
+        // Sin usuario: se genera con el nombre
         if ($username === '') {
             $username = $this->usuarioDisponible((string) $dueno->nombre_completo);
         }
@@ -451,9 +451,7 @@ class Dueno {
         return $this->json($response, ['data' => $dueno->toArray() + ['username' => $username]], 201);
     }
 
-    // Usuario para la cuenta automática: nombre y primer apellido, sin tildes ni espacios,
-    // de 8 a 16 letras minúsculas o números (las mismas reglas del registro). Si ya existe,
-    // se le agrega un número: anamorasolano, anamorasolano2…
+    // Usuario: nombre + apellido, 8 a 16 caracteres (anamora, anamora2…)
     private function usuarioDisponible(string $nombreCompleto): string {
         $texto = strtr(mb_strtolower(trim($nombreCompleto)), [
             'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n',
@@ -463,7 +461,7 @@ class Dueno {
             preg_split('/\s+/', $texto) ?: []
         )));
 
-        // Nombre + primer apellido; si queda corto se agrega el segundo apellido
+        // Si queda corto se agrega el segundo apellido
         $base = '';
         foreach ($partes as $i => $parte) {
             if ($i >= 2 && mb_strlen($base) >= 8) {
@@ -482,7 +480,7 @@ class Dueno {
         return $candidato;
     }
 
-    // Revisa que la identificación tenga el formato de su tipo. Devuelve el mensaje de error o null.
+    // Formato según el tipo; mensaje de error o null
     private function errorIdentificacion(string $tipo, string $cedula): ?string {
         if ($tipo === 'DIMEX') {
             return preg_match('/^[1-9][0-9]{10,11}$/', $cedula) === 1

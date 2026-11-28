@@ -365,7 +365,7 @@ class Mascota {
             return $this->json($response, ['error' => 'Mascota no encontrada.'], 404);
         }
 
-        // Una mascota con citas no se elimina: queda su historial clínico.
+        // Con citas no se elimina
         if ($eloquent->table('citas')->where('mascota_id', $row->id)->exists()) {
             return $this->json($response,
                 ['error' => 'No se puede eliminar la mascota porque tiene citas registradas.'], 409);
@@ -400,7 +400,7 @@ class Mascota {
         return $this->json($response, ['message' => 'Mascota eliminada exitosamente'], 200);
     }
 
-    /** Guarda la foto de la mascota (multipart/form-data, campo "foto"; jpg, png o webp, máx. 5 MB). */
+    // Foto: jpg, png o webp, máximo 5 MB
     public function uploadPhoto(Request $request, Response $response, array $args): Response {
         $this->container->get('eloquent');
         $mascota = MascotaModel::find($args['id']);
@@ -417,7 +417,7 @@ class Mascota {
             return $this->json($response, ['errors' => ['foto' => 'La imagen no puede superar los 5 MB.']], 422);
         }
 
-        // El tipo se determina por el contenido real del archivo, no por lo que declara el cliente.
+        // Revisa el tipo real del archivo
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $mime = $finfo->buffer((string) $file->getStream());
         if (!isset(self::PHOTO_TYPES[$mime])) {

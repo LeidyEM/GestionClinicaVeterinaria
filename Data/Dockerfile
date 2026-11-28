@@ -1,7 +1,3 @@
-# ==========================================================================
-#  Capa de DATOS (Slim + Eloquent) - misma estructura que CitasMedicas
-#  Contexto de build: raíz del proyecto  ->  docker build -f Data/Dockerfile .
-# ==========================================================================
 FROM php:8.5-apache
 
 WORKDIR /var/www/html
@@ -26,7 +22,6 @@ RUN composer dump-autoload --optimize --no-dev
 RUN sed -i 's#DocumentRoot.*$#DocumentRoot /var/www/html/public#' /etc/apache2/sites-enabled/000-default.conf \
     && echo "ServerTokens Prod\nServerSignature Off" > /etc/apache2/conf-enabled/zz-seguridad.conf
 
-# Carpeta de fotos de mascotas (se sirve como archivo estático desde /public)
 RUN mkdir -p /var/www/html/public/uploads/mascotas && chown -R www-data:www-data /var/www/html/public/uploads
 
 COPY ./Data/docker-entrypoint.sh /usr/local/bin/app-entrypoint

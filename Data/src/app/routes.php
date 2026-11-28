@@ -4,7 +4,7 @@ namespace App\controllers;
 
 use Slim\Routing\RouteCollectorProxy;
 
-// Prueba de vida (la usan los servicios en la nube para saber si el contenedor responde)
+// Para saber si el contenedor responde
 $app->get('/', function ($request, $response) {
     $response->getBody()->write('Capa de datos: OK');
     return $response;

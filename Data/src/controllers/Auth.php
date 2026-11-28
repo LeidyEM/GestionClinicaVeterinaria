@@ -32,9 +32,7 @@ class Auth {
         return $this->json($response, $this->datosSesion($eloquent, $user), 200);
     }
 
-    // Guarda el token de refresco del usuario (o lo borra si llega vacío, al cerrar sesión).
-    // En la base no se guarda el token tal cual sino su resumen SHA-256: si alguien lee la tabla
-    // no obtiene un token que pueda usar.
+    // Guarda el tkRef como SHA-256 (vacío = cerrar sesión)
     public function updateTokenRef(Request $request, Response $response, array $args): Response {
         $data = $request->getParsedBody();
         $data = is_array($data) ? $data : [];
@@ -52,7 +50,7 @@ class Auth {
         return $this->json($response, ['message' => 'Token de refresco actualizado'], 200);
     }
 
-    // Devuelve los datos de la sesión si el token de refresco coincide con el guardado
+    // Datos de sesión si el tkRef coincide
     public function verifyToken(Request $request, Response $response, array $args): Response {
         $data = $request->getParsedBody();
         $data = is_array($data) ? $data : [];
@@ -75,7 +73,7 @@ class Auth {
         return $this->json($response, $this->datosSesion($eloquent, $user), 200);
     }
 
-    // Datos que la capa de negocio necesita para armar el JWT
+    // Datos para el JWT
     private function datosSesion(Capsule $eloquent, User $user): array {
         $rol = (string) $user->rol->nombre;
 

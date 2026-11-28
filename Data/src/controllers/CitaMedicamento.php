@@ -9,8 +9,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Receta de una cita: medicamentos indicados por el veterinario, con cantidad y dosis.
-// Los entregados en la clínica rebajan el inventario y se cobran al precio de ese día.
+// Receta de una cita; lo entregado rebaja el inventario
 class CitaMedicamento {
 
     public function __construct(private ContainerInterface $container) {}
@@ -25,9 +24,7 @@ class CitaMedicamento {
         return $this->json($response, $this->receta((int) $args['id']), 200);
     }
 
-    // Reemplaza la receta completa en una sola transacción:
-    // devuelve al inventario lo entregado antes, borra la receta anterior y registra la nueva.
-    // Si algún medicamento no alcanza, no se guarda nada.
+    // Reemplaza la receta en una transacción; si falta stock no guarda nada
     public function replace(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
         $cita = Cita::find($args['id']);
@@ -42,7 +39,7 @@ class CitaMedicamento {
             return $this->json($response, ['errors' => ['medicamentos' => 'Debe enviar la lista de medicamentos (puede estar vacía).']], 422);
         }
 
-        // Validación de cada línea
+        // Valida cada línea
         $nuevos = [];
         foreach ($lista as $i => $linea) {
             $n = $i + 1;
@@ -73,7 +70,7 @@ class CitaMedicamento {
             $eloquent->connection()->transaction(function () use ($eloquent, $cita, $nuevos) {
                 $db = $eloquent->connection();
 
-                // 1) Receta anterior: lo entregado vuelve al inventario
+                // Lo entregado antes vuelve al inventario
                 $anteriores = $db->table('cita_medicamentos')->where('cita_id', $cita->id)->lockForUpdate()->get();
                 $preciosAnteriores = [];
                 foreach ($anteriores as $a) {
@@ -84,7 +81,7 @@ class CitaMedicamento {
                 }
                 $db->table('cita_medicamentos')->where('cita_id', $cita->id)->delete();
 
-                // 2) Receta nueva
+                // Receta nueva
                 foreach ($nuevos as $id => $linea) {
                     $med = $db->table('medicamentos')->where('id', $id)->lockForUpdate()->first();
                     if ($med === null) {
@@ -102,7 +99,7 @@ class CitaMedicamento {
                                 "No hay existencias suficientes de {$med->nombre} {$med->contenido}: quedan {$med->stock}.", 409);
                         }
                         $db->table('medicamentos')->where('id', $id)->decrement('stock', $linea['cantidad']);
-                        // Si ya se había entregado en esta cita se respeta el precio de ese día
+                        // Mantiene el precio si ya se había entregado
                         $precio = $preciosAnteriores[$id] ?? $med->precio;
                     }
 
@@ -152,5 +149,5 @@ class CitaMedicamento {
     }
 }
 
-// Error de negocio dentro de la transacción: deshace todo y se responde con su código HTTP
+// Error que deshace la transacción
 final class RecetaException extends \RuntimeException {}

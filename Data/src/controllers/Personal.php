@@ -326,13 +326,13 @@ class Personal {
             return $this->json($response, ['error' => 'No se puede eliminar al último administrador activo.'], 409);
         }
 
-        // Si registró ventas, se conserva para saber quién vendió: se desactiva su usuario en lugar de eliminarlo
+        // Si registró ventas, mejor desactivarlo
         if ($eloquent->table('ventas')->where('usuario_id', $row->usuario_id)->exists()) {
             return $this->json($response,
                 ['error' => 'No se puede eliminar porque registró ventas. Desactive su usuario en su lugar.'], 409);
         }
 
-        // Al borrar el usuario, la base elimina también el registro de personal (ON DELETE CASCADE).
+        // El personal se borra en cascada
         User::where('id', $row->usuario_id)->delete();
 
         return $this->json($response, ['message' => 'Personal eliminado exitosamente'], 200);

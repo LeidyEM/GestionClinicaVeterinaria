@@ -57,7 +57,7 @@ class Citas
                 'citas.veterinario_id', 'veterinarios.nombre_completo as veterinario',
                 'ev.nombre as especialidad', 'er.nombre as especialidad_remitida', 'citas.cita_origen_id',
             ])
-            // Total = servicios + medicamentos entregados en la clínica
+            // Total: servicios + medicamentos entregados
             ->selectRaw('COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = citas.id), 0)
                        + COALESCE((SELECT SUM(cm.cantidad * cm.precio_unitario) FROM cita_medicamentos cm
                                     WHERE cm.cita_id = citas.id AND cm.entregado = 1), 0) AS total')
@@ -182,7 +182,7 @@ class Citas
         return $this->json($response, ['data' => $citas], 200);
     }
 
-        /** Citas programadas de un día; la capa de negocio calcula con esto las horas libres. */
+        // Citas programadas de un día
     public function agenda(Request $request, Response $response, array $args): Response
     {
         $fecha = (string) ($args['fecha'] ?? '');
@@ -260,7 +260,7 @@ class Citas
             return $this->json($response, ['error' => $message], 409);
         }
 
-        // Cita agendada a partir de una remisión: se enlaza con la cita de origen
+        // Enlaza con la cita de origen
         if ($origenId !== null) {
             Cita::query()->whereKey((int) $result->cita_id)->update(['cita_origen_id' => $origenId]);
         }
@@ -331,7 +331,7 @@ class Citas
             $values['observaciones'] = $observaciones;
         }
 
-        // Se recibe el nombre de la especialidad y se guarda su id del catálogo ('' o null = sin remisión)
+        // Nombre de la especialidad a su id (vacío = sin remisión)
         if (array_key_exists('especialidad_remitida', $data)) {
             $especialidad = isset($data['especialidad_remitida']) ? trim((string) $data['especialidad_remitida']) : '';
             $especialidadId = null;
@@ -384,13 +384,13 @@ class Citas
             return $this->json($response, ['error' => 'Cita no encontrada.'], 404);
         }
 
-        // Los servicios de la cita se eliminan en cascada.
+        // Los servicios se borran en cascada
         $cita->delete();
 
         return $this->json($response, ['message' => 'Cita eliminada exitosamente'], 200);
     }
 
-    /** Detalle de una cita con sus servicios aplicados (o null si no existe). */
+    // Detalle de una cita o null
     private function detail(int $id): ?array
     {
         $eloquent = $this->container->get('eloquent');

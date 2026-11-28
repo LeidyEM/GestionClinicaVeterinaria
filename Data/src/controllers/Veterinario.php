@@ -322,13 +322,13 @@ class Veterinario {
                 ['error' => 'No se puede eliminar el veterinario porque tiene citas asignadas. Desactívelo en su lugar.'], 409);
         }
 
-        // Al borrar el usuario, la base elimina también al veterinario y sus horarios (ON DELETE CASCADE).
+        // Veterinario y horarios se borran en cascada
         User::where('id', $row->usuario_id)->delete();
 
         return $this->json($response, ['message' => 'Veterinario eliminado exitosamente'], 200);
     }
 
-    // Veterinario con su usuario y el nombre de su especialidad (la tabla guarda solo especialidad_id)
+    // Veterinario con usuario y especialidad
     private function consulta() {
         return VeterinarioModel::query()
             ->select([
@@ -341,7 +341,7 @@ class Veterinario {
             ->join('especialidades', 'veterinarios.especialidad_id', '=', 'especialidades.id');
     }
 
-    // Busca la especialidad por nombre en el catálogo; null si no existe
+    // Id de la especialidad o null
     private function especialidadId(mixed $nombre): ?int {
         $nombre = trim((string) ($nombre ?? ''));
         if ($nombre === '') {

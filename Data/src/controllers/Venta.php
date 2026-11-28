@@ -9,11 +9,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Venta de productos sin cita.
-// - Mostrador: se registra ya entregada y pagada.
-// - En línea: el cliente encarga productos de venta libre; las unidades quedan apartadas
-//   (se rebajan del inventario) y la venta queda Pendiente hasta que la recepción la entrega y cobra.
-// Anular o cancelar devuelve las unidades al inventario.
+// Ventas de mostrador y pedidos en línea
 class Venta {
 
     public const METODOS_PAGO = ['Efectivo', 'Tarjeta', 'SINPE Móvil'];
@@ -112,8 +108,7 @@ class Venta {
         ], 200);
     }
 
-    // Registra la venta (o el pedido en línea) y rebaja el inventario.
-    // Si algún producto no alcanza, no se guarda nada.
+    // Registra la venta y rebaja el stock; si falta, no guarda nada
     public function create(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
         $data = $request->getParsedBody();
@@ -140,7 +135,7 @@ class Venta {
         }
         $enLinea = $origen === 'En línea';
 
-        // En línea se paga al retirar: el método de pago se indica al entregar
+        // En línea se paga al retirar
         $metodo = $data['metodo_pago'] ?? null;
         if ($enLinea) {
             $metodo = null;
@@ -184,13 +179,13 @@ class Venta {
         try {
             $ventaId = $eloquent->connection()->transaction(function () use ($eloquent, $lineas, $duenoId, $usuarioId, $metodo, $observaciones, $origen, $enLinea) {
                 $db = $eloquent->connection();
-                // Hora de Costa Rica (la de PHP), no la del servidor de MySQL
+                // Hora de Costa Rica
                 $ahora = (new \DateTimeImmutable())->format('Y-m-d H:i:s');
 
                 $ventaId = $db->table('ventas')->insertGetId([
                     'fecha' => $ahora,
                     'fecha_entrega' => $enLinea ? null : $ahora,
-                    // Plazo para retirar el pedido en línea (días hábiles de la clínica)
+                    // Plazo para retirar
                     'fecha_limite' => $enLinea ? \fechaLimiteRetiro($db, new \DateTimeImmutable($ahora)) : null,
                     'dueno_id' => $duenoId,
                     'usuario_id' => $usuarioId,
@@ -235,7 +230,7 @@ class Venta {
         return $this->json($response, ['message' => $mensaje, 'data' => $this->detalle((int) $ventaId)], 201);
     }
 
-    // El cliente llegó por su pedido en línea: se cobra y se entrega
+    // Entregar pedido
     public function entregar(Request $request, Response $response, array $args): Response {
         $this->container->get('eloquent');
         $venta = VentaModel::find($args['id']);
@@ -263,7 +258,7 @@ class Venta {
         return $this->json($response, ['message' => 'Pedido entregado.', 'data' => $this->detalle((int) $venta->id)], 200);
     }
 
-    // Anula la venta (por ejemplo, una devolución): las unidades vuelven al inventario
+    // Anular: las unidades vuelven al inventario
     public function cancelar(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
         $venta = VentaModel::find($args['id']);
@@ -277,7 +272,7 @@ class Venta {
 
         $eloquent->connection()->transaction(function () use ($eloquent, $venta) {
             $db = $eloquent->connection();
-            // Una venta pendiente (pedido en línea) también tiene las unidades apartadas
+            // Un pedido pendiente también tiene unidades apartadas
             $detalles = $db->table('venta_detalles')->where('venta_id', $venta->id)->get();
             foreach ($detalles as $d) {
                 $db->table('medicamentos')->where('id', $d->medicamento_id)->increment('stock', (int) $d->cantidad);
@@ -288,7 +283,7 @@ class Venta {
         return $this->json($response, ['message' => 'Venta anulada.', 'data' => $this->detalle((int) $venta->id)], 200);
     }
 
-    // Venta con cliente, quién la registró y total
+    // Venta con cliente, vendedor y total
     private function consulta() {
         return VentaModel::query()
             ->select([
@@ -333,5 +328,5 @@ class Venta {
     }
 }
 
-// Error de negocio dentro de la transacción: deshace todo y se responde con su código HTTP
+// Error que deshace la transacción
 final class VentaException extends \RuntimeException {}

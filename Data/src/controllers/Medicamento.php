@@ -11,8 +11,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Inventario de medicamentos. El stock solo cambia con una entrada (compra al proveedor)
-// o cuando se entrega un medicamento en una cita (CitaMedicamento).
+// Inventario; el stock cambia con entradas o al entregar en una cita
 class Medicamento {
 
     public const PRESENTACIONES = ['Tableta', 'Tableta masticable', 'Cápsula', 'Jarabe', 'Suspensión oral',
@@ -80,7 +79,7 @@ class Medicamento {
 
         [$values, $errors] = $this->valores($data, false);
 
-        // Existencias iniciales (opcional); después solo se suman con una entrada
+        // Existencias iniciales
         $stock = $data['stock'] ?? 0;
         if (filter_var($stock, FILTER_VALIDATE_INT) === false || (int) $stock < 0) {
             $errors['stock'] = 'Debe ser un número entero mayor o igual a 0.';
@@ -157,7 +156,7 @@ class Medicamento {
         return $this->json($response, ['data' => $this->consulta()->where('medicamentos.id', $row->id)->first()?->toArray()], 200);
     }
 
-    // Entrada de inventario: suma unidades al stock (compra al proveedor)
+    // Entrada de inventario
     public function entrada(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
         $row = MedicamentoModel::find($args['id']);
@@ -172,7 +171,7 @@ class Medicamento {
             return $this->json($response, ['errors' => ['cantidad' => 'Debe ser un número entero entre 1 y 10000.']], 422);
         }
 
-        // Se suma en la base para no perder unidades si dos personas registran a la vez
+        // Se suma en la base por si registran dos a la vez
         $eloquent->table('medicamentos')->where('id', $row->id)->increment('stock', $cantidad);
 
         return $this->json($response, [
@@ -189,7 +188,7 @@ class Medicamento {
             return $this->json($response, ['error' => 'Medicamento no encontrado.'], 404);
         }
 
-        // Si ya se recetó o se vendió, se conserva para el historial: se desactiva en lugar de eliminarlo
+        // Si ya se recetó o vendió, mejor desactivarlo
         if ($eloquent->table('cita_medicamentos')->where('medicamento_id', $row->id)->exists()
             || $eloquent->table('venta_detalles')->where('medicamento_id', $row->id)->exists()) {
             return $this->json($response,
@@ -201,7 +200,7 @@ class Medicamento {
         return $this->json($response, ['message' => 'Medicamento eliminado exitosamente'], 200);
     }
 
-    // Categorías del catálogo (antipulgas, antibióticos, vacunas…)
+    // Categorías
     public function categorias(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
         $rows = $eloquent->table('categorias_medicamento')->orderBy('nombre')->get()->toArray();
@@ -209,7 +208,7 @@ class Medicamento {
         return $this->json($response, ['data' => $rows], 200);
     }
 
-    // Marcas registradas (para sugerir al escribir la marca)
+    // Marcas
     public function marcas(Request $request, Response $response, array $args): Response {
         $this->container->get('eloquent');
         $rows = Marca::query()->orderBy('nombre')->get()->toArray();
@@ -226,7 +225,7 @@ class Medicamento {
         }
     }
 
-    // Medicamento con su marca, categoría, especies y si está por debajo del mínimo
+    // Medicamento con marca, categoría, especies y stock bajo
     private function consulta() {
         return MedicamentoModel::query()
             ->select([
@@ -238,7 +237,7 @@ class Medicamento {
                 'medicamentos.venta_libre',
             ])
             ->selectRaw('(medicamentos.stock <= medicamentos.stock_minimo) AS stock_bajo')
-            // Especies como texto ("Perro, Gato") y sus id ("1,2") para el formulario
+            // Especies en texto y sus id
             ->selectRaw("(SELECT GROUP_CONCAT(e.nombre ORDER BY e.id SEPARATOR ', ') FROM medicamento_especies me
                           JOIN especies e ON e.id = me.especie_id WHERE me.medicamento_id = medicamentos.id) AS especies")
             ->selectRaw("(SELECT GROUP_CONCAT(me.especie_id ORDER BY me.especie_id) FROM medicamento_especies me
@@ -253,7 +252,7 @@ class Medicamento {
             $query->where('medicamentos.nombre', 'like', "%{$nombre}%");
         }
 
-        // Búsqueda libre en la tienda: nombre, marca, contenido o descripción
+        // Búsqueda de la tienda
         $texto = trim((string) ($params['buscar'] ?? ''));
         if ($texto !== '') {
             $query->where(function ($w) use ($texto) {
@@ -278,7 +277,7 @@ class Medicamento {
             });
         }
 
-        // Peso de la mascota: solo los productos cuyo rango lo incluye (sin rango = sirve para cualquier peso)
+        // Por peso (sin rango = cualquier peso)
         $peso = filter_var($params['peso'] ?? null, FILTER_VALIDATE_FLOAT);
         if ($peso !== false && $peso !== null && $peso > 0) {
             $query->where(fn($w) => $w->whereNull('medicamentos.peso_min_kg')->orWhere('medicamentos.peso_min_kg', '<=', $peso))
@@ -296,7 +295,7 @@ class Medicamento {
             $query->where('medicamentos.activo', $activo);
         }
 
-        // Catálogo de la tienda en línea: solo productos de venta libre
+        // Solo venta libre
         $libre = (($params['venta_libre'] ?? '') === '' ? null
             : filter_var($params['venta_libre'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE));
         if ($libre !== null) {
@@ -318,7 +317,7 @@ class Medicamento {
         return $query;
     }
 
-    // Valida los campos editables. Con $parcial solo revisa los que vengan en el cuerpo.
+    // Valida los campos (parcial en PUT)
     private function valores(array $data, bool $parcial): array {
         $values = [];
         $errors = [];
@@ -369,7 +368,7 @@ class Medicamento {
             $values['categoria_id'] = (int) $categoria;
         }
 
-        // Opcionales: descripción e imagen (ruta dentro de imagenes/, sin "..")
+        // Descripción e imagen opcionales
         foreach (['descripcion' => 255, 'imagen' => 255] as $campo => $max) {
             if (array_key_exists($campo, $data)) {
                 $valor = trim((string) ($data[$campo] ?? ''));
@@ -400,7 +399,7 @@ class Medicamento {
             $errors['peso_max_kg'] = 'El peso máximo debe ser mayor o igual al mínimo.';
         }
 
-        // Especies: lista de id (al menos una)
+        // Al menos una especie
         if (array_key_exists('especies', $data)) {
             $ids = is_array($data['especies']) ? array_values(array_unique(array_map('intval', $data['especies']))) : [];
             $existen = $ids === [] ? 0 : $this->container->get('eloquent')->table('especies')->whereIn('id', $ids)->count();
@@ -423,7 +422,7 @@ class Medicamento {
         return [$values, $errors];
     }
 
-    // Busca la marca por nombre; si no existe la crea (así queda una sola fila por marca)
+    // Busca o crea la marca
     private function marcaId(string $nombre): int {
         return (int) Marca::query()->firstOrCreate(['nombre' => $nombre])->id;
     }

@@ -10,7 +10,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Bloques de atención de cada veterinario por día de la semana (1 = lunes ... 6 = sábado).
+// Horario de cada veterinario por día (1 = lunes)
 class HorarioVeterinario {
 
     public function __construct(private ContainerInterface $container) {}

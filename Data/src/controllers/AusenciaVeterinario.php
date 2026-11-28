@@ -10,8 +10,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Vacaciones e incapacidades de los veterinarios. 
-// ?fecha=Y-m-d devuelve las ausencias que cubren ese día.
+// Vacaciones e incapacidades (?fecha= filtra por día)
 class AusenciaVeterinario {
 
     public function __construct(private ContainerInterface $container) {}

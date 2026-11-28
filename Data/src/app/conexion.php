@@ -15,7 +15,7 @@ $container->set('base_datos_vet', function(ContainerInterface $c) {
     try {
         return new PDO($dsn, $conf->username, $conf->password, $opc);
     } catch (PDOException $e) {
-        // El detalle queda en el log del servidor; al cliente no se le muestra
+        // El detalle solo va al log
         error_log($e->getMessage());
         throw new RuntimeException('No fue posible conectar con la base de datos.', 0, $e);
     }

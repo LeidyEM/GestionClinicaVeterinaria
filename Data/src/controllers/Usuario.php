@@ -9,8 +9,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Las cuentas se crean junto con su perfil (personal, veterinario o dueño).
-// Aquí solo se consultan, se activan/desactivan y se restablece la contraseña.
+// Consultar, activar y cambiar contraseña (se crean con su perfil)
 class Usuario {
 
     public function __construct(private ContainerInterface $container) {}
@@ -106,7 +105,7 @@ class Usuario {
             if ($activo === null) {
                 $errors['activo'] = 'Debe ser verdadero o falso.';
             } else {
-                // No se puede desactivar al último administrador activo.
+                // No se puede desactivar al último administrador
                 $adminRole = $eloquent->table('roles')->where('nombre', 'Administrador')->value('id');
                 if ($activo === false && $usuario->activo && (int) $usuario->rol_id === (int) $adminRole
                     && $eloquent->table('usuarios')->where('rol_id', $adminRole)->where('activo', 1)->count() <= 1) {
@@ -123,8 +122,7 @@ class Usuario {
                 $errors['password'] = 'Debe tener entre 8 y 72 caracteres.';
             } else {
                 $usuario->password = password_hash($password, PASSWORD_DEFAULT);
-                // Contraseña temporal (la genera la clínica): debe cambiarla al entrar y se cierran
-                // sus sesiones abiertas. Si la cambia el propio usuario, deja de ser temporal.
+                // Si es temporal, se cierran sus sesiones
                 $temporal = filter_var($data['debe_cambiar_password'] ?? false, FILTER_VALIDATE_BOOLEAN);
                 $usuario->debe_cambiar_password = $temporal;
                 if ($temporal) {

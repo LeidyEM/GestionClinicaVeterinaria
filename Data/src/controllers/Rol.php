@@ -9,7 +9,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Los roles son fijos (los asigna el sistema), por eso solo hay lectura.
+// Roles fijos, solo lectura
 class Rol {
 
     public function __construct(private ContainerInterface $container) {}

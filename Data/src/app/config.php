@@ -1,8 +1,7 @@
 <?php
 use Psr\Container\ContainerInterface;
 
-// Igual que en CitasMedicas: DB_PORT y DB_SSL permiten usar una base de datos en la nube
-// (Aiven, Azure...). En Docker Compose no hacen falta y se usan los valores por defecto.
+// DB_PORT y DB_SSL para una base en la nube (Aiven)
 $container->set('config_bd', function() {
     return (object) [
         'host' => $_ENV['DB_HOST'],
@@ -16,7 +15,7 @@ $container->set('config_bd', function() {
     ];
 });
 
-// Opciones de PDO para conectarse con TLS (las comparten conexion.php y eloquent.php)
+// Opciones de PDO para TLS
 $container->set('pdo_ssl_options', function(ContainerInterface $c) {
     $conf = $c->get('config_bd');
     if (!$conf->ssl) {

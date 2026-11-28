@@ -8,12 +8,12 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Los seis reportes del sistema. Cada uno llama a su procedimiento almacenado.
+// Reportes (procedimientos almacenados)
 class Reporte {
 
     public function __construct(private ContainerInterface $container) {}
 
-    // 1) Citas por período y estado (incluye el porcentaje de "No asistió")
+    // Citas por período y estado
     public function citasPeriodo(Request $request, Response $response, array $args): Response {
         $errors = [];
         $params = $request->getQueryParams();
@@ -53,7 +53,7 @@ class Reporte {
         ], 200);
     }
 
-    // 2) Servicios más solicitados e ingresos de cada uno
+    // Servicios más solicitados
     public function servicios(Request $request, Response $response, array $args): Response {
         $errors = [];
         $params = $request->getQueryParams();
@@ -85,7 +85,7 @@ class Reporte {
         ], 200);
     }
 
-    // 2b) Productos más vendidos (ventas entregadas + medicamentos entregados en citas)
+    // Productos más vendidos
     public function productos(Request $request, Response $response, array $args): Response {
         $errors = [];
         $params = $request->getQueryParams();
@@ -119,7 +119,7 @@ class Reporte {
         ], 200);
     }
 
-    // 3) Ingresos por mes (siempre devuelve los 12 meses, con 0 donde no hubo)
+    // Ingresos por mes (los 12 meses)
     public function ingresosMensuales(Request $request, Response $response, array $args): Response {
         $anio = filter_var($request->getQueryParams()['anio'] ?? date('Y'), FILTER_VALIDATE_INT);
         if ($anio === false || $anio < 2000 || $anio > 2100) {
@@ -151,7 +151,7 @@ class Reporte {
         ], 200);
     }
 
-    // 4) Citas por veterinario (carga de trabajo)
+    // Citas por veterinario
     public function citasVeterinario(Request $request, Response $response, array $args): Response {
         $errors = [];
         $params = $request->getQueryParams();
@@ -183,7 +183,7 @@ class Reporte {
         ], 200);
     }
 
-    // 5) Mascotas por especie
+    // Mascotas por especie
     public function mascotasEspecie(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
         $rows = $eloquent->connection()->select('CALL sp_reporte_mascotas_especie()');
