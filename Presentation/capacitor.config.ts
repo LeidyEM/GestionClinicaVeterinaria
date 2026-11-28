@@ -5,8 +5,7 @@ const config: CapacitorConfig = {
   appName: 'Ailumi Veterinaria',
   webDir: 'dist/clinica_veterinaria/browser',
   server: {
-    // Igual que CitasMedicas: la WebView sirve la app desde http://localhost (no https)
-    // para que las llamadas a la capa de negocio por HTTP no se bloqueen como "mixed content".
+    // La WebView usa http://localhost para que no se bloqueen las llamadas HTTP
     androidScheme: 'http',
     // Permite tráfico HTTP sin cifrar hacia la API (10.0.2.2 / IP de la red local)
     cleartext: true,

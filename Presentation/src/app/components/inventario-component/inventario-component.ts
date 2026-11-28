@@ -59,7 +59,7 @@ const CAMPOS_ENTRADA: CampoForm[] = [
     patron: /^[1-9]\d*$/, mensajePatron: 'Debe ser un número entero mayor que 0' },
 ];
 
-// Inventario de medicamentos: el administrador lo mantiene; recepción solo consulta existencias
+// Inventario: el admin edita, recepción consulta
 @Component({
   imports: [FormsModule, MatTableModule, MatIconModule, MatPaginatorModule, MatTooltipModule, ColonesPipe],
   selector: 'app-inventario-component',
@@ -124,12 +124,12 @@ export class InventarioComponent implements OnInit {
   }
 
   editar(m: MedicamentoModel) {
-    // "especies" viene como texto ("Perro, Gato"); el formulario usa los id
+    // El formulario usa los id de las especies
     this.ui.formulario('Editar medicamento', this.camposForm(), { ...m, especies: m.especie_ids ?? '' })
       .subscribe((d) => d && this.guardar(d, m.id));
   }
 
-  // Al tocar la miniatura se ve la imagen en grande (el mismo visor de las fotos de mascotas)
+  // Ver la imagen en grande
   verImagen(m: MedicamentoModel) {
     const url = urlImagen(m);
     if (!url) {
@@ -148,7 +148,7 @@ export class InventarioComponent implements OnInit {
     return campos(this.marcas(), this.categorias(), this.especies());
   }
 
-  // Llegó mercadería del proveedor: se suman unidades al stock
+  // Entrada de inventario
   entrada(m: MedicamentoModel) {
     this.ui.formulario(`Entrada de inventario: ${m.nombre} ${m.contenido}`, CAMPOS_ENTRADA).subscribe((d) => {
       if (!d) {
@@ -164,7 +164,7 @@ export class InventarioComponent implements OnInit {
     });
   }
 
-  // Si ya se recetó no se puede eliminar: se desactiva y deja de ofrecerse al atender
+  // Activar o desactivar
   cambiarEstado(m: MedicamentoModel) {
     const activo = !esActivo(m.activo);
     this.srv.actualizar(m.id!, { activo }).subscribe({

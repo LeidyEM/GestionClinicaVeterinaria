@@ -23,7 +23,7 @@ import { ColonesPipe } from '../../../shared/helpers/pipes/colones-pipe';
 import { FechaPipe } from '../../../shared/helpers/pipes/fecha-pipe';
 import { esActivo } from '../../../shared/helpers/utilidades';
 
-// Línea de la receta mientras se edita (el medicamento puede no estar elegido todavía)
+// Línea de la receta en edición
 interface LineaForm {
   medicamento_id: number | null;
   cantidad: number;
@@ -32,9 +32,7 @@ interface LineaForm {
   busqueda: string;              // lo que se escribe para buscar el medicamento
 }
 
-// El veterinario registra el diagnóstico/tratamiento, los servicios realizados y, si hace falta,
-// los medicamentos recetados. La cita queda "Atendida" y cada servicio y medicamento entregado
-// guarda el precio que tenía ese día.
+// Atención: observaciones, servicios, receta y remisión
 @Component({
   imports: [FormsModule, MatDialogModule, MatDividerModule, MatButtonModule, MatFormFieldModule, MatInputModule,
             MatIconModule, MatAutocompleteModule, MatTooltipModule, ColonesPipe, FechaPipe],
@@ -55,7 +53,7 @@ export class FrmAtender implements OnInit {
   readonly urlImagen = urlImagen;
   readonly textoPeso = textoPeso;
 
-  // Filtros para buscar medicamentos: categoría, especie y peso (por defecto, los de la mascota atendida)
+  // Filtros de la receta (por defecto, los de la mascota)
   readonly mascota = signal<MascotaModel | null>(null);
   readonly filtroCategoria = signal('');
   readonly filtroEspecie = signal('');
@@ -71,16 +69,14 @@ export class FrmAtender implements OnInit {
   readonly servicios = signal<ServicioModel[]>([]);
   readonly elegidos = signal<number[]>([]);
   readonly observaciones = signal<string>(this.data.cita.observaciones ?? '');
-  // Remisión opcional: el médico indica a qué especialidad debe ir la mascota.
-  // Después la recepción o el dueño agendan la cita con el especialista.
-  // Solo especialidades que hoy tienen al menos un veterinario activo (si no, nadie podría atender la remisión)
+  // Remisión: solo especialidades con veterinario activo
   readonly especialistas = signal<string[]>([]);
   readonly remitirA = signal<string>(this.data.cita.especialidad_remitida ?? '');
 
   // Receta (opcional)
   readonly medicamentos = signal<MedicamentoModel[]>([]);
   readonly receta = signal<LineaForm[]>([]);
-  // Unidades que esta cita ya había sacado del inventario: vuelven al guardar de nuevo
+  // Unidades que esta cita ya había entregado
   private readonly entregadoAntes = signal<Record<number, number>>({});
 
   readonly totalServicios = computed(() => this.servicios()
@@ -95,7 +91,7 @@ export class FrmAtender implements OnInit {
   readonly valido = computed(() => this.observaciones().trim().length >= 3 && this.recetaValida());
 
   ngOnInit(): void {
-    // La especie y el peso de la mascota quedan como filtro inicial de la receta
+    // Filtro inicial: especie y peso de la mascota
     this.srvMascota.obtener(this.data.cita.mascota_id).subscribe({
       next: (r) => {
         this.mascota.set(r.data);
@@ -109,7 +105,7 @@ export class FrmAtender implements OnInit {
     this.srvVeterinario.todos({ activo: true }).subscribe({
       next: (r) => {
         const conMedico = new Set(r.data.map((v) => v.especialidad).filter((e) => e && e !== MEDICINA_GENERAL));
-        // Una remisión ya guardada se sigue mostrando aunque ese especialista ya no esté activo
+        // Mantiene la remisión guardada
         if (this.remitirA()) {
           conMedico.add(this.remitirA());
         }
@@ -121,7 +117,7 @@ export class FrmAtender implements OnInit {
       next: (r) => this.medicamentos.update((lista) => this.unir(r.data, lista)),
       error: (e) => this.ui.error(e),
     });
-    // Si ya estaba atendida se cargan los servicios y la receta que tenía
+    // Si ya estaba atendida, carga lo anterior
     this.srvCita.obtener(this.data.cita.id).subscribe({
       next: (r) => {
         this.elegidos.set((r.data.servicios ?? []).map((s) => Number(s.servicio_id)));
@@ -138,7 +134,7 @@ export class FrmAtender implements OnInit {
         anteriores.filter((m) => esActivo(m.entregado))
           .forEach((m) => antes[Number(m.medicamento_id)] = Number(m.cantidad));
         this.entregadoAntes.set(antes);
-        // Un medicamento ya recetado que se desactivó después sigue apareciendo en la lista
+        // Incluye medicamentos ya desactivados
         this.medicamentos.update((lista) => this.unir(lista, anteriores.map((m) => ({
           id: Number(m.medicamento_id), nombre: m.medicamento, marca: m.marca, presentacion: m.presentacion,
           contenido: m.contenido, precio: m.precio_unitario ?? 0, stock: 0, stock_minimo: 0,
@@ -155,7 +151,7 @@ export class FrmAtender implements OnInit {
     this.receta.update((lista) => [...lista, { medicamento_id: null, cantidad: 1, dosis: '', entregado: true, busqueda: '' }]);
   }
 
-  // Medicamentos que cumplen los filtros y lo escrito en la línea i (máx. 40), sin los ya recetados
+  // Opciones de la línea i (máx. 40)
   opciones(i: number): MedicamentoModel[] {
     const palabras = this.receta()[i].busqueda.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const usados = new Set(this.receta().filter((_, j) => j !== i).map((l) => l.medicamento_id));
@@ -211,13 +207,13 @@ export class FrmAtender implements OnInit {
     return this.medicamentos().find((m) => m.id === id);
   }
 
-  // Unidades que se pueden entregar: el stock más lo que esta cita ya había sacado
+  // Stock + lo que ya había entregado esta cita
   disponible(id: number | null): number {
     const m = this.medicamento(id);
     return m ? Number(m.stock) + (this.entregadoAntes()[m.id!] ?? 0) : 0;
   }
 
-  // Mensaje de error de una línea de la receta ('' si está bien)
+  // Error de la línea (vacío si está bien)
   aviso(i: number): string {
     const l = this.receta()[i];
     if (l.medicamento_id === null) {

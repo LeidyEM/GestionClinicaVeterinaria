@@ -56,9 +56,9 @@ export class App {
     { label: 'Mi perfil', icon: 'account_circle', route: 'perfil', rol: [Admin, Recepcion, Veterinario, Cliente] },
   ];
 
-  // Solo las opciones del rol que inició sesión
+  // Opciones según el rol
   protected readonly menu = computed(() => {
-    // Con contraseña temporal no hay menú hasta que la cambie
+    // Sin menú hasta cambiar la contraseña temporal
     if (this.authService.usuario().debe_cambiar_password) {
       return [];
     }

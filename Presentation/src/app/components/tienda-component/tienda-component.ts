@@ -15,8 +15,7 @@ interface LineaCarrito {
   cantidad: number;
 }
 
-// Tienda en línea del cliente: encarga productos de venta libre y los retira y paga en la clínica.
-// Las unidades quedan apartadas; si no lo retira en DIAS_PARA_RETIRAR días hábiles, el pedido se cancela solo.
+// Tienda: el cliente aparta productos y los paga al retirar
 @Component({
   imports: [FormsModule, RouterLink, MatIconModule, ColonesPipe],
   selector: 'app-tienda-component',
@@ -38,17 +37,17 @@ export class TiendaComponent implements OnInit {
   readonly busqueda = signal('');
   readonly categoria = signal('');
   readonly especie = signal('');
-  // Mascota del cliente: filtra por su especie y su peso
+  // Filtro por mascota (especie y peso)
   readonly mascotas = signal<MascotaModel[]>([]);
   readonly mascotaId = signal('');
   readonly mascota = computed(() => this.mascotas().find((m) => String(m.id) === this.mascotaId()) ?? null);
-  // Producto abierto en el detalle
+  // Producto en detalle
   readonly detalle = signal<MedicamentoModel | null>(null);
   readonly carrito = signal<LineaCarrito[]>([]);
   readonly nota = signal('');
   readonly enviando = signal(false);
 
-  // Categorías y especies que tienen productos en la tienda
+  // Categorías y especies disponibles
   readonly categorias = computed(() => [...new Set(this.productos().map((p) => p.categoria ?? ''))].filter((c) => c).sort());
   readonly especies = computed(() => [...new Set(this.productos().flatMap((p) => (p.especies ?? '').split(', ')))]
     .filter((e) => e).sort());
@@ -66,7 +65,7 @@ export class TiendaComponent implements OnInit {
   readonly total = computed(() => this.carrito()
     .reduce((suma, l) => suma + l.cantidad * Number(l.producto.precio), 0));
   readonly unidades = computed(() => this.carrito().reduce((suma, l) => suma + l.cantidad, 0));
-  // Pedidos del cliente que esperan a que los retire (se muestran en el botón "Ver mis pedidos")
+  // Pedidos por retirar
   readonly porRetirar = computed(() => this.srv.lista.value()?.pagination?.total ?? 0);
 
   ngOnInit(): void {
@@ -107,7 +106,7 @@ export class TiendaComponent implements OnInit {
     return this.carrito().find((l) => l.producto.id === p.id)?.cantidad ?? 0;
   }
 
-  // Las condiciones del pedido se muestran una vez, al agregar el primer producto
+  // Aviso al agregar el primer producto
   private avisoAceptado = this.leerAviso();
 
   private leerAviso(): boolean {
@@ -130,12 +129,12 @@ export class TiendaComponent implements OnInit {
         try {
           sessionStorage.setItem('aviso_pedido', '1');
         } catch {
-          // sin almacenamiento: se volverá a mostrar la próxima vez, no pasa nada
+          // Sin sessionStorage: se volverá a mostrar
         }
       });
   }
 
-  // Suma o resta unidades sin pasar de las existencias
+  // Suma o resta sin pasar del stock
   cambiar(p: MedicamentoModel, delta: number) {
     if (delta > 0 && !this.carrito().length && !this.avisoAceptado) {
       this.mostrarAviso();

@@ -1,4 +1,4 @@
-// Los nombres coinciden con la tabla roles y con el claim "rol" del token JWT
+// Mismos nombres que la tabla roles
 export enum Roles {
     Admin = 'Administrador',
     Recepcion = 'Recepcionista',

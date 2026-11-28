@@ -66,7 +66,7 @@ export class ServicioComponent implements OnInit {
     this.ui.formulario('Editar servicio', CAMPOS, s).subscribe((d) => d && this.guardar(d, s.id));
   }
 
-  // Desactivar en lugar de eliminar cuando el servicio ya se cobró en citas
+  // Si ya se usó, mejor desactivarlo
   cambiarEstado(s: ServicioModel) {
     const activo = !esActivo(s.activo);
     this.srv.actualizar(s.id!, { activo }).subscribe({

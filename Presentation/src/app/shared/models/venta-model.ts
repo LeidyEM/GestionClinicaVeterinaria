@@ -1,5 +1,4 @@
-// Venta de productos sin cita: en mostrador (entregada al instante) o pedido en línea
-// (Pendiente hasta que el cliente lo retira y paga en la clínica).
+// Venta de mostrador o pedido en línea
 export const METODOS_PAGO = ['Efectivo', 'Tarjeta', 'SINPE Móvil'] as const;
 export type EstadoVenta = 'Pendiente' | 'Entregada' | 'Cancelada';
 
@@ -32,8 +31,7 @@ export interface VentaModel {
     detalles?: VentaDetalle[];
 }
 
-// Días hábiles que tiene el cliente para retirar un pedido en línea (igual que la capa de datos).
-// No cuentan domingos ni feriados en que la clínica cierra; vence a la hora de cierre.
+// Días hábiles para retirar (igual que la API)
 export const DIAS_PARA_RETIRAR = 3;
 
 export interface PedidoNuevo {

@@ -8,7 +8,7 @@ export class MascotaService extends CrudService<MascotaModel> {
         super('mascotas');
     }
 
-    // Foto de la mascota (multipart/form-data, campo "foto"): galería o cámara del celular
+    // Sube la foto
     public subirFoto(id: number, archivo: File) {
         const datos = new FormData();
         datos.append('foto', archivo);

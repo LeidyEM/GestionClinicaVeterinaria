@@ -22,9 +22,7 @@ interface LineaForm {
   busqueda: string;              // lo que se escribe para buscar el producto
 }
 
-// Venta en mostrador: el cliente llega solo a comprar (sin cita).
-// El cliente registrado es opcional y se busca por nombre o cédula; si no lo está, se puede anotar su nombre.
-// Los productos también se buscan escribiendo (nombre, marca o contenido), con foto, precio y existencias.
+// Venta en mostrador: buscar cliente (opcional) y productos
 @Component({
   imports: [FormsModule, MatAutocompleteModule, MatDialogModule, MatDividerModule, MatButtonModule, MatIconModule,
             MatTooltipModule, ColonesPipe],
@@ -66,7 +64,7 @@ export class FrmVenta implements OnInit {
       error: (e) => this.ui.error(e),
     });
 
-    // Busca en el servidor mientras se escribe (espera a que deje de teclear)
+    // Busca al dejar de escribir
     this.busquedaCliente.pipe(
       map((t) => t.trim()),
       debounceTime(300),
@@ -105,7 +103,7 @@ export class FrmVenta implements OnInit {
   }
 
   // ---- Productos ----
-  // Coincidencias para la línea i (máximo 30), sin los productos ya agregados en otras líneas
+  // Opciones de la línea i (máx. 30), sin repetir productos
   opciones(i: number): MedicamentoModel[] {
     const texto = this.lineas()[i].busqueda.trim().toLowerCase();
     const usados = new Set(this.lineas().filter((_, j) => j !== i).map((l) => l.medicamento_id));
@@ -123,7 +121,7 @@ export class FrmVenta implements OnInit {
     if (typeof texto !== 'string') {
       return;
     }
-    // Al escribir otra cosa se quita el producto elegido
+    // Al escribir se quita el producto elegido
     this.lineas.update((lista) => lista.map((l, j) => j === i ? { ...l, busqueda: texto, medicamento_id: null } : l));
   }
 
@@ -149,7 +147,7 @@ export class FrmVenta implements OnInit {
     this.lineas.update((lista) => lista.map((l, j) => j === i ? { ...l, cantidad } : l));
   }
 
-  // El cuadro de texto muestra el objeto elegido así (o el texto escrito)
+  // El cuadro queda vacío al elegir
   readonly mostrarNada = () => '';
 
   medicamento(id: number | null): MedicamentoModel | undefined {
@@ -160,7 +158,7 @@ export class FrmVenta implements OnInit {
     return l.cantidad * Number(this.medicamento(l.medicamento_id)?.precio ?? 0);
   }
 
-  // Mensaje de error de una línea ('' si está bien)
+  // Error de la línea (vacío si está bien)
   aviso(i: number): string {
     const l = this.lineas()[i];
     if (l.medicamento_id === null) {

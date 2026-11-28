@@ -1,14 +1,14 @@
-// Inventario de medicamentos (tabla medicamentos + marcas + categorías + especies)
+// Medicamentos
 export const PRESENTACIONES = ['Tableta', 'Tableta masticable', 'Cápsula', 'Jarabe', 'Suspensión oral',
     'Solución oral', 'Solución', 'Inyectable', 'Pipeta', 'Gotas', 'Crema', 'Pomada', 'Gel', 'Pasta', 'Polvo',
     'Spray', 'Shampoo', 'Collar', 'Implante'] as const;
 
-// Las imágenes del catálogo están en Presentation/public/imagenes (la base guarda la ruta relativa)
+// Imagen dentro de public/imagenes
 export function urlImagen(m: { imagen?: string | null }): string | null {
     return m.imagen ? `imagenes/${m.imagen}` : null;
 }
 
-// "Perros 10-20 kg", "hasta 8 kg", "desde 1 kg" o '' si sirve para cualquier peso
+// Texto del rango de peso
 export function textoPeso(m: { peso_min_kg?: number | string | null; peso_max_kg?: number | string | null }): string {
     const min = m.peso_min_kg === null || m.peso_min_kg === undefined ? null : Number(m.peso_min_kg);
     const max = m.peso_max_kg === null || m.peso_max_kg === undefined ? null : Number(m.peso_max_kg);
@@ -25,7 +25,7 @@ export function textoPeso(m: { peso_min_kg?: number | string | null; peso_max_kg
     return '';
 }
 
-// ¿Le sirve a una mascota de esa especie y ese peso?
+// ¿Sirve para esa especie y peso?
 export function sirvePara(m: MedicamentoModel, especie: string | null, peso: number | null): boolean {
     if (especie && !(m.especies ?? '').split(', ').includes(especie)) {
         return false;
@@ -73,7 +73,7 @@ export interface MarcaModel {
     nombre: string;
 }
 
-// Línea de la receta que el veterinario envía al atender
+// Línea de receta
 export interface LineaReceta {
     medicamento_id: number;
     cantidad: number;
@@ -81,7 +81,7 @@ export interface LineaReceta {
     entregado: boolean;            // true: se entrega y cobra en la clínica; false: se compra afuera
 }
 
-// Medicamento recetado en una cita (GET /citas/{id})
+// Medicamento recetado
 export interface CitaMedicamento {
     medicamento_id: number;
     medicamento: string;

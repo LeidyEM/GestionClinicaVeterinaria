@@ -6,7 +6,7 @@ import { Roles, TODOS } from './shared/models/roles';
 const { Admin, Recepcion, Veterinario } = Roles;
 
 export const routes: Routes = [
-    // Públicas (solo sin sesión; con sesión, loginGuard manda a /home)
+    // Públicas (solo sin sesión)
     { path: '', pathMatch: 'full', canActivate: [loginGuard],
         loadComponent: () => import('./components/inicio-publico-component/inicio-publico-component').then(m => m.InicioPublicoComponent) },
     { path: 'login', canActivate: [loginGuard],
@@ -14,7 +14,7 @@ export const routes: Routes = [
     { path: 'registro', canActivate: [loginGuard],
         loadComponent: () => import('./components/registro-component/registro-component').then(m => m.RegistroComponent) },
 
-    // Contraseña temporal: el cliente debe cambiarla antes de usar el sistema
+    // Cambio de contraseña temporal
     { path: 'cambiar-password', canActivate: [authGuard], data: { role: TODOS },
         loadComponent: () => import('./components/cambiar-password-component/cambiar-password-component').then(m => m.CambiarPasswordComponent) },
 

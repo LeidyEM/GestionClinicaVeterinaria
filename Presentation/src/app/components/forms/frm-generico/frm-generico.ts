@@ -9,8 +9,7 @@ import { CampoForm } from '../../../shared/models/interfaces';
 
 const TEXTO = ['text', 'email', 'password', 'textarea'];
 
-// Formulario reutilizable (signal forms): recibe la lista de campos y arma
-// los controles y validaciones. Lo usan personal, servicios, dueños, mascotas, etc.
+// Formulario genérico a partir de una lista de campos
 @Component({
   imports: [MatDialogModule, MatDividerModule, MatButtonModule,
             MatFormFieldModule, MatInputModule, FormRoot, FormField],
@@ -81,7 +80,7 @@ export class FrmGenerico {
           valores[c.nombre] = actual ? String(actual).slice(0, 5) : '';
           break;
         case 'casillas':
-          // Puede venir como lista o como texto "1,2" (lo que devuelve la API)
+          // Lista o texto "1,2"
           valores[c.nombre] = (Array.isArray(actual) ? actual : String(actual ?? '').split(','))
             .map((v: any) => String(v).trim()).filter((v: string) => v !== '');
           break;
@@ -92,7 +91,7 @@ export class FrmGenerico {
     return valores;
   }
 
-  // Casillas: ¿está marcada la opción? / marca o desmarca
+  // Casillas
   marcado(nombre: string, valor: string | number): boolean {
     return (this.modelo()[nombre] ?? []).includes(String(valor));
   }
@@ -105,7 +104,7 @@ export class FrmGenerico {
     });
   }
 
-  // Convierte los valores al tipo que espera la API
+  // Convierte los valores para la API
   private salida(): Record<string, any> {
     const modelo = this.modelo();
     const salida: Record<string, any> = {};
@@ -123,7 +122,7 @@ export class FrmGenerico {
       if (valor === '' && !c.requerido) {
         valor = null;
       }
-      // Al crear no se envían los opcionales vacíos
+      // Al crear se omiten los vacíos
       if (valor === null && !this.editando) {
         continue;
       }

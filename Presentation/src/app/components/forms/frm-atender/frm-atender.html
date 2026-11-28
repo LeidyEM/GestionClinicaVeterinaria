@@ -26,7 +26,7 @@
     </div>
 
     <h3 class="subtitulo">Receta (opcional)</h3>
-    <!-- Filtros para encontrar el medicamento: por defecto, la especie y el peso de la mascota -->
+    <!-- Filtros (por defecto, especie y peso de la mascota) -->
     <div class="filtros-receta">
         <select class="campo" [ngModel]="filtroCategoria()" (ngModelChange)="filtroCategoria.set($event)" aria-label="Categoría">
             <option value="">Todas las categorías</option>
@@ -112,7 +112,7 @@
                     Se entrega aquí
                 </label>
             </div>
-            <!-- La dosis puede ser larga: área de texto que muestra todo lo escrito -->
+            <!-- Área de texto para dosis largas -->
             <textarea class="campo dosis" rows="2" maxlength="255" aria-label="Dosis"
                       placeholder="Dosis: 1 tableta cada 12 horas por 5 días"
                       [ngModel]="l.dosis" (ngModelChange)="cambiar(i, 'dosis', $event)"></textarea>

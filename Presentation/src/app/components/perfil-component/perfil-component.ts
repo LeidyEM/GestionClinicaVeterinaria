@@ -16,7 +16,7 @@ interface CambioPassword {
   confirmar: string;
 }
 
-// Datos del dueño que el propio cliente puede actualizar
+// Datos que el cliente puede editar
 const CAMPOS_MIS_DATOS: CampoForm[] = [
   { nombre: 'nombre_completo', etiqueta: 'Nombre completo', tipo: 'text', requerido: true, max: 150 },
   { nombre: 'telefono', etiqueta: 'Teléfono', tipo: 'text', patron: /^[2-9][0-9]{3}-[0-9]{4}$/, mensajePatron: 'Formato ####-####' },

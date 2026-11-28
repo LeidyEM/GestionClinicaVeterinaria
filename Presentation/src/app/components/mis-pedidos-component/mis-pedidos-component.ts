@@ -12,8 +12,7 @@ import { ColonesPipe } from '../../shared/helpers/pipes/colones-pipe';
 import { FechaPipe } from '../../shared/helpers/pipes/fecha-pipe';
 import { DetalleVenta } from '../forms/detalle-venta/detalle-venta';
 
-// Pedidos en línea y compras en la clínica del cliente, con su estado.
-// La capa de negocio solo le devuelve los suyos.
+// Compras y pedidos del cliente
 @Component({
   imports: [FormsModule, RouterLink, MatIconModule, MatPaginatorModule, MatTooltipModule, ColonesPipe, FechaPipe],
   selector: 'app-mis-pedidos-component',

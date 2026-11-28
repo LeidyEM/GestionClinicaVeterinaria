@@ -90,7 +90,7 @@ export class PersonalComponent implements OnInit {
     });
   }
 
-  // Activa o desactiva la cuenta de usuario (si se desactiva, no puede iniciar sesión)
+  // Activar o desactivar el usuario
   cambiarEstado(item: PersonalModel) {
     const activo = !esActivo(item.activo);
     this.srvUsuario.actualizar(item.usuario_id!, { activo }).subscribe({

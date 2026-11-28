@@ -5,12 +5,11 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-// Tamaño del recuadro de vista previa (px) y de la foto que se guarda
+// Tamaños en px
 const VISOR = 280;
 const SALIDA = 600;
 
-// Antes de subir la foto, el usuario la acomoda: arrastrar para mover, zoom y girar.
-// Se recorta en un cuadrado con <canvas> y se devuelve como Blob JPEG (más liviano que la original).
+// Editor de la foto: mover, zoom y girar; se guarda como JPEG cuadrado
 @Component({
   imports: [MatDialogModule, MatDividerModule, MatButtonModule, MatIconModule, MatTooltipModule],
   selector: 'app-frm-foto-mascota',
@@ -34,7 +33,7 @@ export class FrmFotoMascota implements OnInit, OnDestroy {
   private imagen: HTMLImageElement | null = null;
   private arrastre: { px: number; py: number; x: number; y: number } | null = null;
 
-  // Escala para que la imagen cubra el recuadro sin dejar espacios vacíos
+  // Escala mínima para cubrir el recuadro
   private readonly escalaBase = computed(() =>
     this.ancho() && this.alto() ? Math.max(VISOR / this.ancho(), VISOR / this.alto()) : 1);
   readonly anchoVisible = computed(() => this.ancho() * this.escalaBase() * this.zoom());
@@ -83,7 +82,7 @@ export class FrmFotoMascota implements OnInit, OnDestroy {
     this.arrastre = null;
   }
 
-  // Con las flechas del teclado también se puede mover
+  // También con las flechas
   teclado(e: KeyboardEvent) {
     const paso = e.shiftKey ? 20 : 5;
     const movs: Record<string, [number, number]> = {
@@ -96,7 +95,7 @@ export class FrmFotoMascota implements OnInit, OnDestroy {
     }
   }
 
-  // No deja que quede espacio vacío dentro del recuadro
+  // Sin espacios vacíos
   private mover(x: number, y: number) {
     const maxX = Math.max(0, (this.anchoVisible() - VISOR) / 2);
     const maxY = Math.max(0, (this.altoVisible() - VISOR) / 2);
@@ -121,7 +120,7 @@ export class FrmFotoMascota implements OnInit, OnDestroy {
     this.y.set(0);
   }
 
-  // Gira 90° dibujando la imagen girada en un canvas
+  // Gira 90°
   girar() {
     const img = this.imagen;
     if (!img) {
@@ -137,7 +136,7 @@ export class FrmFotoMascota implements OnInit, OnDestroy {
     this.cargar(canvas.toDataURL('image/jpeg', 0.92));
   }
 
-  // ---------- Guardar: recorta lo que se ve en el recuadro
+  // Guardar: recorta lo visible
   guardar() {
     const img = this.imagen;
     if (!img) {

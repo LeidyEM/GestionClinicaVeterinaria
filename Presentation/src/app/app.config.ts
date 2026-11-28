@@ -10,10 +10,9 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(withInterceptors([jwtInterceptor, refreshInterceptor])),
-    // anchorScrolling: los enlaces del encabezado público bajan a cada sección (#quienes-somos, #contacto…)
+    // Para bajar a las secciones del inicio (#contacto…)
     provideRouter(routes, withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' })),
-    // El espacio de ayuda/error debajo de cada campo crece solo cuando hay un mensaje,
-    // así el mensaje queda pegado a su campo y la separación entre campos la da el formulario.
+    // El espacio del mensaje solo crece si hay uno
     { provide: MAT_FORM_FIELD_DEFAULT_OPTIONS, useValue: { subscriptSizing: 'dynamic' } },
   ]
 };

@@ -93,7 +93,7 @@ export class VeterinarioComponent implements OnInit {
     });
   }
 
-  // Activa o desactiva la cuenta de usuario (si se desactiva, no puede iniciar sesión)
+  // Activar o desactivar el usuario
   cambiarEstado(item: VeterinarioModel) {
     const activo = !esActivo(item.activo);
     this.srvUsuario.actualizar(item.usuario_id!, { activo }).subscribe({
@@ -105,7 +105,7 @@ export class VeterinarioComponent implements OnInit {
     });
   }
 
-  // Horario semanal y ausencias (vacaciones, incapacidades) del veterinario
+  // Horario y ausencias
   agenda(item: VeterinarioModel) {
     this.dialog.open(FrmAgendaVeterinario, {
       width: '95vw',

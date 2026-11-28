@@ -108,7 +108,7 @@
         </div>
     }
 
-    <!-- Accesos rápidos (tarjetas del proyecto original) -->
+    <!-- Accesos rápidos -->
     <section class="tarjetas mt-4">
         @for (a of accesos(); track a.titulo) {
             <div class="card-inicio" (click)="ir(a.ruta)">

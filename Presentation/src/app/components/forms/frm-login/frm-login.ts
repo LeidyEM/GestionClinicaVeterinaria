@@ -50,7 +50,7 @@ export class FrmLogin {
         this.cargando.set(false);
         if (res === true) {
           this.dialogRef.close(true);
-          // Con contraseña temporal primero debe cambiarla
+          // Si es temporal, primero la cambia
           this.router.navigate([this.srvAuth.usuario().debe_cambiar_password ? '/cambiar-password' : '/home']);
         } else if (res === 0) {
           this.mostrarError.set('No hay conexión con el servidor.');

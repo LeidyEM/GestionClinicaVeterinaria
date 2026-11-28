@@ -16,9 +16,7 @@ import { FechaPipe } from '../../shared/helpers/pipes/fecha-pipe';
 import { FrmVenta } from '../forms/frm-venta/frm-venta';
 import { DetalleVenta } from '../forms/detalle-venta/detalle-venta';
 
-// Ventas sin cita: en mostrador (el cliente llega solo a comprar) y pedidos en línea que el
-// cliente retira y paga aquí. Recepción entrega o cancela pedidos pendientes; solo el
-// administrador anula una venta ya entregada. Cancelar o anular devuelve las unidades al inventario.
+// Ventas de mostrador y pedidos en línea
 const CAMPOS_ENTREGA: CampoForm[] = [
   { nombre: 'metodo_pago', etiqueta: '¿Cómo pagó el cliente?', tipo: 'select', requerido: true,
     opciones: METODOS_PAGO.map((m) => ({ valor: m, texto: m })), porDefecto: 'Efectivo' },
@@ -48,18 +46,18 @@ export class VentasComponent implements OnInit {
     this.buscar();
   }
 
-  // Atajo: los pedidos en línea que esperan a que el cliente los retire
+  // Pedidos por retirar
   verPendientes() {
     this.filtro = { desde: '', hasta: '', estado: 'Pendiente', origen: 'En línea' };
     this.buscar();
   }
 
-  // Recepción cancela pedidos pendientes; una venta entregada solo la anula el administrador
+  // Recepción cancela pendientes; el admin anula entregadas
   puedeCancelar(v: VentaModel): boolean {
     return v.estado === 'Pendiente' || (v.estado === 'Entregada' && this.puedeAnular());
   }
 
-  // El cliente llegó por su pedido en línea: se registra cómo pagó y se entrega
+  // Entregar pedido
   entregar(v: VentaModel) {
     this.ui.formulario(`Entregar pedido #${v.id} (${v.cliente ?? 'cliente'})`, CAMPOS_ENTREGA).subscribe((d) => {
       if (!d) {

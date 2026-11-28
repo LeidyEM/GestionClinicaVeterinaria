@@ -6,8 +6,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Credenciales } from '../../../shared/models/interfaces';
 import { CLINICA } from '../../../shared/models/clinica';
 
-// Muestra una sola vez el usuario y la contraseña temporal que generó el sistema,
-// para copiarlos o imprimirlos y entregárselos al cliente
+// Usuario y contraseña temporal para entregar al cliente
 @Component({
   imports: [MatDialogModule, MatButtonModule, MatIconModule, MatTooltipModule],
   selector: 'app-dialogo-credenciales',
@@ -31,7 +30,7 @@ export class DialogoCredenciales {
     navigator.clipboard?.writeText(this.texto).then(() => this.copiado.set(true));
   }
 
-  // Imprime solo una tarjeta con los datos, no la página completa
+  // Imprime solo la tarjeta
   imprimir() {
     const c = this.data.credenciales;
     const ventana = window.open('', '_blank', 'width=480,height=560');

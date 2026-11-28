@@ -12,8 +12,7 @@ import { urlImagen } from '../../shared/models/medicamento-model';
 const MESES = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio',
   'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
-// Reportes del administrador: los datos salen de procedimientos almacenados de la capa de datos.
-// Las barras se dibujan con CSS (ancho proporcional al valor máximo), como en el proyecto original.
+// Reportes del administrador (barras con CSS)
 @Component({
   imports: [FormsModule, MatIconModule, MatTabsModule, MatTooltipModule, ColonesPipe],
   selector: 'app-reporte-component',
@@ -27,7 +26,7 @@ export class ReporteComponent implements OnInit {
   readonly meses = MESES;
   readonly clinica = CLINICA;
 
-  // Impresión: se imprime la pestaña abierta, con el rango que realmente se consultó
+  // Imprime la pestaña abierta
   readonly titulos = ['Citas por período', 'Servicios más solicitados', 'Productos más vendidos',
     'Citas por veterinario', 'Ingresos mensuales', 'Mascotas por especie'];
   readonly urlImagen = urlImagen;
@@ -70,8 +69,7 @@ export class ReporteComponent implements OnInit {
     });
   }
 
-  // Reportes que dependen del rango de fechas
-  // Vuelve a los filtros iniciales (año actual, por mes) y recarga los reportes
+  // Reportes por rango de fechas
   limpiar() {
     this.filtro = {
       desde: `${this.anioActual}-01-01`,
@@ -139,7 +137,7 @@ export class ReporteComponent implements OnInit {
 
   imprimir() {
     this.fechaImpresion.set(new Date().toLocaleString('es-CR', { dateStyle: 'long', timeStyle: 'short' }));
-    // Se espera a que Angular pinte la fecha antes de abrir la ventana de impresión
+    // Espera a que se pinte la fecha
     setTimeout(() => window.print());
   }
 

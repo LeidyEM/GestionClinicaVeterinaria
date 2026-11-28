@@ -45,7 +45,7 @@
     background: transparent;
 }
 
-/* Menú lateral blanco translúcido, como el <nav> del proyecto original */
+/* Menú lateral blanco translúcido */
 .sidenav {
     width: 230px;
     background: rgba(255, 255, 255, 0.95);

@@ -1,5 +1,4 @@
-// Datos públicos de la clínica: se usan en la página de inicio, el encabezado y el pie de página.
-// Teléfonos, correo y redes son de ejemplo: cámbielos por los reales.
+// Datos de la clínica (de ejemplo)
 export const CLINICA = {
   nombre: 'Ailumi',
   subtitulo: 'Clínica Veterinaria',
@@ -22,7 +21,7 @@ export const CLINICA = {
   anio: 2026,
 } as const;
 
-// Secciones de la página de inicio (el encabezado las enlaza con #fragmento)
+// Secciones del inicio
 export const SECCIONES = [
   { id: 'quienes-somos', texto: 'Quiénes somos' },
   { id: 'servicios', texto: 'Servicios' },

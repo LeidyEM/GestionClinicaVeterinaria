@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CLINICA } from '../../shared/models/clinica';
 
-// Página pública de la clínica: solo se ve antes de iniciar sesión (loginGuard manda a /home si ya hay sesión)
+// Página pública (sin sesión)
 @Component({
   imports: [RouterLink, MatIconModule],
   selector: 'app-inicio-publico-component',

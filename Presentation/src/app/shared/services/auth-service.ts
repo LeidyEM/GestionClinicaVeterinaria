@@ -18,7 +18,7 @@ export class AuthService {
     private readonly srvTokens = inject(TokenService);
     private readonly router = inject(Router);
 
-    // Usuario actual como signal: el menú y las pantallas reaccionan al iniciar o cerrar sesión
+    // Usuario actual
     public readonly usuario = signal<User>(this.srvTokens.usuario());
     public readonly sesionActiva = computed(() => this.usuario().id > 0);
     public readonly rol = computed(() => this.usuario().rol);
@@ -27,13 +27,13 @@ export class AuthService {
     private refrescando = false;
 
     constructor() {
-        // Al recargar la página con una sesión vigente se vuelve a programar el cierre
+        // Reprograma el cierre al recargar
         if (this.isLoggedIn()) {
             this.programarCierre();
         }
     }
 
-    // Devuelve true si inició sesión, o el código HTTP del error (401, 429, 0…)
+    // true o el código de error
     public login(datos: LoginForm): Observable<true | number> {
         return this.http.post<IToken>(`${servidor}/login`, datos).pipe(
             tap((respuesta) => this.doLogin(respuesta)),
@@ -47,7 +47,7 @@ export class AuthService {
         return this.http.post<any>(`${servidor}/register`, datos);
     }
 
-    // Si tenía la contraseña temporal, la capa de negocio devuelve una sesión nueva ya sin esa marca
+    // Si era temporal llega una sesión nueva
     public cambiarPassword(datos: { password_actual: string; password_nueva: string }) {
         return this.http.put<{ message: string; sesion?: IToken }>(`${servidor}/password`, datos).pipe(
             tap((respuesta) => {
@@ -71,7 +71,7 @@ export class AuthService {
         return roles.includes(this.usuario().rol);
     }
 
-    // Avisa a la capa de negocio (borra el token de refresco) y limpia la sesión local
+    // Cierra la sesión en la API y en el navegador
     public logout(): void {
         const id = this.usuario().id;
         if (this.isLoggedIn() && id > 0) {
@@ -80,8 +80,7 @@ export class AuthService {
         this.doLogOut();
     }
 
-    // Igual que refreshSession de CitasMedicas: si al token le queda poco, se pide uno nuevo
-    // con el token de refresco. Lo llama el refreshInterceptor después de cada petición.
+    // Renueva el token si le queda poco
     public refreshSession(): Observable<boolean> {
         const id = this.usuario().id;
         if (this.refrescando || !this.isLoggedIn() || this.srvTokens.tiempoRestante() > MARGEN_REFRESCO || id <= 0) {
@@ -116,11 +115,11 @@ export class AuthService {
         this.router.navigate(['/login']);
     }
 
-    // Cierra la sesión cuando vence el token (si antes no se renovó)
+    // Cierra la sesión al vencer
     private programarCierre(): void {
         clearTimeout(this.timerExp);
         const ms = Math.max(this.srvTokens.tiempoRestante() * 1000 - 1000, 0);
-        // setTimeout aunque sea 0 para no hacer peticiones mientras se construye el servicio
+        // setTimeout para no pedir nada al construir
         this.timerExp = setTimeout(() => this.logout(), ms);
     }
 }

@@ -29,8 +29,7 @@ const CAMPOS_AUSENCIA: CampoForm[] = [
     patron: /^.{3,}$/, mensajePatron: 'Mínimo 3 caracteres', ayuda: 'Vacaciones, incapacidad, capacitación…' },
 ];
 
-// Horario semanal y ausencias de un veterinario.
-// Ese horario es el que usa la capa de negocio para calcular las horas disponibles.
+// Horario semanal y ausencias del veterinario
 @Component({
   imports: [MatDialogModule, MatDividerModule, MatButtonModule, MatIconModule, MatTabsModule, MatTooltipModule, FechaPipe],
   selector: 'app-frm-agenda-veterinario',
@@ -71,7 +70,7 @@ export class FrmAgendaVeterinario implements OnInit {
     });
   }
 
-  // Lunes a viernes 08:00–12:00 y 13:00–17:00 (el almuerzo queda libre); sábado 08:00–12:00
+  // Horario típico: L-V 8-12 y 13-17
   horarioBase() {
     this.ui.confirmar('Se agregará el horario base: lunes a viernes 08:00–12:00 y 13:00–17:00, sábado 08:00–12:00.')
       .subscribe((ok) => {

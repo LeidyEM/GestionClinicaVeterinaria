@@ -28,7 +28,7 @@ export interface CitaModel {
     medicamentos?: CitaMedicamento[];   // receta del veterinario
 }
 
-// Datos para agendar con el especialista a partir de una remisión
+// Datos de la remisión
 export interface Remision {
     cita_origen_id: number;
     especialidad: string;

@@ -20,8 +20,7 @@ import { FrmCita } from '../forms/frm-cita/frm-cita';
 import { FrmAtender } from '../forms/frm-atender/frm-atender';
 import { DetalleCita } from '../forms/detalle-cita/detalle-cita';
 
-// Una sola pantalla de citas para todos los roles; la capa de negocio filtra:
-// el veterinario solo recibe su agenda y el cliente solo las citas de sus mascotas.
+// Citas de todos los roles (la API filtra según el rol)
 @Component({
   imports: [FormsModule, MatTableModule, MatIconModule, MatPaginatorModule, MatTooltipModule, FechaPipe, ColonesPipe],
   selector: 'app-citas-component',
@@ -90,7 +89,7 @@ export class CitasComponent implements OnInit {
     this.buscar();
   }
 
-  // Atendidas, canceladas y "no asistió" casi siempre son pasadas: se quita "desde" para que aparezcan
+  // Esos estados suelen ser pasados: se quita "desde"
   cambiarEstado(estado: string) {
     this.filtro.estado = estado;
     if (estado && estado !== 'Programada' && this.filtro.desde === fechaLocal()) {
@@ -100,7 +99,7 @@ export class CitasComponent implements OnInit {
     this.buscar();
   }
 
-  // Mismo filtro (estado, veterinario) pero sin la fecha "desde"
+  // Mismo filtro sin "desde"
   incluirPasadas() {
     this.filtro.desde = '';
     this.filtro.orden = 'desc';
@@ -133,7 +132,7 @@ export class CitasComponent implements OnInit {
         'Cita reprogramada'));
   }
 
-  // Solo se ofrecen los veterinarios que tienen libre esa misma hora
+  // Solo veterinarios libres a esa hora
   reasignar(c: CitaModel) {
     const [fecha, hora] = c.fecha_hora.split(' ');
     this.srv.disponibilidad({ fecha }).subscribe({
@@ -164,7 +163,7 @@ export class CitasComponent implements OnInit {
       .subscribe((ok) => ok && this.ejecutar(this.srv.noAsistio(c.id), 'Cita marcada como "No asistió"'));
   }
 
-  // Remisión: agendar la cita con el especialista que indicó el médico
+  // Agendar con el especialista de la remisión
   readonly puedeAgendarRemision = computed(() => this.esPersonal() || this.esCliente());
 
   agendarEspecialista(c: CitaModel) {

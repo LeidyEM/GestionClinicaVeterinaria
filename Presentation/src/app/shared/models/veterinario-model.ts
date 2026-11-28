@@ -29,8 +29,7 @@ export interface AusenciaModel {
 
 export const DIAS = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 
-// Misma lista que Business/src/Services/Especialidades.php.
-// "Medicina General" es la que se asigna cuando se elige "cualquier veterinario".
+// Igual que Especialidades.php
 export const MEDICINA_GENERAL = 'Medicina General';
 export const ESPECIALIDADES = [
     MEDICINA_GENERAL, 'Cirugía', 'Dermatología', 'Cardiología',

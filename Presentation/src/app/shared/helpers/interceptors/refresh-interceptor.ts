@@ -3,11 +3,10 @@ import { inject } from '@angular/core';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../services/auth-service';
 
-// Igual que en CitasMedicas: después de cada petición revisa la sesión.
-// Si el token ya venció se cierra la sesión; si está por vencer se renueva con el token de refresco.
+// Renueva o cierra la sesión después de cada petición
 export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
   const srvAuth = inject(AuthService);
-  // Las rutas de sesión no disparan otra renovación (evita ciclos)
+  // Evita ciclos en /auth
   const esAuth = req.url.includes('/auth/');
 
   return next(req).pipe(

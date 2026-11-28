@@ -38,7 +38,7 @@ export class MascotaComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
 
   readonly esCliente = computed(() => this.srvAuth.rol() === Roles.Cliente);
-  // Personal y clientes registran mascotas; el veterinario solo consulta
+  // El veterinario solo consulta
   readonly puedeEditar = computed(() => this.esCliente() || this.srvAuth.tieneRol(...PERSONAL));
   readonly columnas = computed(() => this.esCliente()
     ? ['foto', 'nombre', 'especie', 'raza', 'sexo', 'fecha_nacimiento', 'botonera']
@@ -62,7 +62,7 @@ export class MascotaComponent implements OnInit {
   readonly total = computed(() => this.srv.lista.value()?.pagination?.total ?? 0);
 
   ngOnInit(): void {
-    // Desde Dueños se llega con ?dueno_id=…
+    // Desde Dueños llega ?dueno_id
     this.filtro.dueno_id = this.route.snapshot.queryParamMap.get('dueno_id') ?? '';
     this.srvRaza.todos().subscribe({ next: (r) => this.razas.set(r.data) });
     if (!this.esCliente()) {
@@ -86,22 +86,22 @@ export class MascotaComponent implements OnInit {
     this.buscar();
   }
 
-  // La foto nueva se guarda con el mismo nombre (id.jpg): ?v= evita que el navegador muestre la vieja
+  // ?v= evita la foto vieja en caché
   private readonly versionFoto = signal(Date.now());
 
-  // true dentro de la app de Android (Capacitor): se ofrece tomar la foto con la cámara
+  // En la app Android se puede usar la cámara
   readonly esMovil = !!(window as any).Capacitor?.isNativePlatform?.();
 
   foto(m: MascotaModel): string {
     return m.foto ? `${environment.archivos}${m.foto}?v=${this.versionFoto()}` : 'imagenes/mascota.jpg';
   }
 
-  // Los selects de dueño y raza se llenan con los datos cargados
+  // Opciones de dueño y raza
   private campos(): CampoForm[] {
     const campos: CampoForm[] = [];
     if (!this.esCliente()) {
       campos.push({ nombre: 'dueno_id', etiqueta: 'Dueño', tipo: 'select', requerido: true, numerico: true,
-        // Si se llegó desde Dueños, el dueño queda preseleccionado
+        // Dueño preseleccionado
         porDefecto: this.filtro.dueno_id || undefined,
         opciones: this.duenos().map((d) => ({ valor: d.id!, texto: `${d.nombre_completo} (${d.cedula})` })) });
     }
@@ -141,7 +141,7 @@ export class MascotaComponent implements OnInit {
     });
   }
 
-  // Galería o cámara: antes de subirla se abre el editor para acomodarla (mover, zoom, girar)
+  // Galería o cámara, luego el editor
   subirFoto(m: MascotaModel, evento: Event) {
     const input = evento.target as HTMLInputElement;
     const archivo = input.files?.[0];
@@ -171,7 +171,7 @@ export class MascotaComponent implements OnInit {
     });
   }
 
-  // Al tocar la miniatura se ve la foto en grande
+  // Ver la foto en grande
   verFoto(m: MascotaModel) {
     if (!m.foto) {
       return;

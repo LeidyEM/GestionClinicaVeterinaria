@@ -9,12 +9,12 @@ export class MedicamentoService extends CrudService<MedicamentoModel> {
         super('medicamentos');
     }
 
-    // Catálogo completo sin paginar (la venta y la receta necesitan todos los productos, no solo 100)
+    // Catálogo completo, sin paginar
     public catalogo(params: Parametros = {}) {
         return this.http.get<RespuestaLista<MedicamentoModel>>(this.url, { params: limpiar(params) });
     }
 
-    // Entrada de inventario: suma unidades al stock
+    // Entrada de inventario
     public entrada(id: number, cantidad: number) {
         return this.http.put<Respuesta<MedicamentoModel>>(`${this.url}/${id}/entrada`, { cantidad });
     }

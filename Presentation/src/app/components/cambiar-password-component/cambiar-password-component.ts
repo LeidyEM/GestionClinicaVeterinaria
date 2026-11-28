@@ -14,8 +14,7 @@ interface CambioTemporal {
   confirmar: string;
 }
 
-// Primera vez que entra con la contraseña temporal que le dio la clínica: debe poner la suya.
-// Hasta que la cambie no tiene menú y el authGuard lo regresa aquí (la capa de negocio también lo bloquea).
+// Cambio obligatorio de la contraseña temporal
 @Component({
   imports: [MatFormFieldModule, MatInputModule, MatIconModule, MatButtonModule, FormRoot, FormField],
   selector: 'app-cambiar-password-component',

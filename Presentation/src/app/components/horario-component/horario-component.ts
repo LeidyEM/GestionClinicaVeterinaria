@@ -14,7 +14,7 @@ const OPCIONES_DIAS = [1, 2, 3, 4, 5, 6].map((d) => ({ valor: d, texto: DIAS[d] 
 
 const HORA = /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/;
 
-// Cada día puede tener varios bloques (ej. 08:00–12:00 y 13:00–17:00; el almuerzo queda fuera)
+// Un día puede tener varios bloques
 const CAMPOS: CampoForm[] = [
   { nombre: 'dia_semana', etiqueta: 'Día', tipo: 'select', requerido: true, numerico: true, opciones: OPCIONES_DIAS },
   { nombre: 'hora_inicio', etiqueta: 'Hora de inicio', tipo: 'time', requerido: true, patron: HORA, ayuda: 'Bloques de 30 minutos' },

@@ -3,8 +3,7 @@ import { JwtHelperService } from '@auth0/angular-jwt';
 import { IToken } from '../models/interfaces';
 import { User } from '../models/User';
 
-// Guarda el token de acceso, el token de refresco y los datos del usuario en el localStorage
-// (mismos nombres que el TokenService de CitasMedicas: JWT_TOKEN y REFRESH_TOKEN)
+// Tokens y usuario en localStorage
 @Injectable({ providedIn: 'root' })
 export class TokenService {
 
@@ -49,13 +48,13 @@ export class TokenService {
         }
     }
 
-    // Segundos que le quedan al token de acceso (0 si no hay o ya venció)
+    // Segundos restantes del token
     public tiempoRestante(): number {
         const exp = Number(this.decodeToken()?.exp ?? 0);
         return Math.max(exp - Date.now() / 1000, 0);
     }
 
-    // Usuario guardado al iniciar sesión (o uno vacío si no hay sesión válida)
+    // Usuario de la sesión (vacío si no hay)
     public usuario(): User {
         if (this.expirado()) {
             return new User();

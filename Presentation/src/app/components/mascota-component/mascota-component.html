@@ -71,7 +71,7 @@
                             @if (puedeEditar()) {
                                 <button class="btn-icono btn-editar" matTooltip="Editar" (click)="editar(m)"><mat-icon>edit</mat-icon></button>
                                 @if (esMovil) {
-                                    <!-- En la app Android: capture abre la cámara del teléfono (uso de hardware) -->
+                                    <!-- En Android, capture abre la cámara -->
                                     <label class="btn-icono btn-extra" matTooltip="Tomar foto con la cámara">
                                         <mat-icon>photo_camera</mat-icon>
                                         <input type="file" accept="image/*" capture="environment" hidden (change)="subirFoto(m, $event)">

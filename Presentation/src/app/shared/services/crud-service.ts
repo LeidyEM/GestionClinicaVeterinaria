@@ -14,8 +14,7 @@ export function limpiar(params: Parametros = {}): Record<string, string | number
     return resultado;
 }
 
-// Servicio base: cada entidad lo extiende indicando su recurso de la API (ej. 'duenos').
-// La lista paginada usa httpResource, igual que MedicoService del proyecto de clase.
+// Servicio base con lista paginada (httpResource)
 export class CrudService<T> {
     protected readonly http = inject(HttpClient);
     protected readonly url: string;
@@ -37,7 +36,7 @@ export class CrudService<T> {
         this.url = `${environment.servidor}/${recurso}`;
     }
 
-    // Cambia los filtros o la página: httpResource vuelve a consultar solo
+    // Cambia filtros o página
     public filtrar(params: Parametros = {}, offset = 0, size = 10): void {
         this.consulta.set({ offset, size, params: { ...params } });
     }
@@ -46,7 +45,7 @@ export class CrudService<T> {
         this.lista.reload();
     }
 
-    // Lista completa (hasta 100) para llenar selects
+    // Hasta 100, para selects
     public todos(params: Parametros = {}) {
         return this.http.get<RespuestaLista<T>>(`${this.url}/filter/0/100`, { params: limpiar(params) });
     }

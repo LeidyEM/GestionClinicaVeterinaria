@@ -73,7 +73,7 @@
         color: #666;
     }
 
-    /* Las pestañas no se imprimen: solo el contenido de la que está abierta */
+    /* Al imprimir solo sale la pestaña abierta */
     :host ::ng-deep .mat-mdc-tab-header {
         display: none;
     }

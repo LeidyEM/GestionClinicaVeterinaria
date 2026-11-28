@@ -10,7 +10,7 @@ import { UsuarioModel } from '../../shared/models/otros-model';
 import { CampoForm } from '../../shared/models/interfaces';
 import { esActivo } from '../../shared/helpers/utilidades';
 
-// Los usuarios se crean desde Personal, Veterinarios o Dueños; aquí solo se activan o se cambia la contraseña
+// Aquí solo se activan o se cambia la contraseña
 const CAMPOS: CampoForm[] = [
   { nombre: 'password', etiqueta: 'Nueva contraseña', tipo: 'password', requerido: true, 
     patron: /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[#$@*])[\s\S]{8,64}$/,

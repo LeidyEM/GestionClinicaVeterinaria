@@ -41,13 +41,13 @@ export class HomeComponent implements OnInit {
   readonly misCitas = signal<CitaModel[]>([]);
   readonly columnasHoy = ['hora', 'mascota', 'dueno', 'veterinario', 'estado'];
 
-  // Servicio más pedido = 100 % de la barra
+  // El más pedido = 100 %
   readonly maxServicio = computed(() => {
     const lista = this.dashboard()?.servicios_mas_solicitados ?? [];
     return Math.max(1, ...lista.map((s: any) => Number(s.veces_solicitado)));
   });
 
-  // Tarjetas de acceso rápido, con las imágenes del proyecto original
+  // Accesos rápidos
   readonly accesos = computed<Acceso[]>(() => {
     if (this.esCliente()) {
       return [

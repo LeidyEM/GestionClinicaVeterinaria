@@ -212,7 +212,7 @@
     }
 }
 
-/* Botón para ir a Mis pedidos: destacado, con la cantidad de pedidos por retirar */
+/* Botón de Mis pedidos con la cantidad por retirar */
 .btn-pedidos {
     position: relative;
     margin-top: 12px;

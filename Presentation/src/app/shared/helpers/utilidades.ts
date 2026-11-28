@@ -1,8 +1,8 @@
-// Cédula física de 9 dígitos sin guiones o DIMEX de 11 a 12 dígitos (mismo formato que la capa de negocio)
+// Cédula de 9 dígitos o DIMEX de 11-12
 export const CEDULA = /^(?:[1-9][0-9]{8}|[1-9][0-9]{10,11})$/;
 export const MENSAJE_CEDULA = '9 dígitos sin guiones (ej. 701230456) o DIMEX de 11 a 12 dígitos';
 
-// Tipo de identificación de los dueños: cada uno tiene su propio formato
+// Tipos de identificación
 export type TipoIdentificacion = 'NACIONAL' | 'DIMEX';
 export const TIPOS_IDENTIFICACION: { valor: TipoIdentificacion; texto: string }[] = [
   { valor: 'NACIONAL', texto: 'Cédula nacional' },
@@ -13,7 +13,7 @@ export const FORMATO_IDENTIFICACION: Record<TipoIdentificacion, { patron: RegExp
   DIMEX: { patron: /^[1-9][0-9]{10,11}$/, mensaje: 'El DIMEX tiene 11 o 12 dígitos sin guiones (ej. 155812345678)', ejemplo: '155812345678', max: 12 },
 };
 
-// Fecha local en formato 'YYYY-MM-DD' (toISOString usa UTC y en la noche de Costa Rica da el día siguiente)
+// Fecha local YYYY-MM-DD (toISOString usa UTC)
 export function fechaLocal(fecha: Date = new Date()): string {
     const a = fecha.getFullYear();
     const m = String(fecha.getMonth() + 1).padStart(2, '0');
@@ -27,7 +27,7 @@ export function sumarDias(dias: number, desde: Date = new Date()): string {
     return fechaLocal(fecha);
 }
 
-// MySQL devuelve los booleanos como 1/0
+// MySQL devuelve 1/0
 export function esActivo(valor: unknown): boolean {
     return valor === true || Number(valor) === 1;
 }

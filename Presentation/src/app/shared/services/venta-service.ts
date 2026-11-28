@@ -11,12 +11,12 @@ export class VentaService extends CrudService<VentaModel> {
         super('ventas');
     }
 
-    // Registra una venta de mostrador (rebaja el inventario)
+    // Venta de mostrador
     public registrar(venta: VentaNueva) {
         return this.http.post<Respuesta<VentaModel>>(this.url, venta);
     }
 
-    // Pedido en línea del cliente: se retira y paga en la clínica
+    // Pedido en línea
     public pedir(pedido: PedidoNuevo) {
         return this.http.post<Respuesta<VentaModel>>(`${environment.servidor}/pedidos`, pedido);
     }
@@ -26,12 +26,12 @@ export class VentaService extends CrudService<VentaModel> {
         return this.http.get<RespuestaLista<MedicamentoModel>>(`${environment.servidor}/tienda/productos`);
     }
 
-    // El cliente llegó por su pedido: se cobra y se entrega
+    // Entregar pedido
     public entregar(id: number, metodo_pago: string) {
         return this.http.put<Respuesta<VentaModel>>(`${this.url}/${id}/entregar`, { metodo_pago });
     }
 
-    // Anula la venta o cancela el pedido: las unidades vuelven al inventario
+    // Anular o cancelar (devuelve el stock)
     public cancelar(id: number) {
         return this.http.put<Respuesta<VentaModel>>(`${this.url}/${id}/cancelar`, {});
     }

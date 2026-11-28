@@ -39,7 +39,7 @@ h2 {
     margin: 0 0 4px;
 }
 
-/* Todas las columnas con el mismo espaciado, para que queden alineadas */
+/* Mismo espaciado en todas las columnas */
 .columnas > nav,
 .columnas > div:not(.marca) {
     display: flex;

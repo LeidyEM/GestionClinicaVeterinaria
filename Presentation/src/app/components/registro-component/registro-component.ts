@@ -19,7 +19,7 @@ interface RegistroForm {
   confirmar: string;
 }
 
-// Mismas reglas que DuenoValidator de la capa de negocio
+// Mismas reglas que la API
 function patron(campo: any, regex: RegExp, mensaje: string, opcional = false) {
   validate(campo, (context: any) => {
     const valor = context.value();
@@ -42,7 +42,7 @@ export class RegistroComponent {
   enviando = signal(false);
 
   readonly tipos = TIPOS_IDENTIFICACION;
-  // Formato de la identificación según el tipo elegido (cédula nacional o DIMEX)
+  // Formato según el tipo
   formato() {
     return FORMATO_IDENTIFICACION[this.objRegistro().tipo_identificacion];
   }
@@ -60,7 +60,7 @@ export class RegistroComponent {
 
     required(s.tipo_identificacion, { message: 'Elija el tipo de identificación' });
     required(s.cedula, { message: 'La identificación es requerida' });
-    // El formato depende del tipo elegido
+    // Según el tipo
     validate(s.cedula, (context: any) => {
       const valor = context.value();
       const formato = FORMATO_IDENTIFICACION[this.objRegistro().tipo_identificacion];

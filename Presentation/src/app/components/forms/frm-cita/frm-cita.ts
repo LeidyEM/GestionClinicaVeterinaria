@@ -14,12 +14,7 @@ import { VeterinarioService } from '../../../shared/services/veterinario-service
 import { UiService } from '../../../shared/services/ui-service';
 import { fechaLocal } from '../../../shared/helpers/utilidades';
 
-// Agendar una cita nueva, reprogramar una existente (data.cita) o agendar con el especialista
-// a partir de una remisión (data.remision).
-// Al cambiar la fecha o el veterinario se consultan las horas libres en la capa de negocio,
-// que ya descuenta feriados, domingos, ausencias, almuerzo y citas ocupadas.
-// Si no se elige veterinario, la cita es una consulta de Medicina General: el médico general
-// revisa a la mascota y, si hace falta, la remite al especialista.
+// Agendar, reprogramar o agendar por remisión; las horas libres vienen de la API
 @Component({
   imports: [FormsModule, MatDialogModule, MatDividerModule, MatButtonModule, MatFormFieldModule, MatInputModule],
   selector: 'app-frm-cita',
@@ -36,7 +31,7 @@ export class FrmCita implements OnInit {
 
   readonly reprogramando = this.data.cita !== undefined;
   readonly remision = this.data.remision;
-  // Especialidad de "cualquier veterinario": Medicina General, o la de la remisión
+  // Medicina General o la de la remisión
   readonly especialidad = this.remision?.especialidad ?? MEDICINA_GENERAL;
   readonly hoy = fechaLocal();
 
@@ -53,9 +48,9 @@ export class FrmCita implements OnInit {
   readonly disponibilidad = signal<Disponibilidad | null>(null);
   readonly consultando = signal(false);
 
-  // Horas en que la mascota ya tiene otra cita ese día (se muestran deshabilitadas)
+  // Horas ocupadas por la mascota
   readonly horasMascota = computed(() => this.disponibilidad()?.citas_mascota ?? []);
-  // Horas libres + horas ocupadas por la propia mascota, en orden
+  // Horas libres y ocupadas, en orden
   readonly horas = computed(() => [...new Set([...(this.disponibilidad()?.horas ?? []), ...this.horasMascota()])].sort());
   readonly nombreMascota = computed(() =>
     this.data.cita?.mascota ?? this.remision?.mascota
@@ -76,7 +71,7 @@ export class FrmCita implements OnInit {
       });
     }
     this.srvVet.todos({ activo: true }).subscribe({
-      // En una remisión solo se ofrecen los veterinarios de esa especialidad
+      // En una remisión, solo esa especialidad
       next: (r) => this.veterinarios.set(this.remision
         ? r.data.filter((v) => v.especialidad === this.remision!.especialidad)
         : r.data),
@@ -109,9 +104,9 @@ export class FrmCita implements OnInit {
     this.srvCita.disponibilidad({
       fecha: this.fecha(),
       veterinario_id: this.veterinarioId(),
-      // Sin veterinario elegido solo cuentan los de la especialidad (Medicina General o la remisión)
+      // Sin veterinario: por especialidad
       especialidad: this.veterinarioId() ? '' : this.especialidad,
-      // Con la mascota, la capa de negocio indica a qué horas ya tiene cita ese día
+      // Horas en que la mascota ya tiene cita
       mascota_id: this.mascotaId(),
     }).subscribe({
       next: (r) => {
@@ -125,7 +120,7 @@ export class FrmCita implements OnInit {
     });
   }
 
-  // Nombre del veterinario que tiene libre la hora (cuando no se eligió uno)
+  // Veterinario libre a esa hora
   vetsDeHora(hora: string): string {
     return (this.disponibilidad()?.veterinarios ?? [])
       .filter((v) => v.horas.includes(hora))

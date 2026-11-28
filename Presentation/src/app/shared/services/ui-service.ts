@@ -8,7 +8,7 @@ import { FrmGenerico } from '../../components/forms/frm-generico/frm-generico';
 import { DialogoCredenciales } from '../../components/forms/dialogo-credenciales/dialogo-credenciales';
 import { CampoForm, Credenciales } from '../models/interfaces';
 
-// Mensajes, confirmaciones y el formulario genérico, para no repetirlos en cada componente
+// Mensajes, confirmaciones y formularios
 @Injectable({ providedIn: 'root' })
 export class UiService {
   private readonly dialog = inject(MatDialog);
@@ -18,7 +18,7 @@ export class UiService {
     this.snack.open(mensaje, 'Cerrar', { duration: 3500, panelClass: 'snack-exito' });
   }
 
-  // Muestra el mensaje que devuelve la API: {error: '...'} o {errors: {campo: '...'}}
+  // Mensaje de error de la API
   public error(err: HttpErrorResponse | unknown): void {
     this.dialog.open(DialogoGeneral, {
       width: '90vw',
@@ -47,7 +47,7 @@ export class UiService {
     return `Error ${err.status}.`;
   }
 
-  // Aviso que se debe aceptar: solo tiene el botón Aceptar y no se cierra haciendo clic afuera
+  // Aviso con solo "Aceptar"
   public aviso(titulo: string, texto: string, icono = 'info', textoAceptado = 'Aceptar'): Observable<boolean> {
     return this.dialog.open(DialogoGeneral, {
       width: '90vw',
@@ -65,8 +65,7 @@ export class UiService {
     }).afterClosed().pipe(map((r) => r === true));
   }
 
-  // Usuario y contraseña temporal recién generados, para entregárselos al cliente.
-  // No se cierra al hacer clic afuera, para que no se pierdan sin querer.
+  // Credenciales nuevas (no se cierra al hacer clic afuera)
   public credenciales(titulo: string, credenciales: Credenciales): Observable<unknown> {
     return this.dialog.open(DialogoCredenciales, {
       width: '95vw',
@@ -76,7 +75,7 @@ export class UiService {
     }).afterClosed();
   }
 
-  // Abre el formulario genérico; emite los datos capturados o undefined si se canceló
+  // Formulario genérico
   public formulario(titulo: string, campos: CampoForm[], datos?: Record<string, any>): Observable<Record<string, any> | undefined> {
     return this.dialog.open(FrmGenerico, {
       width: '95vw',

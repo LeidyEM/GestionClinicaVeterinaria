@@ -1,6 +1,6 @@
 import { User } from './User';
 
-// Respuesta de POST /auth/login y de PATCH /auth/refresh-session/{id}
+// Respuesta del login y del refresco
 export interface IToken {
     token: string;
     tkRef: string;          // token de refresco
@@ -8,7 +8,7 @@ export interface IToken {
     user: User;
 }
 
-// Cuenta web que genera el sistema para un cliente (se muestra una sola vez para entregársela)
+// Cuenta web generada (se muestra una vez)
 export interface Credenciales {
     nombre_completo: string | null;
     username: string;
@@ -38,7 +38,7 @@ export interface Respuesta<T> {
 
 export type Parametros = Record<string, string | number | boolean | null | undefined>;
 
-// Configuración de un campo del formulario genérico (FrmGenerico)
+// Campo del formulario genérico
 export interface Opcion {
     valor: string | number;
     texto: string;
@@ -47,7 +47,7 @@ export interface Opcion {
 export interface CampoForm {
     nombre: string;
     etiqueta: string;
-    // casillas: varias casillas de verificación; el valor es una lista (ej. especies de un medicamento)
+    // casillas: valor en lista
     tipo: 'text' | 'email' | 'password' | 'number' | 'date' | 'time' | 'textarea' | 'select' | 'checkbox' | 'casillas';
     requerido?: boolean;
     max?: number;              // máximo de caracteres

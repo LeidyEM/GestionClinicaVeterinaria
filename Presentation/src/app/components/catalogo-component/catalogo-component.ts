@@ -17,7 +17,7 @@ const CAMPOS_RAZA: CampoForm[] = [
     patron: /^.{2,}$/, mensajePatron: 'Mínimo 2 caracteres' },
 ];
 
-// Especies (perro, gato…) a la izquierda y las razas de la especie seleccionada a la derecha
+// Especies y sus razas
 @Component({
   imports: [MatIconModule, MatTooltipModule],
   selector: 'app-catalogo-component',

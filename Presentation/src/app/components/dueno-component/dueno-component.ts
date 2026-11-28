@@ -17,7 +17,7 @@ const CAMPOS: CampoForm[] = [
     patron: /^[A-Za-zÑñÁÉÍÓÚáéíóúÜü]{2,}(?: [A-Za-zÑñÁÉÍÓÚáéíóúÜü]{2,}){1,4}$/, mensajePatron: 'Nombre y apellidos, solo letras' },
   { nombre: 'tipo_identificacion', etiqueta: 'Tipo de identificación', tipo: 'select', requerido: true,
     opciones: TIPOS_IDENTIFICACION, porDefecto: 'NACIONAL' },
-  // La capa de negocio revisa que el número tenga el formato del tipo elegido
+  // El formato lo valida la API según el tipo
   { nombre: 'cedula', etiqueta: 'Cédula o DIMEX', tipo: 'text', requerido: true,
     patron: CEDULA, mensajePatron: MENSAJE_CEDULA, max: 12,
     ayuda: 'Cédula nacional: 9 dígitos. DIMEX: 11 o 12 dígitos. Sin guiones.' },
@@ -27,8 +27,7 @@ const CAMPOS: CampoForm[] = [
   { nombre: 'direccion', etiqueta: 'Dirección', tipo: 'textarea', max: 255 },
 ];
 
-// Al registrar en mostrador se le crea la cuenta web: el usuario y una contraseña temporal
-// los genera el sistema y se muestran para entregárselos al cliente
+// Al registrar se genera la cuenta web
 const CAMPOS_CREAR: CampoForm[] = [
   ...CAMPOS,
   { nombre: 'crear_cuenta', etiqueta: 'Crear su cuenta web (usuario y contraseña temporal)', tipo: 'checkbox',
@@ -104,7 +103,7 @@ export class DuenoComponent implements OnInit {
     this.router.navigate(['/mascotas'], { queryParams: { dueno_id: item.id } });
   }
 
-  // Cuenta web para un cliente registrado en mostrador que todavía no tiene
+  // Crear cuenta web
   crearCuenta(item: DuenoModel) {
     this.ui.confirmar(`¿Crear la cuenta web de ${item.nombre_completo}? El sistema genera el usuario y una contraseña temporal.`,
       'Sí, crear cuenta').subscribe((ok) => {
@@ -121,7 +120,7 @@ export class DuenoComponent implements OnInit {
     });
   }
 
-  // El cliente olvidó su contraseña: se le genera una temporal nueva
+  // Nueva contraseña temporal
   restablecerPassword(item: DuenoModel) {
     this.ui.confirmar(`¿Generar una contraseña temporal nueva para ${item.nombre_completo}? ` +
       'La anterior deja de servir y se cierran sus sesiones abiertas.', 'Sí, generar').subscribe((ok) => {
