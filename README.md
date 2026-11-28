@@ -100,8 +100,15 @@ docker compose exec webnegocio composer test
 | Llaves fuera de la imagen: el `.env` lo genera el entrypoint con secretos de Docker | `*/docker-entrypoint.sh`, `*.txt` |
 | CORS con lista de orígenes y cabeceras de seguridad | `Business/src/app/App.php`, `Presentation/nginx` |
 | Content-Security-Policy: el navegador solo ejecuta scripts del propio sitio (protege la sesión si se colara código en un dato) | `Presentation/nginx/cabeceras-seguridad.conf` |
+| HTTPS en producción: Caddy obtiene el certificado, redirige `http://` a `https://` y envía `Strict-Transport-Security` (Render también da HTTPS) | `Caddyfile` |
+| Librerías revisadas con `composer audit` y `pnpm audit`; las dependencias indirectas con fallas se fijan en versiones corregidas | `Presentation/pnpm-workspace.yaml` (`overrides`) |
 | Errores sin detalles internos | `addErrorMiddleware(false, …)` |
 | La documentación de la API (Swagger) no se publica en producción | `Business/Dockerfile` (`MOSTRAR_DOCS`) |
+
+**Decisión sobre las fotos de las mascotas:** se sirven sin iniciar sesión (`/uploads/mascotas/<id>.jpg`)
+porque las etiquetas `<img>` del navegador no envían el token. El nombre del archivo es solo un número y la
+ruta está validada (no permite `../`). Se aceptó el riesgo porque son fotos de animales, sin datos personales;
+para protegerlas habría que servirlas con un enlace firmado que venza.
 
 ## Citas: Medicina General y remisión
 
