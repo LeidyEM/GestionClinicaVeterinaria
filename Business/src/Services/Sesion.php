@@ -20,11 +20,11 @@ final class Sesion {
         public readonly string $username,
         public readonly string $rol,
         public readonly ?int $perfilId,
-        // Tiene una contraseña temporal: solo puede cambiarla, ver su sesión o salir
+        // Contraseña temporal
         public readonly bool $debeCambiarPassword = false,
     ) {}
 
-    //Lee y valida el token del encabezado Authorization; null si no hay token válido
+    // Lee el JWT del encabezado
     public static function desde(Request $request): ?self {
         if (preg_match('/^Bearer\s+(\S+)$/i', $request->getHeaderLine('Authorization'), $m) !== 1) {
             return null;
@@ -53,7 +53,7 @@ final class Sesion {
         return in_array($this->rol, $roles, true);
     }
 
-    //Administrador o recepcionista, personal que atiende el mostrador
+    // Admin o recepción
     public function esPersonal(): bool {
         return $this->es(self::ADMINISTRADOR, self::RECEPCIONISTA);
     }

@@ -12,7 +12,7 @@ use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 use App\Validators\MedicamentoValidator;
 
-// Inventario de medicamentos: el administrador lo mantiene; recepción y veterinarios lo consultan.
+// Inventario de medicamentos
 class Medicamento {
 
     public function __construct(private ContainerInterface $container) {}
@@ -65,7 +65,7 @@ class Medicamento {
             $d->put('medicamentos/' . rawurlencode($args['id']), json_encode($data, JSON_THROW_ON_ERROR)));
     }
 
-    // Entrada de inventario (compra al proveedor): suma unidades al stock
+    // Entrada de inventario
     public function entrada(Request $request, Response $response, array $args): Response {
         $data = $this->cuerpo($request);
         if ($data === null) {
@@ -92,7 +92,7 @@ class Medicamento {
         return is_array($data) && json_last_error() === JSON_ERROR_NONE ? $data : null;
     }
 
-    // Llama a la capa de datos y devuelve su respuesta tal cual (código y cuerpo)
+    // Reenvía la respuesta de la capa de datos
     private function reenviar(Response $response, callable $llamada): Response {
         try {
             $upstream = $llamada($this->container->get(DataService::class));

@@ -79,8 +79,7 @@ class Usuarios {
                 return $this->json($response, ['errors' => $errors], 422);
             }
 
-            // Si el administrador le pone la contraseña a otro usuario, es temporal: ese usuario
-            // debe cambiarla al entrar. Este campo no lo puede mandar el cliente de la API.
+            // Si el admin cambia la contraseña de otro, queda temporal
             unset($data['debe_cambiar_password']);
             if (array_key_exists('password', $data)) {
                 $data['debe_cambiar_password'] = (int) $args['id'] !== $sesion->usuarioId;

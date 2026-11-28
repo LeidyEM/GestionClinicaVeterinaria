@@ -80,8 +80,7 @@ Content-Type: application/json
 
 //Ahora María lopez puede iniciar sesión con la nueva contraseña (NuevaClave123*)
 
-//Renovar la sesión (igual que CitasMedicas): se envía el "tkRef" que devolvió el login.
-//El número es el id del usuario. Devuelve un token y un tkRef nuevos; el anterior deja de servir.
+//Renovar la sesión con el tkRef del login (el número es el id del usuario)
 PATCH {{host}}/auth/refresh-session/1
 Content-Type: application/json
 

@@ -12,8 +12,7 @@ use Slim\Psr7\Response as SlimResponse;
 
 class Roles {
 
-    // $conPasswordTemporal = true: la ruta también se permite a quien todavía tiene la contraseña
-    // temporal (cambiar la contraseña, ver la sesión y cerrarla). Las demás rutas se le niegan.
+    // true = permitida con contraseña temporal
     public function __construct(private array $roles, private bool $conPasswordTemporal = false) {}
 
     public function __invoke(Request $request, RequestHandler $handler): Response {

@@ -79,7 +79,7 @@ final class MedicamentoValidator {
                 'mensaje' => 'El campo activo debe ser verdadero o falso.',
                 'opcional' => true,
             ],
-            // Venta libre: se puede encargar en línea sin receta
+            // Venta libre = se puede pedir en línea
             'venta_libre' => [
                 'regla' => v::boolType(),
                 'mensaje' => 'El campo venta libre debe ser verdadero o falso.',
@@ -95,8 +95,7 @@ final class MedicamentoValidator {
         return !$regla->validate($valor)->hasFailed();
     }
 
-    // $parcial = true (PUT): solo se validan los campos que vengan en el cuerpo.
-    // Al editar no se aceptan existencias: se cambian con una entrada de inventario.
+    // En PUT solo se validan los campos enviados
     public function validate(array $data, bool $parcial = false): array {
         $errores = [];
 
@@ -126,7 +125,7 @@ final class MedicamentoValidator {
         return $errores;
     }
 
-    // Entrada de inventario: unidades que llegan del proveedor
+    // Entrada de inventario
     public function validarEntrada(array $data): array {
         $cantidad = $data['cantidad'] ?? null;
         if (!is_int($cantidad) || $cantidad < 1 || $cantidad > 10000) {

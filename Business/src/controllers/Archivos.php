@@ -11,15 +11,14 @@ use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
-// Sirve las fotos de las mascotas pasando por la capa de negocio. Así la capa de datos ya no
-// necesita un puerto publicado: el navegador y la app solo hablan con la capa de negocio.
+// Fotos de mascotas a través de la capa de negocio
 final class Archivos {
 
     public function __construct(private ContainerInterface $container) {}
 
     public function mascota(Request $request, Response $response, array $args): Response {
         $archivo = (string) ($args['archivo'] ?? '');
-        // Solo nombres generados por la capa de datos (ej. 12.jpg): evita pedir otras rutas (../)
+        // Solo nombres como 12.jpg (evita ../)
         if (preg_match('/^[0-9]+\.(jpg|jpeg|png|webp)$/', $archivo) !== 1) {
             return $response->withStatus(404);
         }

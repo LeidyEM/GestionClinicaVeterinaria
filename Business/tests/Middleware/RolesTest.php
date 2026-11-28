@@ -12,7 +12,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Slim\Psr7\Response;
 
-// Con contraseña temporal solo se permiten las rutas marcadas (cambiar contraseña, ver la sesión, salir)
+// Rutas permitidas con contraseña temporal
 final class RolesTest extends TestCase
 {
     private const KEY = 'clave-de-prueba-para-los-tests-de-roles-0123456789';

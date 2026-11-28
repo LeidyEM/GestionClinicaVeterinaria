@@ -47,7 +47,7 @@ class Citas {
                 $errors['mascota_id'] = 'Debe ser un entero positivo.';
             }
         }
-        // Opcional: solo los veterinarios de esa especialidad (Medicina General para "cualquier veterinario")
+        // Filtro opcional por especialidad
         $especialidad = trim((string) ($params['especialidad'] ?? ''));
         if ($especialidad !== '' && !Especialidades::existe($especialidad)) {
             $errors['especialidad'] = 'Debe ser una de: ' . implode(', ', Especialidades::TODAS) . '.';
@@ -100,7 +100,7 @@ class Citas {
         }
     }
 
-    // Listado paginado. El veterinario solo ve las suyas y el cliente solo las de sus mascotas.
+    // Lista paginada según el rol
     public function filter(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
         $query = $request->getQueryParams();
@@ -130,7 +130,7 @@ class Citas {
         }
     }
 
-    // Historial de citas de una mascota.
+    // Historial de una mascota
     public function readMascota(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
 
@@ -243,8 +243,7 @@ class Citas {
                 return $this->json($response, ['errors' => ['fecha_hora' => $formato]], 422);
             }
 
-            // Sin remisión la cita es una consulta general. Con remisión (cita_origen_id) es con la
-            // especialidad que indicó el médico en la cita de origen.
+            // Sin remisión es consulta general; con remisión, la especialidad indicada
             $especialidad = Especialidades::MEDICINA_GENERAL;
             $origenId = isset($data['cita_origen_id']) ? (int) $data['cita_origen_id'] : null;
             if ($origenId !== null) {
@@ -516,8 +515,7 @@ class Citas {
                 }
             }
 
-            // Solo se remite a una especialidad que tenga al menos un veterinario activo;
-            // si no, nadie podría atender la cita del especialista
+            // Solo especialidades con algún veterinario activo
             $remitida = trim((string) ($data['especialidad_remitida'] ?? ''));
             if ($remitida !== '' && !Especialidades::igual($remitida, $cita['especialidad_remitida'] ?? null)) {
                 $upstream = $dataService->get('veterinarios', ['activo' => 'true']);
@@ -530,8 +528,7 @@ class Citas {
                 }
             }
 
-            // Receta (opcional). Va primero: si algún medicamento no tiene existencias,
-            // la capa de datos no guarda nada y la cita sigue sin atender.
+            // Receta primero: si falta stock no se guarda nada
             if (array_key_exists('medicamentos', $data)) {
                 $receta = $dataService->put('citas/' . rawurlencode($args['id']) . '/medicamentos',
                     json_encode(['medicamentos' => $data['medicamentos'] ?? []], JSON_THROW_ON_ERROR));
@@ -548,7 +545,7 @@ class Citas {
                 'estado' => 'Atendida',
                 'observaciones' => $data['observaciones'],
             ];
-            // Remisión a un especialista: se guarda (o se quita si llega vacía) solo si viene en el cuerpo
+            // Remisión (solo si viene en el cuerpo)
             if (array_key_exists('especialidad_remitida', $data)) {
                 $cambios['especialidad_remitida'] = $data['especialidad_remitida'] ?: null;
             }
@@ -581,8 +578,7 @@ class Citas {
 
     //Apoyo
 
-    // Revisa que la cita de origen tenga una remisión para esa mascota y que todavía no se haya agendado.
-    // Devuelve [mensaje, código HTTP] si hay un problema, o null si se puede agendar.
+    // Valida la cita de origen de la remisión
     private function validarRemision(DataService $dataService, int $origenId, int $mascotaId): ?array {
         $origen = $this->cita($dataService, $origenId);
         if ($origen === null) {

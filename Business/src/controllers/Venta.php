@@ -13,19 +13,15 @@ use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 use App\Validators\VentaValidator;
 
-// Ventas sin cita.
-// - Mostrador: administración y recepción venden.
-// - En línea: el cliente encarga productos de venta libre y los paga al retirarlos;
-//   la recepción entrega el pedido y registra cómo pagó.
-// Cancelar: el administrador cualquier venta; la recepción y el cliente (los suyos) solo pedidos pendientes.
+// Ventas de mostrador y pedidos en línea
 class Venta {
 
     public function __construct(private ContainerInterface $container) {}
 
-    // Catálogo de la tienda: productos de venta libre, activos y con existencias
+    // Catálogo de la tienda
     public function tienda(Request $request, Response $response, array $args): Response {
         $query = ['venta_libre' => 'true', 'activo' => 'true', 'con_stock' => 'true'];
-        // Filtros del catálogo: texto, categoría, especie y peso de la mascota
+        // Filtros del catálogo
         $params = $request->getQueryParams();
         foreach (['nombre', 'buscar', 'categoria_id', 'especie_id', 'peso'] as $campo) {
             $valor = trim((string) ($params[$campo] ?? ''));
@@ -47,7 +43,7 @@ class Venta {
             return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos'], 502);
         }
 
-        // Al cliente no se le dice si existe una venta que no es suya
+        // El cliente solo ve las suyas
         if ($venta === null || !$this->puedeVer($venta, $sesion)) {
             return $this->json($response, ['error' => 'Venta no encontrada.'], 404);
         }
@@ -59,7 +55,7 @@ class Venta {
         $sesion = $request->getAttribute('sesion');
         $query = $request->getQueryParams();
 
-        // El cliente solo ve sus propias compras y pedidos
+        // El cliente solo ve las suyas
         if ($sesion->es(Sesion::CLIENTE)) {
             $query['dueno_id'] = $sesion->perfilId ?? 0;
         }
@@ -96,7 +92,7 @@ class Venta {
             fn(DataService $d) => $d->post('ventas', json_encode($venta, JSON_THROW_ON_ERROR)));
     }
 
-    // Pedido en línea del cliente: queda pendiente y se paga al retirar
+    // Pedido en línea
     public function pedir(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
 
@@ -114,7 +110,7 @@ class Venta {
             return $this->json($response, ['errors' => $errors], 422);
         }
 
-        // El cliente y quién hizo el pedido salen del token
+        // Datos del token
         $pedido = [
             'origen' => 'En línea',
             'usuario_id' => $sesion->usuarioId,
@@ -127,7 +123,7 @@ class Venta {
             fn(DataService $d) => $d->post('ventas', json_encode($pedido, JSON_THROW_ON_ERROR)));
     }
 
-    // El cliente llegó por su pedido: la recepción cobra y entrega
+    // Entregar pedido
     public function entregar(Request $request, Response $response, array $args): Response {
         $data = $this->cuerpo($request);
         if ($data === null) {
@@ -154,7 +150,7 @@ class Venta {
             if ($venta === null || !$this->puedeVer($venta, $sesion)) {
                 return $this->json($response, ['error' => 'Venta no encontrada.'], 404);
             }
-            // Una venta ya entregada solo la anula el administrador (devolución)
+            // Solo el admin anula una venta entregada
             if (!$sesion->es(Sesion::ADMINISTRADOR) && $venta['estado'] !== 'Pendiente') {
                 return $this->json($response, ['error' => 'Solo se pueden cancelar pedidos pendientes.'], 409);
             }
@@ -198,7 +194,7 @@ class Venta {
         return is_array($data) && json_last_error() === JSON_ERROR_NONE ? $data : null;
     }
 
-    // Llama a la capa de datos y devuelve su respuesta tal cual (código y cuerpo)
+    // Reenvía la respuesta de la capa de datos
     private function reenviar(Response $response, callable $llamada): Response {
         try {
             $upstream = $llamada($this->container->get(DataService::class));

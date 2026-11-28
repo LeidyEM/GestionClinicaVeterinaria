@@ -38,7 +38,7 @@ final class FeriadoValidator {
         return !$regla->validate($valor)->hasFailed();
     }
 
-    // $parcial = true (PUT): solo se validan los campos que vengan en el cuerpo.
+    // En PUT solo se validan los campos enviados
     public function validate(array $data, bool $parcial = false): array {
         $errores = [];
 

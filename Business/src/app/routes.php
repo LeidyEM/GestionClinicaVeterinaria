@@ -10,7 +10,6 @@ const RECEP = 'Recepcionista';
 const VET = 'Veterinario';
 const CLIENTE = 'Cliente';
 
-// Fotos de las mascotas (públicas: las usan las etiquetas <img>, que no envían el token)
 $app->get('/uploads/mascotas/{archivo}', Archivos::class . ':mascota');
 
 $app->group('/api', function(RouteCollectorProxy $api) {
@@ -19,7 +18,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
     $api->post('/auth/login', Auth::class . ':credentials');                 // público
     $api->post('/auth/register', Auth::class . ':register');                 // público: registro de clientes
     $api->patch('/auth/refresh-session/{id}', Auth::class . ':refreshSession'); // público: exige el token de refresco
-    // Estas tres se permiten aunque la contraseña sea temporal (true); las demás exigen cambiarla primero
+    // Se permiten aunque la contraseña sea temporal
     $api->delete('/auth/loggout/{id}', Auth::class . ':loggout')->add(new Roles([ADMIN, RECEP, VET, CLIENTE], true));
     $api->get('/auth/me', Auth::class . ':me')->add(new Roles([ADMIN, RECEP, VET, CLIENTE], true));
     $api->put('/auth/password', Auth::class . ':password')->add(new Roles([ADMIN, RECEP, VET, CLIENTE], true));
@@ -39,7 +38,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Personal::class . ':delete');
     })->add(new Roles([ADMIN]));
 
-    //Especialidades (lista fija: Medicina General es la de "cualquier veterinario")
+    // Especialidades
     $api->get('/especialidades', Veterinario::class . ':especialidades')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
 
     //Veterinarios, horarios y ausencias
@@ -93,7 +92,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Servicio::class . ':delete')->add(new Roles([ADMIN]));
     });
 
-    //Inventario de medicamentos: el administrador lo mantiene; recepción y veterinarios consultan
+    // Inventario: el admin lo edita, recepción y veterinarios consultan
     $api->get('/marcas', Medicamento::class . ':marcas')->add(new Roles([ADMIN]));
     $api->get('/categorias-medicamento', Medicamento::class . ':categorias')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
 
@@ -106,8 +105,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Medicamento::class . ':delete')->add(new Roles([ADMIN]));
     });
 
-    //Ventas sin cita: administración y recepción venden en mostrador y entregan pedidos en línea.
-    //El cliente encarga productos de venta libre y ve solo sus compras.
+    // Ventas: mostrador (personal) y pedidos en línea (cliente)
     $api->group('/ventas', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('/filter/{offset}/{size}', Venta::class . ':filter')->add(new Roles([ADMIN, RECEP, CLIENTE]));
         $endpoint->get('/{id}', Venta::class . ':read')->add(new Roles([ADMIN, RECEP, CLIENTE]));
@@ -116,7 +114,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->put('/{id}/cancelar', Venta::class . ':cancelar')->add(new Roles([ADMIN, RECEP, CLIENTE]));
     });
 
-    //Tienda en línea: catálogo de venta libre y pedido para retirar en la clínica
+    // Tienda en línea
     $api->get('/tienda/productos', Venta::class . ':tienda')->add(new Roles([ADMIN, RECEP, CLIENTE]));
     $api->post('/pedidos', Venta::class . ':pedir')->add(new Roles([CLIENTE]));
 

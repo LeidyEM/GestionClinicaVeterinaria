@@ -1,7 +1,3 @@
-# ==========================================================================
-#  Capa de NEGOCIO (Slim + JWT) - misma estructura que CitasMedicas
-#  Contexto de build: raíz del proyecto  ->  docker build -f Business/Dockerfile .
-# ==========================================================================
 FROM php:8.5-apache
 
 WORKDIR /var/www/html

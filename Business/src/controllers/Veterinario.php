@@ -18,7 +18,7 @@ class Veterinario {
 
     public function __construct(private ContainerInterface $container) {}
 
-    // Lista fija de especialidades (la usan el formulario de veterinarios, el de citas y la remisión)
+    // Especialidades
     public function especialidades(Request $request, Response $response, array $args): Response {
         $response->getBody()->write(json_encode([
             'data' => Especialidades::TODAS,

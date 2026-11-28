@@ -7,7 +7,7 @@ use App\Services\PasswordTemporal;
 use App\Validators\CambioPasswordValidator;
 use PHPUnit\Framework\TestCase;
 
-// La contraseña temporal debe cumplir las mismas reglas que una normal y ser fácil de dictar
+// Reglas de la contraseña temporal
 final class PasswordTemporalTest extends TestCase
 {
     public function testCumpleLasReglasDeContrasena(): void

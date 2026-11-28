@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-// Limita los intentos fallidos de inicio de sesión (fuerza bruta).
-// Por cada combinación de IP y usuario se permiten MAX_INTENTOS fallos en VENTANA segundos;
-// después se responde 429 hasta que pase la ventana. Los contadores se guardan en archivos
-// temporales del contenedor, así no hace falta otra base de datos.
+// Límite de intentos de login por IP y usuario
 final class LimiteIntentos {
 
     public const MAX_INTENTOS = 5;
@@ -44,7 +41,7 @@ final class LimiteIntentos {
     private function leer(string $ip, string $username): array {
         $archivo = $this->archivo($ip, $username);
         $registro = is_file($archivo) ? json_decode((string) file_get_contents($archivo), true) : null;
-        // Si no hay registro o ya pasó la ventana, se empieza de cero
+        // Empieza de cero
         if (!is_array($registro) || time() - (int) ($registro['desde'] ?? 0) > self::VENTANA) {
             return ['fallos' => 0, 'desde' => time()];
         }

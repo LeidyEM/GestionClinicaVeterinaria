@@ -13,10 +13,7 @@ use App\Services\Sesion;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 
-// Dashboard según el rol:
-//  - Administrador: puede ver todo
-//  - Recepcionista: citas de hoy y próximas
-//  - Veterinario: su agenda de hoy y las próximas citas
+// Dashboard según el rol
 class Dashboard {
 
     private const DIAS_PROXIMAS = 14;
@@ -73,8 +70,7 @@ class Dashboard {
         }
     }
 
-    //Lo que solo ve el administrador que serían los totales del negocio, citas e 
-    //ingresos del mes y servicios más pedidos
+    // Totales del mes, solo para el administrador
     private function completo(DataService $dataService, string $hoy): array {
         $anio = (int) date('Y');
         $mes = (int) date('n');
@@ -109,7 +105,7 @@ class Dashboard {
         ];
     }
 
-    //Lee una ruta de la capa de datos y devuelve el cuerpo completo 
+    // Lee una ruta de la capa de datos
     private function leer(DataService $dataService, string $path, array $query = []): array {
         $upstream = $dataService->get($path, $query);
         $payload = json_decode((string) $upstream->getBody(), true);

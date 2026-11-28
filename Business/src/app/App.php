@@ -32,9 +32,7 @@ $app->addBodyParsingMiddleware();
 require_once "routes.php";
 require_once "config.php";
 
-// Todas las rutas exigen JWT, excepto el login, el registro, el refresco de sesión (exige su propio
-// token de refresco) y las fotos de las mascotas.
-// isSecure: en producción el HTTPS lo pone el proxy (Caddy) delante; dentro de Docker se usa HTTP.
+// JWT en todas las rutas menos login, registro, refresco y fotos
 $app->add(new JwtAuthentication(
     new Options(isSecure: false),
     new FirebaseDecoder(new Secret($_ENV['KEY'], 'HS256')),
@@ -51,7 +49,7 @@ $errorMiddleware->setErrorHandler(AuthorizationException::class,
         return $response->withHeader('Content-Type', 'application/json; charset=utf-8');
     }
 );
-// Cualquier otro error (ruta inexistente, fallo inesperado) también sale como JSON.
+// Los errores también salen en JSON
 $errorMiddleware->setDefaultErrorHandler(function (ServerRequestInterface $request, Throwable $exception) use ($app) {
     $status = $exception instanceof HttpException ? $exception->getCode() : 500;
     $message = $exception instanceof HttpException ? $exception->getDescription() : 'Error interno del servidor.';
@@ -63,10 +61,7 @@ $errorMiddleware->setDefaultErrorHandler(function (ServerRequestInterface $reque
 
 $app->add(function (ServerRequestInterface $request, RequestHandlerInterface $handler) use ($app): ResponseInterface {
 	$origin = $request->getHeaderLine('Origin');
-	// Orígenes permitidos separados por coma (igual que CitasMedicas):
-	//  - http://localhost:4201 -> ng serve y el contenedor de presentación
-	//  - http://localhost      -> WebView de Capacitor en Android (androidScheme: 'http')
-	//  - https://localhost / capacitor://localhost -> esquemas por defecto de Capacitor
+	// Orígenes permitidos (ng serve, contenedor y app Android)
 	$permitidos = array_map('trim', explode(',',
 		$_ENV['CORS_ALLOWED_ORIGINS']
 			?? $_ENV['CORS_ALLOWED_ORIGIN']
@@ -79,7 +74,7 @@ $app->add(function (ServerRequestInterface $request, RequestHandlerInterface $ha
 		$response = $handler->handle($request);
 	}
 
-	// Cabeceras de seguridad básicas en todas las respuestas de la API
+	// Cabeceras de seguridad
 	$response = $response
 		->withHeader('X-Content-Type-Options', 'nosniff')
 		->withHeader('X-Frame-Options', 'DENY')

@@ -12,7 +12,7 @@ final class VentaValidator {
 
     private function reglas(): array {
         return [
-            // Cliente registrado (opcional): puede ser alguien que no tiene cuenta en la clínica
+            // Cliente opcional
             'dueno_id' => [
                 'regla' => fn($valor) => is_int($valor) && $valor > 0,
                 'mensaje' => 'El cliente debe ser un identificador positivo.',
@@ -58,7 +58,7 @@ final class VentaValidator {
         return !$regla->validate($valor)->hasFailed();
     }
 
-    // Pedido en línea del cliente: solo productos y una nota opcional (se paga al retirar)
+    // Pedido en línea
     public function validatePedido(array $data): array {
         $errores = [];
         if (!self::detallesValidos($data['detalles'] ?? null)) {
@@ -71,7 +71,7 @@ final class VentaValidator {
         return $errores;
     }
 
-    // Entrega de un pedido en línea: cómo pagó el cliente al retirar
+    // Entrega: método de pago
     public function validateEntrega(array $data): array {
         $metodo = $data['metodo_pago'] ?? null;
         if (!is_string($metodo) || !in_array($metodo, self::METODOS_PAGO, true)) {

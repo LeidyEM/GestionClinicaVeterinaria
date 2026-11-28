@@ -15,7 +15,7 @@ use App\Validators\CambioPasswordValidator;
 use App\Validators\CredencialesValidator;
 use App\Validators\DuenoValidator;
 
-// Igual que en CitasMedicas, Auth extiende Tokens: login, refresco de sesión y cierre de sesión.
+// Login, refresco y cierre de sesión
 final class Auth extends Tokens {
 
     public function __construct(ContainerInterface $container) {
@@ -36,7 +36,7 @@ final class Auth extends Tokens {
                 ], 422);
         }
 
-        // Después de varios intentos fallidos seguidos se bloquea un rato (fuerza bruta)
+        // Bloqueo por intentos fallidos
         $ip = (string) ($request->getServerParams()['REMOTE_ADDR'] ?? '');
         $limite = $this->container->get(LimiteIntentos::class);
         $espera = $limite->bloqueado($ip, $username);
@@ -63,7 +63,7 @@ final class Auth extends Tokens {
             $limite->limpiar($ip, $username);
 
             $tokens = $this->generarTokens($credentials);
-            // Se guarda el token de refresco (como en CitasMedicas)
+            // Guarda el token de refresco
             $this->guardarTokenRefresco((int) $credentials['id'], $tokens['tkRef']);
 
             return $this->json($response, $tokens, 200);
@@ -75,8 +75,7 @@ final class Auth extends Tokens {
 
     }
 
-    // Renueva la sesión antes de que venza el token de acceso. Es pública (el token de acceso puede
-    // estar por vencer), pero exige un token de refresco válido y que coincida con el guardado.
+    // Renueva la sesión con el token de refresco
     public function refreshSession(Request $request, Response $response, array $args): Response {
         $body = $request->getParsedBody();
         $tkRef = is_array($body) ? (string) ($body['tkRef'] ?? '') : '';
@@ -103,8 +102,7 @@ final class Auth extends Tokens {
         }
     }
 
-    // Cierra la sesión: borra el token de refresco. A diferencia de CitasMedicas exige el JWT
-    // y solo permite cerrar la sesión propia, para que nadie pueda cerrar la de otro usuario.
+    // Cierra la sesión (solo la propia)
     public function loggout(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
         if ((int) $args['id'] !== $sesion->usuarioId) {
@@ -141,8 +139,7 @@ final class Auth extends Tokens {
             $service = $this->container->get(DataService::class);
             $upstream = $service->post('duenos', json_encode($payload, JSON_THROW_ON_ERROR));
 
-            // Si la cédula ya existe, casi siempre es un cliente que recepción registró en mostrador:
-            // ya tiene (o puede tener) cuenta, así que se le dice cómo obtenerla en vez de un error seco.
+            // Si la cédula ya existe, que pida su usuario en recepción
             if ($upstream->getStatusCode() === 409) {
                 $error = (string) (json_decode((string) $upstream->getBody(), true)['error'] ?? '');
                 if (str_contains($error, 'cédula')) {
@@ -195,7 +192,7 @@ final class Auth extends Tokens {
 
             $service = $this->container->get(DataService::class);
 
-            // Se comprueba la contraseña actual antes de cambiarla.
+            // Revisa la contraseña actual
             $check = $service->post('/auth/credentials', json_encode([
                 'username' => $sesion->username,
                 'password' => $data['password_actual'],
@@ -204,7 +201,7 @@ final class Auth extends Tokens {
                 return $this->json($response, ['errors' => ['password_actual' => 'La contraseña actual no es correcta.']], 422);
             }
 
-            // La pone el propio usuario: deja de ser temporal
+            // Ya no es temporal
             $upstream = $service->put('usuarios/' . $sesion->usuarioId, json_encode([
                 'password' => $data['password_nueva'],
                 'debe_cambiar_password' => false,
@@ -216,8 +213,7 @@ final class Auth extends Tokens {
 
             $respuesta = ['message' => 'Contraseña actualizada exitosamente'];
 
-            // Si tenía la contraseña temporal, su token todavía lo indica: se le da una sesión nueva
-            // para que pueda seguir sin volver a iniciar sesión.
+            // Si era temporal, se le da un token nuevo
             if ($sesion->debeCambiarPassword) {
                 $nuevo = $service->post('/auth/credentials', json_encode([
                     'username' => $sesion->username,

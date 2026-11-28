@@ -16,7 +16,7 @@ use App\Validators\DuenoValidator;
 
 class Dueno {
 
-    //Lo único que un cliente puede cambiar de sus propios datos (la contraseña se cambia en /auth/password).
+    // Campos que el cliente puede editar
     private const CAMPOS_CLIENTE = ['telefono', 'correo', 'direccion'];
 
     public function __construct(private ContainerInterface $container) {}
@@ -66,9 +66,7 @@ class Dueno {
         }
     }
 
-    // Registro en mostrador. Con crear_cuenta (por defecto sí) se le crea al cliente su cuenta web
-    // con un usuario armado con su nombre y una contraseña temporal, que se devuelve una sola vez
-    // en "credenciales" para entregársela. Debe cambiarla la primera vez que entre.
+    // Registro en mostrador; con crear_cuenta se genera la cuenta web
     public function create(Request $request, Response $response, array $args): Response {
         try {
             $request->getBody()->rewind();
@@ -81,7 +79,7 @@ class Dueno {
             }
 
             $crearCuenta = filter_var($data['crear_cuenta'] ?? true, FILTER_VALIDATE_BOOLEAN);
-            // El usuario y la contraseña ya no los escribe el personal: los genera el sistema
+            // Usuario y contraseña los genera el sistema
             unset($data['username'], $data['password'], $data['crear_cuenta'], $data['temporal']);
 
             $errors = (new DuenoValidator())->validate($data);
@@ -113,8 +111,7 @@ class Dueno {
         }
     }
 
-    // La recepción le crea la cuenta a un cliente registrado en mostrador que todavía no tiene.
-    // El usuario y la contraseña temporal los genera el sistema.
+    // Cuenta web para un cliente de mostrador
     public function createAccount(Request $request, Response $response, array $args): Response {
         try {
             $password = PasswordTemporal::generar();
@@ -139,8 +136,7 @@ class Dueno {
         }
     }
 
-    // El cliente olvidó su contraseña: recepción le genera una temporal nueva. Se cierran sus
-    // sesiones abiertas y debe cambiarla al entrar.
+    // Nueva contraseña temporal
     public function resetPassword(Request $request, Response $response, array $args): Response {
         try {
             $dataService = $this->container->get(DataService::class);
@@ -229,7 +225,7 @@ class Dueno {
         }
     }
 
-    // Lo que se le entrega al cliente (se muestra una sola vez; en la base queda encriptada)
+    // Datos para entregar al cliente
     private function credenciales(array $dueno, string $password): array {
         return [
             'nombre_completo' => $dueno['nombre_completo'] ?? null,

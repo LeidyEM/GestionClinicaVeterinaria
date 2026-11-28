@@ -9,18 +9,16 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Psr\Container\ContainerInterface;
 
-// Misma idea que la clase Tokens de CitasMedicas: genera el token de acceso (JWT corto) y el
-// token de refresco (tkRef), y guarda o verifica el tkRef en la capa de datos.
+// Genera y valida el JWT y el token de refresco
 class Tokens {
 
     public function __construct(protected ContainerInterface $container) {}
 
-    // $credenciales: lo que devuelve la capa de datos (id, username, rol_id, rol, perfil_id, nombre_completo)
     protected function generarTokens(array $credenciales): array {
         $config = $this->container->get('config');
         $now = time();
         $perfilId = $credenciales['perfil_id'] !== null ? (int) $credenciales['perfil_id'] : null;
-        // Con contraseña temporal solo puede cambiarla (lo revisa el middleware Roles)
+        // Marca de contraseña temporal
         $cambiarPassword = (bool) ($credenciales['debe_cambiar_password'] ?? false);
 
         $payload = [
@@ -35,8 +33,7 @@ class Tokens {
             'cambiar_password' => $cambiarPassword,
         ];
 
-        // El token de refresco solo identifica al usuario y vence (refresh_ttl). Además se guarda
-        // en la base: al cerrar sesión se borra y deja de servir aunque no haya vencido.
+        // El tkRef se guarda en la base para poder invalidarlo
         $payloadRef = [
             'iss' => 'clinica-veterinaria-business',
             'typ' => 'refresh',
@@ -62,13 +59,13 @@ class Tokens {
         ];
     }
 
-    // Guarda el tkRef vigente del usuario; con "" lo borra (cierre de sesión)
+    // Guarda el tkRef (vacío = cerrar sesión)
     protected function guardarTokenRefresco(int $id, string $tkRef): void {
         $this->container->get(DataService::class)
             ->put('auth/tkref/' . $id, json_encode(['tkRef' => $tkRef], JSON_THROW_ON_ERROR));
     }
 
-    // Devuelve las credenciales si el tkRef es válido (firma, vencimiento y coincide con el guardado)
+    // Valida el tkRef
     protected function verificarTokenRefresco(int $id, string $tkRef): ?array {
         try {
             $claims = (array) JWT::decode($tkRef, new Key($this->container->get('config')->key, 'HS256'));

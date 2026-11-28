@@ -8,7 +8,7 @@ use Respect\Validation\ValidatorBuilder as v;
 
 final class DuenoValidator {
 
-    // $conUsuario = true cuando el cliente se registra solo: entonces el usuario y la contraseña son obligatorios.
+    // true en el registro web: pide usuario y contraseña
     public function __construct(private bool $conUsuario = false) {}
 
     private function reglas(): array {
@@ -61,7 +61,7 @@ final class DuenoValidator {
         return !$regla->validate($valor)->hasFailed();
     }
 
-    // $parcial = true (PUT): solo se validan los campos que vengan en el cuerpo.
+    // En PUT solo se validan los campos enviados
     public function validate(array $data, bool $parcial = false): array {
         $errores = [];
 
@@ -78,8 +78,7 @@ final class DuenoValidator {
             }
         }
 
-        // Si se indica el tipo de identificación (o se crea el dueño), la cédula debe cumplir el formato de ese tipo.
-        // Sin tipo se toma como cédula NACIONAL.
+        // Cédula según su tipo (NACIONAL por defecto)
         if (!isset($errores['cedula']) && !isset($errores['tipo_identificacion'])
             && is_string($data['cedula'] ?? null)
             && (!$parcial || array_key_exists('tipo_identificacion', $data))) {
@@ -89,7 +88,7 @@ final class DuenoValidator {
             }
         }
 
-        // El usuario y la contraseña van juntos: no se puede enviar uno sin el otro.
+        // Usuario y contraseña van juntos
         $hayUsuario = !empty($data['username']);
         $hayPassword = !empty($data['password']);
         if(!$parcial && $hayUsuario !== $hayPassword){

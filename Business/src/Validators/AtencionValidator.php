@@ -20,13 +20,13 @@ final class AtencionValidator {
                 'mensaje' => 'Los servicios deben ser una lista de identificadores positivos.',
                 'opcional' => true,
             ],
-            // Receta (opcional): lista de medicamentos con cantidad, dosis y si se entrega en la clínica
+            // Receta opcional
             'medicamentos' => [
                 'regla' => fn($valor) => self::recetaValida($valor),
                 'mensaje' => 'Cada medicamento recetado necesita cantidad (1 a 1000), dosis (3 a 255 caracteres) e indicar si se entrega en la clínica; no se puede repetir.',
                 'opcional' => true,
             ],
-            // Remisión a un especialista (opcional): no puede ser Medicina General
+            // Remisión opcional (no a Medicina General)
             'especialidad_remitida' => [
                 'regla' => fn($valor) => is_string($valor) && Especialidades::existe($valor) && !Especialidades::esMedicinaGeneral($valor),
                 'mensaje' => 'Solo se puede remitir a una especialidad de la lista (distinta de Medicina General).',
@@ -65,7 +65,7 @@ final class AtencionValidator {
         return !$regla->validate($valor)->hasFailed();
     }
 
-    // $parcial = true (PUT): solo se validan los campos que vengan en el cuerpo.
+    // En PUT solo se validan los campos enviados
     public function validate(array $data, bool $parcial = false): array {
         $errores = [];
 

@@ -13,8 +13,7 @@ use GuzzleHttp\Psr7\Response;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 
-// Prueba la regla de "cualquier veterinario = Medicina General" sin levantar la capa de datos:
-// el DataService recibe un cliente HTTP falso que responde según la ruta pedida.
+// Cualquier veterinario = Medicina General, con una capa de datos falsa
 final class AgendaServiceTest extends TestCase
 {
     private string $fecha;
@@ -31,7 +30,7 @@ final class AgendaServiceTest extends TestCase
 
         $resultado = $agenda->asignarVeterinario("{$this->fecha} 09:00:00", 10);
 
-        // El 3 es el de Medicina General; antes se elegía el de menor id (dermatología)
+        // El 3 es el de Medicina General
         self::assertSame(3, $resultado['veterinario_id']);
         self::assertNull($resultado['motivo']);
     }
@@ -77,7 +76,7 @@ final class AgendaServiceTest extends TestCase
         self::assertCount(3, $disponibilidad['veterinarios']);
     }
 
-    // AgendaService con una capa de datos falsa
+    // Capa de datos falsa
     private function agenda(array $citasDelDia): AgendaService
     {
         $veterinarios = [

@@ -52,7 +52,7 @@ final class AgendaService {
         return sprintf('%02d:%02d', intdiv($minutos, 60), $minutos % 60);
     }
 
-    //Espacios de 30 minutos que caben dentro de los bloques de la clínica y del veterinario a la vez
+    // Espacios de 30 min libres
     private function espacios(array $bloquesClinica, array $bloquesVeterinario): array {
         $horas = [];
 
@@ -60,7 +60,7 @@ final class AgendaService {
             foreach ($bloquesVeterinario as $bloque) {
                 $inicio = max(self::minutos($cInicio), self::minutos($bloque['hora_inicio']));
                 $fin = min(self::minutos($cFin), self::minutos($bloque['hora_fin']));
-                //los espacios siempre inician en punto o y media
+                // Inician en punto o y media
                 $inicio = (int) (ceil($inicio / self::DURACION_MINUTOS) * self::DURACION_MINUTOS);
 
                 for ($t = $inicio; $t + self::DURACION_MINUTOS <= $fin; $t += self::DURACION_MINUTOS) {
@@ -107,7 +107,7 @@ final class AgendaService {
         return $this->lista('ausencias-veterinario', ['veterinario_id' => $veterinarioId, 'fecha' => $fecha]) !== [];
     }
 
-    /** Horas (HH:MM) en que el veterinario trabaja ese día, sin considerar citas ya tomadas. */
+    // Horas de trabajo del veterinario ese día
     private function horasDeTrabajo(int $veterinarioId, array $dia): array {
         $bloques = $this->lista('horarios-veterinario', [
             'veterinario_id' => $veterinarioId,
@@ -173,9 +173,7 @@ final class AgendaService {
         return null;
     }
 
-    //Horas disponibles
-    // Si no se indica veterinario se revisan todos los activos; con $especialidad solo los de esa especialidad
-    // (por ejemplo Medicina General cuando el cliente elige "cualquier veterinario").
+    // Horas disponibles (por veterinario o especialidad)
     public function disponibilidad(string $fecha, ?int $veterinarioId, ?int $mascotaId, ?int $excluirCitaId = null,
                                    ?string $especialidad = null): array {
         $resultado = ['fecha' => $fecha, 'abierto' => false, 'motivo' => null, 'horas' => [], 'veterinarios' => [], 'citas_mascota' => []];
@@ -194,7 +192,7 @@ final class AgendaService {
 
         $agenda = $this->agenda($fecha, $excluirCitaId);
 
-        // Horas en que la mascota ya tiene cita ese día: no se ofrecen (no puede estar en dos citas a la vez)
+        // Sin las horas en que la mascota ya tiene cita
         $horasMascota = [];
         if ($mascotaId !== null) {
             foreach ($agenda as $cita) {
@@ -259,9 +257,7 @@ final class AgendaService {
         return $resultado;
     }
 
-    //Asigna un veterinario disponible a una cita, o devuelve null si no hay ninguno.
-    //Cuando el cliente no elige veterinario, la cita es una consulta general: solo se busca entre los
-    //veterinarios de Medicina General. Si luego hace falta un especialista, el médico general remite la mascota.
+    // Asigna un veterinario de Medicina General libre
     public function asignarVeterinario(string $fechaHora, int $mascotaId, ?int $excluirCitaId = null,
                                        string $especialidad = Especialidades::MEDICINA_GENERAL): array {
         $motivo = $this->validarFechaHora($fechaHora);
