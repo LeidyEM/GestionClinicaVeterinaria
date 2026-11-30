@@ -54,6 +54,8 @@ export class FrmLogin {
           this.router.navigate([this.srvAuth.usuario().debe_cambiar_password ? '/cambiar-password' : '/home']);
         } else if (res === 0) {
           this.mostrarError.set('No hay conexión con el servidor.');
+        } else if (res === 502) {
+          this.mostrarError.set('El servidor está iniciando. Espere un minuto e intente de nuevo.');
         } else if (res === 429) {
           this.mostrarError.set('Demasiados intentos fallidos. Espere unos minutos e intente de nuevo.');
         } else {

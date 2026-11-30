@@ -53,7 +53,11 @@ final class Auth extends Tokens {
                 'password' => $password
             ], JSON_THROW_ON_ERROR));
             $credentials = json_decode((string) $upstream->getBody(), true);
-
+            
+            if ($upstream->getStatusCode() >= 500) {
+                return $this->json($response, ['error' => 'El servicio de datos no esta disponible.'], 502);
+            }
+            
             if($upstream->getStatusCode() !== 200 || !is_array($credentials)){
                 $limite->fallo($ip, $username);
                 return $this->json($response, [

@@ -2,6 +2,8 @@
 namespace App\Services;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Client;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
 
@@ -14,12 +16,20 @@ final class DataService {
         if ($internalKey !== '') {
             $headers['X-Internal-Key'] = $internalKey;
         }
-
+         // En Render la capa de datos se apaga si no se usa
+         // Mientras despierta responde con 503, así que se reintenta
+     $pila = HandlerStack::create();
+     $pila->push(Middleware::retry(
+         fn(int $intentos, $peticion, $respuesta = null) => $intentos < 10 && $respuesta?->getStatusCode() === 503,
+         fn(int $intentos) => 5000
+     ));
+        
         $this->client = $client ?? new Client([
             'base_uri' => rtrim($config->api_data, '/') . '/',
             'timeout' => $config->timeout,
             'connect_timeout' => $config->timeout,
             'http_errors' => false,
+            'handler' => $pila,
             'headers' => $headers
         ]);
     }
