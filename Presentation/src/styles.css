@@ -1,9 +1,7 @@
-/* Estilos globales con la paleta lila de Ailumi */
-
 @import 'tailwindcss';
 
 :root {
-    /* Paleta tomada del logo y los íconos (morado #66218b y lilas) */
+    /* Paleta basada en el logo y los íconos (morado, lila) */
     --primario: #66218b;
     --primario-oscuro: #4a1766;
     --primario-medio: #8e4fb3;
@@ -19,12 +17,17 @@ html, body {
     font-family: Roboto, Arial, sans-serif;
 }
 
+/* Títulos (el interlineado ajustable según la pantalla) */
+h1, h2, h3 {
+    line-height: 1.25;
+}
+
 /* Necesario para que el encabezado público quede fijo (sticky) */
 app-root {
     display: block;
 }
 
-/* ========= FONDO (igual que global.css) ========= */
+/* FONDO (igual que global.css) */
 body {
     background-image: url('/imagenes/fondo.jpg');
     background-size: cover;
@@ -43,7 +46,7 @@ body::before {
     z-index: -1;
 }
 
-/* ========= CONTENEDOR DE CADA PÁGINA ========= */
+/* CONTENEDOR DE CADA PÁGINA */
 .pagina {
     width: 95%;
     max-width: 1200px;
@@ -58,7 +61,7 @@ body::before {
 
 .encabezado h1 {
     color: var(--primario);
-    font-size: 2rem;
+    font-size: clamp(1.5rem, 6vw, 2rem);
     font-weight: 700;
     margin-bottom: 6px;
 }
@@ -67,7 +70,7 @@ body::before {
     color: var(--texto);
 }
 
-/* ========= TARJETA BLANCA (formulario / contenido) ========= */
+/* TARJETA BLANCA (formulario y contenido) */
 .tarjeta {
     padding: 24px;
     background: rgba(255, 255, 255, 0.97);
@@ -84,7 +87,7 @@ body::before {
     margin-bottom: 16px;
 }
 
-/* ========= TARJETAS DE INICIO (index.css) ========= */
+/* TARJETAS DE INICIO (index.css) */
 .tarjetas {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 250px));
@@ -130,7 +133,7 @@ body::before {
     color: var(--primario);
 }
 
-/* ========= BOTONES (duenos.css) ========= */
+/* BOTONES (duenos.css) */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -194,7 +197,7 @@ body::before {
 .btn-alerta { background: #e09f3e; }
 .btn-eliminar { background: #c0392b; }
 
-/* ========= FILTROS ========= */
+/* FILTROS */
 .filtros {
     display: flex;
     flex-wrap: wrap;
@@ -218,7 +221,7 @@ body::before {
     outline: 2px solid var(--primario);
 }
 
-/* ========= TABLAS ========= */
+/* TABLAS */
 .tabla-contenedor {
     overflow-x: auto;
     border-radius: 12px;
@@ -255,7 +258,7 @@ table.tabla tr.mat-mdc-row:hover {
     color: #777;
 }
 
-/* ========= ESTADOS DE CITA ========= */
+/* ESTADOS DE CITA */
 .estado {
     display: inline-block;
     padding: 3px 10px;
@@ -272,7 +275,7 @@ table.tabla tr.mat-mdc-row:hover {
 .etiqueta-activo { color: #2e7d32; font-weight: 700; }
 .etiqueta-inactivo { color: #c62828; font-weight: 700; }
 
-/* ========= REPORTES: barras horizontales ========= */
+/* REPORTES (barras horizontales) */
 .barra-fila {
     display: grid;
     grid-template-columns: 180px 1fr 110px;
@@ -296,7 +299,7 @@ table.tabla tr.mat-mdc-row:hover {
     transition: width 0.4s;
 }
 
-/* ========= HORAS DISPONIBLES ========= */
+/* HORAS DISPONIBLES */
 .horas {
     display: flex;
     flex-wrap: wrap;
@@ -330,20 +333,19 @@ table.tabla tr.mat-mdc-row:hover {
     font-size: 13px;
 }
 
-/* Mensajes de error dentro de cada campo, justo debajo de la casilla */
+/* Mensajes de error dentro de cada campo, debajo de la casilla */
 .mat-mdc-form-field-hint.hint-error {
     color: #c62828 !important;
 }
 
-/* Diálogo de la foto en grande: sin relleno, solo la tarjeta de la foto */
+/* Diálogo de la foto en grande, solo la tarjeta de la foto */
 .dialogo-foto .mat-mdc-dialog-surface {
     background: transparent;
     box-shadow: none;
     border-radius: 20px;
 }
 
-/* ========= IMPRESIÓN (se usa en Reportes) =========
-   Solo se imprime el contenido de la página: sin barra superior, menú lateral, pie ni fondo */
+/* IMPRESIÓN (se usa en Reportes) */
 @media print {
     @page {
         margin: 12mm;
@@ -390,8 +392,7 @@ table.tabla tr.mat-mdc-row:hover {
     }
 }
 
-/* ========= Autocompletado de búsqueda (venta en mostrador) =========
-   El panel se dibuja fuera del componente, por eso sus estilos van aquí */
+/* Autocompletado de búsqueda (venta en mostrador) */
 .panel-busqueda .mat-mdc-option {
     min-height: 52px;
     padding-top: 6px;
