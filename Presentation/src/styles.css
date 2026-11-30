@@ -237,6 +237,19 @@ table.tabla th.mat-mdc-header-cell {
     font-weight: 700;
 }
 
+/* Fotos de las tablas (para pantallas angostas) */
+.mat-column-imagen,
+.mat-column-foto {
+    width: 64px;
+    min-width: 64px;
+}
+
+.miniatura,
+.foto-mascota {
+    max-width: none;
+    flex-shrink: 0;
+}
+
 table.tabla td.mat-mdc-cell {
     color: #333;
 }
