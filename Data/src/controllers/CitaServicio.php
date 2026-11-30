@@ -17,18 +17,13 @@ class CitaServicio {
     public function __construct(private ContainerInterface $container) {}
 
     public function read(Request $request, Response $response, array $args): Response {
-        $eloquent = $this->container->get('eloquent');
+        $this->container->get('eloquent');
 
         if (Cita::find($args['id']) === null) {
             return $this->json($response, ['error' => 'Cita no encontrada.'], 404);
         }
 
-        $servicios = $eloquent->connection()->select(
-            'SELECT cs.id, cs.servicio_id, s.nombre AS servicio, cs.precio_cobrado
-               FROM cita_servicios cs INNER JOIN servicios s ON cs.servicio_id = s.id
-              WHERE cs.cita_id = ? ORDER BY s.nombre',
-            [$args['id']]
-        );
+        $servicios = $this->servicios((int) $args['id']);
 
         return $this->json($response, [
             'data' => $servicios,
@@ -37,7 +32,7 @@ class CitaServicio {
     }
 
     public function create(Request $request, Response $response, array $args): Response {
-        $eloquent = $this->container->get('eloquent');
+        $this->container->get('eloquent');
         $cita = Cita::find($args['id']);
 
         if ($cita === null) {
@@ -74,12 +69,7 @@ class CitaServicio {
             throw $exception;
         }
 
-        $servicios = $eloquent->connection()->select(
-            'SELECT cs.id, cs.servicio_id, s.nombre AS servicio, cs.precio_cobrado
-               FROM cita_servicios cs INNER JOIN servicios s ON cs.servicio_id = s.id
-              WHERE cs.cita_id = ? ORDER BY s.nombre',
-            [$cita->id]
-        );
+        $servicios = $this->servicios((int) $cita->id);
 
         return $this->json($response, [
             'data' => $servicios,
@@ -88,7 +78,7 @@ class CitaServicio {
     }
 
     public function delete(Request $request, Response $response, array $args): Response {
-        $eloquent = $this->container->get('eloquent');
+        $this->container->get('eloquent');
         $row = CitaServicioModel::query()
             ->where('cita_id', $args['id'])
             ->where('servicio_id', $args['servicio_id'])
@@ -100,17 +90,23 @@ class CitaServicio {
 
         CitaServicioModel::query()->where('id', $row->id)->delete();
 
-        $servicios = $eloquent->connection()->select(
-            'SELECT cs.id, cs.servicio_id, s.nombre AS servicio, cs.precio_cobrado
-               FROM cita_servicios cs INNER JOIN servicios s ON cs.servicio_id = s.id
-              WHERE cs.cita_id = ? ORDER BY s.nombre',
-            [$args['id']]
-        );
+        $servicios = $this->servicios((int) $args['id']);
 
         return $this->json($response, [
             'data' => $servicios,
             'total' => array_sum(array_column($servicios, 'precio_cobrado')),
         ], 200);
+    }
+
+    // Servicios de la cita con su nombre
+    private function servicios(int $citaId): array {
+        return CitaServicioModel::query()
+            ->select(['cita_servicios.id', 'cita_servicios.servicio_id', 'servicios.nombre as servicio', 'cita_servicios.precio_cobrado'])
+            ->join('servicios', 'cita_servicios.servicio_id', '=', 'servicios.id')
+            ->where('cita_servicios.cita_id', $citaId)
+            ->orderBy('servicios.nombre')
+            ->get()
+            ->toArray();
     }
 
     private function json(Response $response, array $payload, int $status): Response {

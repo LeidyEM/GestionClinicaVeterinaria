@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\controllers;
 
 use App\Models\Cita;
+use App\Models\CitaMedicamento as CitaMedicamentoModel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Receta de una cita; lo entregado rebaja el inventario
+// Receta de una cita
+// Lo entregado se rebaja del inventario
 class CitaMedicamento {
 
     public function __construct(private ContainerInterface $container) {}
@@ -24,7 +26,8 @@ class CitaMedicamento {
         return $this->json($response, $this->receta((int) $args['id']), 200);
     }
 
-    // Reemplaza la receta en una transacción; si falta stock no guarda nada
+    // Reemplaza la receta en una transacción
+    // Si falta stock no guarda nada
     public function replace(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
         $cita = Cita::find($args['id']);
@@ -121,21 +124,30 @@ class CitaMedicamento {
     }
 
     private function receta(int $citaId): array {
-        $eloquent = $this->container->get('eloquent');
-        $filas = $eloquent->connection()->select(
-            'SELECT cm.medicamento_id, md.nombre AS medicamento, ma.nombre AS marca, md.presentacion, md.contenido,
-                    cm.cantidad, cm.dosis, cm.entregado, cm.precio_unitario,
-                    IF(cm.entregado = 1, cm.cantidad * cm.precio_unitario, 0) AS subtotal
-               FROM cita_medicamentos cm
-               INNER JOIN medicamentos md ON cm.medicamento_id = md.id
-               INNER JOIN marcas ma ON md.marca_id = ma.id
-              WHERE cm.cita_id = ? ORDER BY md.nombre',
-            [$citaId]
-        );
+        $this->container->get('eloquent');
+        $filas = CitaMedicamentoModel::query()
+            ->select([
+                'cita_medicamentos.medicamento_id', 'medicamentos.nombre as medicamento', 'marcas.nombre as marca',
+                'medicamentos.presentacion', 'medicamentos.contenido',
+                'cita_medicamentos.cantidad', 'cita_medicamentos.dosis', 'cita_medicamentos.entregado',
+                'cita_medicamentos.precio_unitario',
+            ])
+            ->join('medicamentos', 'cita_medicamentos.medicamento_id', '=', 'medicamentos.id')
+            ->join('marcas', 'medicamentos.marca_id', '=', 'marcas.id')
+            ->where('cita_medicamentos.cita_id', $citaId)
+            ->orderBy('medicamentos.nombre')
+            ->get()
+            ->map(function ($fila) {
+                $datos = $fila->toArray();
+                // Solo se cobra lo entregado
+                $datos['subtotal'] = $fila->entregado ? $fila->cantidad * $fila->precio_unitario : 0;
+                return $datos;
+            })
+            ->all();
 
         return [
             'data' => $filas,
-            'total' => array_sum(array_map(fn($f) => (float) $f->subtotal, $filas)),
+            'total' => array_sum(array_column($filas, 'subtotal')),
         ];
     }
 

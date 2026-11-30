@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\controllers;
 
 use App\Models\Cita;
+use App\Models\CitaMedicamento;
+use App\Models\CitaServicio;
 use Illuminate\Database\QueryException;
 use Psr\Container\ContainerInterface;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -57,10 +59,6 @@ class Citas
                 'citas.veterinario_id', 'veterinarios.nombre_completo as veterinario',
                 'ev.nombre as especialidad', 'er.nombre as especialidad_remitida', 'citas.cita_origen_id',
             ])
-            // Total: servicios + medicamentos entregados
-            ->selectRaw('COALESCE((SELECT SUM(cs.precio_cobrado) FROM cita_servicios cs WHERE cs.cita_id = citas.id), 0)
-                       + COALESCE((SELECT SUM(cm.cantidad * cm.precio_unitario) FROM cita_medicamentos cm
-                                    WHERE cm.cita_id = citas.id AND cm.entregado = 1), 0) AS total')
             ->join('mascotas', 'citas.mascota_id', '=', 'mascotas.id')
             ->join('duenos', 'mascotas.dueno_id', '=', 'duenos.id')
             ->join('veterinarios', 'citas.veterinario_id', '=', 'veterinarios.id')
@@ -123,6 +121,7 @@ class Citas
             ->limit($limit)
             ->get()
             ->toArray();
+        $citas = $this->conTotal($citas);
 
         return $this->json($response, [
             'data' => $citas,
@@ -401,23 +400,55 @@ class Citas
         }
 
         $cita = (array) $rows[0];
-        $cita['servicios'] = $eloquent->connection()->select(
-            'SELECT cs.servicio_id, s.nombre AS servicio, cs.precio_cobrado
-               FROM cita_servicios cs INNER JOIN servicios s ON cs.servicio_id = s.id
-              WHERE cs.cita_id = ? ORDER BY s.nombre',
-            [$id]
-        );
-        $cita['medicamentos'] = $eloquent->connection()->select(
-            'SELECT cm.medicamento_id, md.nombre AS medicamento, ma.nombre AS marca, md.presentacion, md.contenido,
-                    cm.cantidad, cm.dosis, cm.entregado, cm.precio_unitario
-               FROM cita_medicamentos cm
-               INNER JOIN medicamentos md ON cm.medicamento_id = md.id
-               INNER JOIN marcas ma ON md.marca_id = ma.id
-              WHERE cm.cita_id = ? ORDER BY md.nombre',
-            [$id]
-        );
+        $cita['servicios'] = CitaServicio::query()
+            ->select(['cita_servicios.servicio_id', 'servicios.nombre as servicio', 'cita_servicios.precio_cobrado'])
+            ->join('servicios', 'cita_servicios.servicio_id', '=', 'servicios.id')
+            ->where('cita_servicios.cita_id', $id)
+            ->orderBy('servicios.nombre')
+            ->get()
+            ->toArray();
+        $cita['medicamentos'] = CitaMedicamento::query()
+            ->select([
+                'cita_medicamentos.medicamento_id', 'medicamentos.nombre as medicamento', 'marcas.nombre as marca',
+                'medicamentos.presentacion', 'medicamentos.contenido',
+                'cita_medicamentos.cantidad', 'cita_medicamentos.dosis', 'cita_medicamentos.entregado',
+                'cita_medicamentos.precio_unitario',
+            ])
+            ->join('medicamentos', 'cita_medicamentos.medicamento_id', '=', 'medicamentos.id')
+            ->join('marcas', 'medicamentos.marca_id', '=', 'marcas.id')
+            ->where('cita_medicamentos.cita_id', $id)
+            ->orderBy('medicamentos.nombre')
+            ->get()
+            ->toArray();
 
         return $cita;
+    }
+
+    // Total de cada cita (servicios + medicamentos entregados)
+    private function conTotal(array $citas): array
+    {
+        $ids = array_column($citas, 'id');
+
+        $servicios = CitaServicio::query()
+            ->whereIn('cita_id', $ids)
+            ->get(['cita_id', 'precio_cobrado'])
+            ->groupBy('cita_id');
+
+        $medicamentos = CitaMedicamento::query()
+            ->whereIn('cita_id', $ids)
+            ->where('entregado', 1)
+            ->get(['cita_id', 'cantidad', 'precio_unitario'])
+            ->groupBy('cita_id');
+
+        foreach ($citas as $i => $cita) {
+            $totalServicios = isset($servicios[$cita['id']]) ? $servicios[$cita['id']]->sum('precio_cobrado') : 0;
+            $totalMedicamentos = isset($medicamentos[$cita['id']])
+                ? $medicamentos[$cita['id']]->sum(fn($m) => $m->cantidad * $m->precio_unitario)
+                : 0;
+            $citas[$i]['total'] = (float) ($totalServicios + $totalMedicamentos);
+        }
+
+        return $citas;
     }
 
     private function json(Response $response, array $payload, int $status): Response

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\controllers;
 
 use App\Models\Venta as VentaModel;
+use App\Models\VentaDetalle;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
@@ -97,6 +98,7 @@ class Venta {
             ->limit($limit)
             ->get()
             ->toArray();
+        $rows = $this->conTotales($rows);
 
         return $this->json($response, [
             'data' => $rows,
@@ -108,7 +110,8 @@ class Venta {
         ], 200);
     }
 
-    // Registra la venta y rebaja el stock; si falta, no guarda nada
+    // Registra la venta y rebaja el stock
+    // Si falta, no guarda nada
     public function create(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
         $data = $request->getParsedBody();
@@ -258,7 +261,7 @@ class Venta {
         return $this->json($response, ['message' => 'Pedido entregado.', 'data' => $this->detalle((int) $venta->id)], 200);
     }
 
-    // Anular: las unidades vuelven al inventario
+    // Anular y las unidades vuelven al inventario
     public function cancelar(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
         $venta = VentaModel::find($args['id']);
@@ -291,31 +294,53 @@ class Venta {
                 'ventas.usuario_id', 'usuarios.username as vendedor',
                 'ventas.origen', 'ventas.estado', 'ventas.metodo_pago', 'ventas.observaciones',
             ])
-            ->selectRaw('COALESCE((SELECT SUM(vd.cantidad * vd.precio_unitario) FROM venta_detalles vd WHERE vd.venta_id = ventas.id), 0) AS total')
-            ->selectRaw('(SELECT COALESCE(SUM(vd.cantidad), 0) FROM venta_detalles vd WHERE vd.venta_id = ventas.id) AS unidades')
             ->leftJoin('duenos', 'ventas.dueno_id', '=', 'duenos.id')
             ->join('usuarios', 'ventas.usuario_id', '=', 'usuarios.id');
     }
 
     private function detalle(int $id): ?array {
-        $eloquent = $this->container->get('eloquent');
+        $this->container->get('eloquent');
         $venta = $this->consulta()->where('ventas.id', $id)->first();
         if ($venta === null) {
             return null;
         }
 
-        $resultado = $venta->toArray();
-        $resultado['detalles'] = $eloquent->connection()->select(
-            'SELECT vd.medicamento_id, md.nombre AS medicamento, ma.nombre AS marca, md.presentacion, md.contenido,
-                    vd.cantidad, vd.precio_unitario, vd.cantidad * vd.precio_unitario AS subtotal
-               FROM venta_detalles vd
-               INNER JOIN medicamentos md ON vd.medicamento_id = md.id
-               INNER JOIN marcas ma ON md.marca_id = ma.id
-              WHERE vd.venta_id = ? ORDER BY md.nombre',
-            [$id]
-        );
+        $resultado = $this->conTotales([$venta->toArray()])[0];
+        $resultado['detalles'] = VentaDetalle::query()
+            ->select([
+                'venta_detalles.medicamento_id', 'medicamentos.nombre as medicamento', 'marcas.nombre as marca',
+                'medicamentos.presentacion', 'medicamentos.contenido',
+                'venta_detalles.cantidad', 'venta_detalles.precio_unitario',
+            ])
+            ->join('medicamentos', 'venta_detalles.medicamento_id', '=', 'medicamentos.id')
+            ->join('marcas', 'medicamentos.marca_id', '=', 'marcas.id')
+            ->where('venta_detalles.venta_id', $id)
+            ->orderBy('medicamentos.nombre')
+            ->get()
+            ->map(function ($detalle) {
+                $datos = $detalle->toArray();
+                $datos['subtotal'] = $detalle->cantidad * $detalle->precio_unitario;
+                return $datos;
+            })
+            ->all();
 
         return $resultado;
+    }
+
+    // Total en colones y unidades de cada venta
+    private function conTotales(array $ventas): array {
+        $detalles = VentaDetalle::query()
+            ->whereIn('venta_id', array_column($ventas, 'id'))
+            ->get(['venta_id', 'cantidad', 'precio_unitario'])
+            ->groupBy('venta_id');
+
+        foreach ($ventas as $i => $venta) {
+            $lineas = $detalles[$venta['id']] ?? null;
+            $ventas[$i]['total'] = $lineas ? (float) $lineas->sum(fn($d) => $d->cantidad * $d->precio_unitario) : 0.0;
+            $ventas[$i]['unidades'] = $lineas ? (int) $lineas->sum('cantidad') : 0;
+        }
+
+        return $ventas;
     }
 
     private function json(Response $response, array $payload, int $status): Response {

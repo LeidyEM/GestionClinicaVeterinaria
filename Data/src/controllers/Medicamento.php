@@ -11,7 +11,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Inventario; el stock cambia con entradas o al entregar en una cita
+// Inventario, el stock cambia con entradas o al entregar en una cita
 class Medicamento {
 
     public const PRESENTACIONES = ['Tableta', 'Tableta masticable', 'Cápsula', 'Jarabe', 'Suspensión oral',
@@ -24,17 +24,17 @@ class Medicamento {
         $this->container->get('eloquent');
 
         if (isset($args['id'])) {
-            $row = $this->consulta()->where('medicamentos.id', $args['id'])->first();
+            $row = $this->buscar((int) $args['id']);
 
             if ($row === null) {
                 return $this->json($response, ['error' => 'Medicamento no encontrado.'], 404);
             }
 
-            return $this->json($response, ['data' => $row->toArray()], 200);
+            return $this->json($response, ['data' => $row], 200);
         }
 
         $query = $this->filtros($this->consulta(), $request->getQueryParams());
-        $rows = $query->orderBy('medicamentos.nombre')->orderBy('medicamentos.contenido')->get()->toArray();
+        $rows = $this->completar($query->orderBy('medicamentos.nombre')->orderBy('medicamentos.contenido')->get()->toArray());
 
         return $this->json($response, ['data' => $rows], 200);
     }
@@ -61,6 +61,7 @@ class Medicamento {
             ->limit($limit)
             ->get()
             ->toArray();
+        $rows = $this->completar($rows);
 
         return $this->json($response, [
             'data' => $rows,
@@ -109,7 +110,7 @@ class Medicamento {
             return $this->errorBd($response, $exception);
         }
 
-        return $this->json($response, ['data' => $this->consulta()->where('medicamentos.id', $row->id)->first()?->toArray()], 201);
+        return $this->json($response, ['data' => $this->buscar((int) $row->id)], 201);
     }
 
     public function update(Request $request, Response $response, array $args): Response {
@@ -153,7 +154,7 @@ class Medicamento {
             return $this->errorBd($response, $exception);
         }
 
-        return $this->json($response, ['data' => $this->consulta()->where('medicamentos.id', $row->id)->first()?->toArray()], 200);
+        return $this->json($response, ['data' => $this->buscar((int) $row->id)], 200);
     }
 
     // Entrada de inventario
@@ -176,7 +177,7 @@ class Medicamento {
 
         return $this->json($response, [
             'message' => "Se agregaron {$cantidad} unidades.",
-            'data' => $this->consulta()->where('medicamentos.id', $row->id)->first()?->toArray(),
+            'data' => $this->buscar((int) $row->id),
         ], 200);
     }
 
@@ -236,14 +237,32 @@ class Medicamento {
                 'medicamentos.stock', 'medicamentos.stock_minimo', 'medicamentos.activo',
                 'medicamentos.venta_libre',
             ])
-            ->selectRaw('(medicamentos.stock <= medicamentos.stock_minimo) AS stock_bajo')
-            // Especies en texto y sus id
-            ->selectRaw("(SELECT GROUP_CONCAT(e.nombre ORDER BY e.id SEPARATOR ', ') FROM medicamento_especies me
-                          JOIN especies e ON e.id = me.especie_id WHERE me.medicamento_id = medicamentos.id) AS especies")
-            ->selectRaw("(SELECT GROUP_CONCAT(me.especie_id ORDER BY me.especie_id) FROM medicamento_especies me
-                          WHERE me.medicamento_id = medicamentos.id) AS especie_ids")
             ->join('marcas', 'medicamentos.marca_id', '=', 'marcas.id')
             ->join('categorias_medicamento', 'medicamentos.categoria_id', '=', 'categorias_medicamento.id');
+    }
+
+    private function buscar(int $id): ?array {
+        $row = $this->consulta()->where('medicamentos.id', $id)->first();
+        return $row === null ? null : $this->completar([$row->toArray()])[0];
+    }
+
+    // Agrega stock_bajo y las especies (en texto y sus id)
+    private function completar(array $rows): array {
+        $especies = $this->container->get('eloquent')->table('medicamento_especies')
+            ->join('especies', 'medicamento_especies.especie_id', '=', 'especies.id')
+            ->whereIn('medicamento_especies.medicamento_id', array_column($rows, 'id'))
+            ->orderBy('especies.id')
+            ->get(['medicamento_especies.medicamento_id', 'especies.id', 'especies.nombre'])
+            ->groupBy('medicamento_id');
+
+        foreach ($rows as $i => $row) {
+            $lista = $especies[$row['id']] ?? null;
+            $rows[$i]['stock_bajo'] = $row['stock'] <= $row['stock_minimo'] ? 1 : 0;
+            $rows[$i]['especies'] = $lista ? $lista->pluck('nombre')->implode(', ') : null;
+            $rows[$i]['especie_ids'] = $lista ? $lista->pluck('id')->implode(',') : null;
+        }
+
+        return $rows;
     }
 
     private function filtros($query, array $params) {
@@ -270,10 +289,8 @@ class Medicamento {
 
         $especie = filter_var($params['especie_id'] ?? null, FILTER_VALIDATE_INT);
         if ($especie !== false && $especie !== null) {
-            $query->whereExists(function ($sub) use ($especie) {
-                $sub->selectRaw('1')->from('medicamento_especies')
-                    ->whereColumn('medicamento_especies.medicamento_id', 'medicamentos.id')
-                    ->where('medicamento_especies.especie_id', $especie);
+            $query->whereIn('medicamentos.id', function ($sub) use ($especie) {
+                $sub->select('medicamento_id')->from('medicamento_especies')->where('especie_id', $especie);
             });
         }
 

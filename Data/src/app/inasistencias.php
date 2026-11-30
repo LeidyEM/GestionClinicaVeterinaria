@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use App\Models\Cita;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 
@@ -9,15 +10,16 @@ const MARGEN_INASISTENCIA_MINUTOS = 60;
 
 $app->add(function (Request $request, RequestHandler $handler) use ($container) {
     try {
-        // Hora de Costa Rica (PHP), no la de MySQL
+        // Hora de Costa Rica
         $corte = (new DateTimeImmutable())
             ->modify('-' . MARGEN_INASISTENCIA_MINUTOS . ' minutes')
             ->format('Y-m-d H:i:s');
 
-        $container->get('eloquent')->connection()->update(
-            "UPDATE citas SET estado = 'No asistió' WHERE estado = 'Programada' AND fecha_hora <= ?",
-            [$corte]
-        );
+        $container->get('eloquent');
+        Cita::query()
+            ->where('estado', 'Programada')
+            ->where('fecha_hora', '<=', $corte)
+            ->update(['estado' => 'No asistió']);
     } catch (Throwable $e) {
         // Si falla, se intenta en la siguiente petición
         error_log('No se pudieron marcar las inasistencias: ' . $e->getMessage());

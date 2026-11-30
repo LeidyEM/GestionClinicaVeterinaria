@@ -8,12 +8,13 @@ use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 // Cancela los pedidos en línea que no se retiraron a tiempo y devuelve el stock
 const DIAS_PARA_RETIRAR = 3;
 
-// Fecha límite: 3 días hábiles, a la hora de cierre
+// Fecha límite es de 3 días hábiles, a la hora de cierre
 function fechaLimiteRetiro(ConnectionInterface $db, DateTimeImmutable $desde): string {
     // Hora de cierre por día (1 = lunes)
     $cierres = [];
-    foreach ($db->table('horarios_atencion')->selectRaw('dia_semana, MAX(hora_fin) AS cierre')->groupBy('dia_semana')->get() as $h) {
-        $cierres[(int) $h->dia_semana] = (string) $h->cierre;
+    foreach ($db->table('horarios_atencion')->get(['dia_semana', 'hora_fin']) as $h) {
+        $dia = (int) $h->dia_semana;
+        $cierres[$dia] = max($cierres[$dia] ?? '', (string) $h->hora_fin);
     }
     if ($cierres === []) {
         // Sin horario: días calendario
@@ -58,17 +59,18 @@ $app->add(function (Request $request, RequestHandler $handler) use ($container) 
         foreach ($vencidos as $ventaId) {
             $db->transaction(function () use ($db, $ventaId) {
                 // Por si otra petición ya lo canceló
-                $sigue = $db->table('ventas')->where('id', $ventaId)->where('estado', 'Pendiente')
-                    ->lockForUpdate()->exists();
-                if (!$sigue) {
+                $venta = $db->table('ventas')->where('id', $ventaId)->where('estado', 'Pendiente')
+                    ->lockForUpdate()->first(['observaciones']);
+                if ($venta === null) {
                     return;
                 }
                 foreach ($db->table('venta_detalles')->where('venta_id', $ventaId)->get() as $d) {
                     $db->table('medicamentos')->where('id', $d->medicamento_id)->increment('stock', (int) $d->cantidad);
                 }
+                $nota = 'Cancelado automáticamente: no se retiró a tiempo';
                 $db->table('ventas')->where('id', $ventaId)->update([
                     'estado' => 'Cancelada',
-                    'observaciones' => $db->raw("CONCAT_WS(' | ', observaciones, 'Cancelado automáticamente: no se retiró a tiempo')"),
+                    'observaciones' => $venta->observaciones ? $venta->observaciones . ' | ' . $nota : $nota,
                 ]);
             });
         }
