@@ -20,6 +20,9 @@ export class UiService {
 
   // Mensaje de error de la API
   public error(err: HttpErrorResponse | unknown): void {
+    if (err instanceof HttpErrorResponse && err.status === 401) {
+      return;
+    }
     this.dialog.open(DialogoGeneral, {
       width: '90vw',
       maxWidth: '28rem',
