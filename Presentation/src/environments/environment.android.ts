@@ -1,5 +1,5 @@
-// Android: emulador 10.0.2.2; en un celular, la IP de la PC
+// Android: usa la API publicada en Render
 export const environment = {
-    servidor: 'http://10.0.2.2:9090/api',
-    archivos: 'http://10.0.2.2:9090/',
+    servidor: 'https://clinica-negocio.onrender.com/api',
+    archivos: 'https://clinica-negocio.onrender.com/',
 };

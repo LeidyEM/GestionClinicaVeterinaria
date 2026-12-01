@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ailumi Veterinaria</string>
+    <string name="title_activity_main">Ailumi Veterinaria</string>
+    <string name="package_name">com.ucr.clinicaveterinaria</string>
+    <string name="custom_url_scheme">com.ucr.clinicaveterinaria</string>
+</resources>
