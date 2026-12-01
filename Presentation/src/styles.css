@@ -263,6 +263,7 @@ table.tabla tr.mat-mdc-row:hover {
     gap: 6px;
     justify-content: center;
     flex-wrap: wrap;
+    min-width: 74px;    /* para acomodar los botones */
 }
 
 .vacio {
