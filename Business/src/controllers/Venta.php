@@ -64,7 +64,7 @@ class Venta {
         return $this->reenviar($response, fn(DataService $d) => $d->get($path, $query));
     }
 
-    // Venta de mostrador (personal)
+    // Venta de mostrador (lo hizo el personal)
     public function create(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
 
@@ -92,7 +92,7 @@ class Venta {
             fn(DataService $d) => $d->post('ventas', json_encode($venta, JSON_THROW_ON_ERROR)));
     }
 
-    // Pedido en línea
+    // Pedido en línea (lo hizo el cliente)
     public function pedir(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
 
@@ -150,7 +150,7 @@ class Venta {
             if ($venta === null || !$this->puedeVer($venta, $sesion)) {
                 return $this->json($response, ['error' => 'Venta no encontrada.'], 404);
             }
-            // Solo el admin anula una venta entregada
+            // Solo el admin puede anular una venta entregada
             if (!$sesion->es(Sesion::ADMINISTRADOR) && $venta['estado'] !== 'Pendiente') {
                 return $this->json($response, ['error' => 'Solo se pueden cancelar pedidos pendientes.'], 409);
             }

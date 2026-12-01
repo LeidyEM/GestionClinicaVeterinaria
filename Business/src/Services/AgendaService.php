@@ -10,9 +10,9 @@ final class AgendaService {
 
     public function __construct(private DataService $data) {}
 
-    //Lectura de la capa Data
+    // Este hace la lectura de la capa Data
 
-    //Devuelve el campo "data" de una respuesta de lista
+    // Devuelve el campo "data" de una respuesta de lista
     private function lista(string $path, array $query = []): array {
         $upstream = $this->data->get($path, $query);
         $body = json_decode((string) $upstream->getBody(), true);
@@ -23,7 +23,7 @@ final class AgendaService {
         return is_array($body['data'] ?? null) ? $body['data'] : [];
     }
 
-    //Devuelve un registro por su ruta, o null si no existe
+    // Devuelve un registro por su ruta o null si este no existe
     private function uno(string $path): ?array {
         $upstream = $this->data->get($path);
         if ($upstream->getStatusCode() === 404) {
@@ -36,13 +36,13 @@ final class AgendaService {
         return is_array($body['data'] ?? null) ? $body['data'] : null;
     }
 
-    //Citas programadas de un día, sin la cita que se está reprogramando
+    // Citas programadas de un día, sin la cita que se está reprogramando
     private function agenda(string $fecha, ?int $excluirCitaId): array {
         $citas = $this->lista('citas/agenda/' . rawurlencode($fecha));
         return array_values(array_filter($citas, fn($c) => $excluirCitaId === null || (int) $c['id'] !== $excluirCitaId));
     }
 
-    //Utilidades de tiempo
+    // Utilidades de tiempo
     private static function minutos(string $hora): int {
         [$h, $m] = explode(':', $hora);
         return ((int) $h) * 60 + (int) $m;
@@ -73,7 +73,7 @@ final class AgendaService {
         return array_values($horas);
     }
 
-    //Reglas del día
+    // Reglas del día
     public function dia(string $fecha): array {
         $diaSemana = (int) date('N', strtotime($fecha));
 
@@ -116,7 +116,7 @@ final class AgendaService {
         return $this->espacios($dia['bloques'], $bloques);
     }
 
-    //Validación de una fecha y hora
+    // Validación de una fecha y hora
     public function validarFechaHora(string $fechaHora): ?string {
         $momento = \DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $fechaHora);
         if ($momento === false || $momento->format('Y-m-d H:i:s') !== $fechaHora) {
@@ -132,7 +132,7 @@ final class AgendaService {
     }
 
     
-    //Valida todas las reglas 
+    // Valida todas las reglas 
     public function validar(string $fechaHora, int $veterinarioId, int $mascotaId, ?int $excluirCitaId = null): ?string {
         $motivo = $this->validarFechaHora($fechaHora);
         if ($motivo !== null) {
@@ -173,7 +173,7 @@ final class AgendaService {
         return null;
     }
 
-    // Horas disponibles (por veterinario o especialidad)
+    // Las horas disponibles (por veterinario o especialidad)
     public function disponibilidad(string $fecha, ?int $veterinarioId, ?int $mascotaId, ?int $excluirCitaId = null,
                                    ?string $especialidad = null): array {
         $resultado = ['fecha' => $fecha, 'abierto' => false, 'motivo' => null, 'horas' => [], 'veterinarios' => [], 'citas_mascota' => []];
@@ -257,7 +257,7 @@ final class AgendaService {
         return $resultado;
     }
 
-    // Asigna un veterinario de Medicina General libre
+    // Este asigna un veterinario de Medicina General libre
     public function asignarVeterinario(string $fechaHora, int $mascotaId, ?int $excluirCitaId = null,
                                        string $especialidad = Especialidades::MEDICINA_GENERAL): array {
         $motivo = $this->validarFechaHora($fechaHora);

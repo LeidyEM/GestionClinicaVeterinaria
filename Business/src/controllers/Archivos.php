@@ -18,7 +18,7 @@ final class Archivos {
 
     public function mascota(Request $request, Response $response, array $args): Response {
         $archivo = (string) ($args['archivo'] ?? '');
-        // Solo nombres como 12.jpg (evita ../)
+        // Solo nombres como 12.jpg, se evita el ../
         if (preg_match('/^[0-9]+\.(jpg|jpeg|png|webp)$/', $archivo) !== 1) {
             return $response->withStatus(404);
         }

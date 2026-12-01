@@ -13,7 +13,7 @@ use App\Services\Sesion;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 
-// Dashboard según el rol
+// Dashboard según el rol que ingrese
 class Dashboard {
 
     private const DIAS_PROXIMAS = 14;

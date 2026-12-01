@@ -6,8 +6,8 @@ GET {{host}}/duenos/filter/0/10?nombre=mar
 Authorization: Bearer {{token}}
 ###
 
-//Registrar en mostrador: se le crea la cuenta web sola. En "credenciales" vienen el usuario
-//(joseperez, armado con el nombre) y la contraseña temporal; debe cambiarla al entrar.
+//Registrar en mostrador, se le crea la cuenta web sola. En "credenciales" vienen el usuario
+//(joseperez, armado con el nombre) y la contraseña temporal que se debe cambiar al entrar por primera vez
 POST {{host}}/duenos
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -32,13 +32,13 @@ Content-Type: application/json
 }
 ###
 
-//Crearle la cuenta web a un dueño que no tiene (Elena Brown). Sin cuerpo: el sistema genera
+//Crearle la cuenta web a un dueño que no tiene (Elena Brown). El sistema genera
 //el usuario (elenabrown) y la contraseña temporal
 POST {{host}}/duenos/3/usuario
 Authorization: Bearer {{token}}
 ###
 
-//El cliente olvidó su contraseña: contraseña temporal nueva
+//El cliente olvidó su contraseña, se le hace una contraseña temporal nueva
 POST {{host}}/duenos/3/password
 Authorization: Bearer {{token}}
 ###
@@ -59,7 +59,7 @@ Content-Type: application/json
 }
 ###
 
-### Agenda: horas libres (con veterinario opcional)
+### Agenda, las horas libres (con veterinario opcional)
 GET {{host}}/citas/disponibilidad?fecha=2026-11-10&mascota_id=1
 Authorization: Bearer {{token}}
 ###
@@ -133,7 +133,7 @@ GET {{host}}/medicamentos/filter/0/10?activo=true
 Authorization: Bearer {{token}}
 ###
 
-###Venta de mostrador (sin cita). Cliente opcional; quién vende sale del token
+###Venta de mostrador (sin cita). Cliente opcional, por lo que quién vende sale del token
 POST {{host}}/ventas
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -148,7 +148,7 @@ Content-Type: application/json
 }
 ###
 
-//Cliente no registrado: su nombre va en observaciones
+//Cliente no registrado, se agrega su nombre va en observaciones
 POST {{host}}/ventas
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -172,7 +172,7 @@ GET {{host}}/ventas/filter/0/10?origen=En línea&estado=Pendiente
 Authorization: Bearer {{token}}
 ###
 
-//El cliente llegó y pagó: se entrega
+//El cliente llegó y pagó, se entrega el medicamento
 PUT {{host}}/ventas/4/entregar
 Authorization: Bearer {{token}}
 Content-Type: application/json

@@ -19,7 +19,7 @@ final class PasswordTemporal {
             . self::uno(self::NUMEROS) . self::uno(self::NUMEROS) . self::uno(self::NUMEROS) . self::uno(self::NUMEROS);
     }
 
-    // random_int es seguro para contraseñas
+    // random_int es seguro para las contraseñas
     private static function uno(string $caracteres): string {
         return $caracteres[random_int(0, strlen($caracteres) - 1)];
     }

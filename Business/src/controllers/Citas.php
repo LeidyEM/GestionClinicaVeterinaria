@@ -23,7 +23,7 @@ class Citas {
 
     public function __construct(private ContainerInterface $container) {}
 
-    //Consultas
+    // Este es para las consultas
     public function disponibilidad(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
         $params = $request->getQueryParams();
@@ -47,7 +47,7 @@ class Citas {
                 $errors['mascota_id'] = 'Debe ser un entero positivo.';
             }
         }
-        // Filtro opcional por especialidad
+        // Filtro que es opcional por especialidad
         $especialidad = trim((string) ($params['especialidad'] ?? ''));
         if ($especialidad !== '' && !Especialidades::existe($especialidad)) {
             $errors['especialidad'] = 'Debe ser una de: ' . implode(', ', Especialidades::TODAS) . '.';
@@ -130,7 +130,7 @@ class Citas {
         }
     }
 
-    // Historial de una mascota
+    // El historial de una mascota
     public function readMascota(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
 
@@ -158,8 +158,8 @@ class Citas {
         }
     }
 
-    //Agenda de un veterinario
-    //El veterinario solo puede pedir la suya
+    // La agenda de un veterinario
+    //El veterinario solo puede leer la suya
     public function readVeterinario(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
 
@@ -183,8 +183,8 @@ class Citas {
         }
     }
 
-    //Citas de todas las mascotas de un dueño
-    //El cliente solo puede pedir las suyas
+    // Citas de todas las mascotas de un dueño
+    // El cliente solo puede leeer las suyas
     public function readDueno(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
 
@@ -208,7 +208,7 @@ class Citas {
         }
     }
 
-    //Agendar
+    // Agendar la cita
     public function create(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
 
@@ -243,7 +243,8 @@ class Citas {
                 return $this->json($response, ['errors' => ['fecha_hora' => $formato]], 422);
             }
 
-            // Sin remisión es consulta general; con remisión, la especialidad indicada
+            // Sin remisión es consulta general. 
+            // Con remisión, se pone la especialidad indicada
             $especialidad = Especialidades::MEDICINA_GENERAL;
             $origenId = isset($data['cita_origen_id']) ? (int) $data['cita_origen_id'] : null;
             if ($origenId !== null) {
@@ -290,7 +291,7 @@ class Citas {
         }
     }
 
-    //Cambios de la recepción
+    // Los cambios de la recepción (como una cita a otra hora)
     public function reprogramar(Request $request, Response $response, array $args): Response {
         try {
             $request->getBody()->rewind();
@@ -342,7 +343,7 @@ class Citas {
         }
     }
 
-    //Pasa una cita programada a otro veterinario, en la misma fecha y hora
+    // Este pasa una cita programada a otro veterinario, en la misma fecha y hora
     public function reasignar(Request $request, Response $response, array $args): Response {
         try {
             $request->getBody()->rewind();
@@ -395,8 +396,8 @@ class Citas {
         }
     }
 
-    //Administrador y recepción cancelan cualquier cita programada
-    //el cliente solo cancela las suyas y hasta 2 horas antes.
+    // El administrador y la recepción cancelan cualquier cita programada
+    // El cliente solo cancela las suyas y hasta 2 horas antes
     public function cancelar(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
 
@@ -440,7 +441,7 @@ class Citas {
         }
     }
 
-    //La recepción lo marca cuando el cliente no llega
+    // La recepción lo marca cuando el cliente no llega
     public function noAsistio(Request $request, Response $response, array $args): Response {
         try {
             $dataService = $this->container->get(DataService::class);
@@ -473,7 +474,7 @@ class Citas {
         }
     }
 
-    //Atención del veterinario
+    // La atención del veterinario a la mascota
     public function atender(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
 
@@ -515,7 +516,7 @@ class Citas {
                 }
             }
 
-            // Solo especialidades con algún veterinario activo
+            // Solo las especialidades con algún veterinario activo
             $remitida = trim((string) ($data['especialidad_remitida'] ?? ''));
             if ($remitida !== '' && !Especialidades::igual($remitida, $cita['especialidad_remitida'] ?? null)) {
                 $upstream = $dataService->get('veterinarios', ['activo' => 'true']);
@@ -528,7 +529,7 @@ class Citas {
                 }
             }
 
-            // Receta primero: si falta stock no se guarda nada
+            // Este receta primero, si falta  el stock (la cantidad de unidades no cumple lo solicitado), entonces no se guarda nada
             if (array_key_exists('medicamentos', $data)) {
                 $receta = $dataService->put('citas/' . rawurlencode($args['id']) . '/medicamentos',
                     json_encode(['medicamentos' => $data['medicamentos'] ?? []], JSON_THROW_ON_ERROR));
@@ -545,7 +546,7 @@ class Citas {
                 'estado' => 'Atendida',
                 'observaciones' => $data['observaciones'],
             ];
-            // Remisión (solo si viene en el cuerpo)
+            // La remisión (esta solo si viene en el cuerpo)
             if (array_key_exists('especialidad_remitida', $data)) {
                 $cambios['especialidad_remitida'] = $data['especialidad_remitida'] ?: null;
             }
@@ -576,7 +577,7 @@ class Citas {
         }
     }
 
-    //Apoyo
+    // Otros importantes
 
     // Valida la cita de origen de la remisión
     private function validarRemision(DataService $dataService, int $origenId, int $mascotaId): ?array {
@@ -630,9 +631,9 @@ class Citas {
         return $this->registro($dataService, 'mascotas/' . rawurlencode((string) $id));
     }
 
-    //Administrador y recepción ven todo
-    //El veterinario sus citas
-    //El cliente las de sus mascotas
+    // El Administrador y recepción pueden ver todo
+    // El veterinario solo sus citas
+    // El cliente las de sus mascotas
     private function puedeVer(array $cita, Sesion $sesion): bool {
         return match ($sesion->rol) {
             Sesion::ADMINISTRADOR, Sesion::RECEPCIONISTA => true,

@@ -71,7 +71,7 @@ final class VentaValidator {
         return $errores;
     }
 
-    // Entrega: método de pago
+    // Entrega, el método de pago
     public function validateEntrega(array $data): array {
         $metodo = $data['metodo_pago'] ?? null;
         if (!is_string($metodo) || !in_array($metodo, self::METODOS_PAGO, true)) {

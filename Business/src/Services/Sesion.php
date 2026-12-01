@@ -20,7 +20,7 @@ final class Sesion {
         public readonly string $username,
         public readonly string $rol,
         public readonly ?int $perfilId,
-        // Contraseña temporal
+        // La contraseña temporal
         public readonly bool $debeCambiarPassword = false,
     ) {}
 
@@ -53,7 +53,7 @@ final class Sesion {
         return in_array($this->rol, $roles, true);
     }
 
-    // Admin o recepción
+    // El Admin o recepción
     public function esPersonal(): bool {
         return $this->es(self::ADMINISTRADOR, self::RECEPCIONISTA);
     }

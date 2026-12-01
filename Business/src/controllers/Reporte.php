@@ -15,7 +15,7 @@ class Reporte {
 
     public function __construct(private ContainerInterface $container) {}
 
-    //Citas por período y estado (incluye el porcentaje de "No asistió")
+    // Citas por período y estado (incluye el porcentaje del "No asistió")
     public function citasPeriodo(Request $request, Response $response, array $args): Response {
         try {
             $dataService = $this->container->get(DataService::class);
@@ -34,7 +34,7 @@ class Reporte {
         }
     }
 
-    //Servicios más solicitados e ingresos de cada uno
+    // Los servicios más solicitados e ingresos de cada uno
     public function servicios(Request $request, Response $response, array $args): Response {
         try {
             $dataService = $this->container->get(DataService::class);
@@ -53,7 +53,7 @@ class Reporte {
         }
     }
 
-    //Productos más vendidos (mostrador, en línea y entregados en citas)
+    // Los productos más vendidos (mostrador, en línea y los entregados en citas)
     public function productos(Request $request, Response $response, array $args): Response {
         try {
             $dataService = $this->container->get(DataService::class);
@@ -72,7 +72,7 @@ class Reporte {
         }
     }
 
-    //Ingresos por mes
+    // Los ingresos por mes
     public function ingresosMensuales(Request $request, Response $response, array $args): Response {
         try {
             $dataService = $this->container->get(DataService::class);
@@ -91,7 +91,7 @@ class Reporte {
         }
     }
 
-    //Citas por veterinario
+    // Las citas por veterinario
     public function citasVeterinario(Request $request, Response $response, array $args): Response {
         try {
             $dataService = $this->container->get(DataService::class);
@@ -110,7 +110,7 @@ class Reporte {
         }
     }
 
-    //Mascotas por especie
+    // Las mascotas por especie
     public function mascotasEspecie(Request $request, Response $response, array $args): Response {
         try {
             $dataService = $this->container->get(DataService::class);

@@ -51,7 +51,7 @@ class AusenciaVeterinario {
         $sesion = $request->getAttribute('sesion');
         $query = $request->getQueryParams();
         if ($sesion->es(Sesion::VETERINARIO)) {
-            // El veterinario solo ve lo suyo.
+            // El veterinario solo ve lo suyo
             $query['veterinario_id'] = $sesion->perfilId;
         }
         try {

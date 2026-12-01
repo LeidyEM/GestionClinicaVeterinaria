@@ -9,7 +9,7 @@ GET {{host}}/dashboard
 Authorization: Bearer {{token}}
 ###
 
-//Historial de citas de una mascota (solo consulta)
+//Historial de citas de una mascota (solo para la consulta)
 GET {{host}}/citas/mascota/1
 Authorization: Bearer {{token}}
 ###
@@ -23,7 +23,7 @@ GET {{host}}/ausencias-veterinario
 Authorization: Bearer {{token}}
 ###
 
-//Atender una cita propia: estado Atendida + diagnóstico/tratamiento + servicios aplicados
+//Atender una cita propia, se pone el estado de Atendida + diagnóstico/tratamiento + servicios aplicados
 PUT {{host}}/citas/10/atender
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -34,8 +34,8 @@ Content-Type: application/json
 }
 ###
 
-//Atender con receta: entregado = true se cobra y rebaja el inventario;
-//entregado = false solo queda en la receta (el dueño lo compra afuera)
+//Atender con receta, se pone como entregado = true se cobra y rebaja el inventario
+//entregado = false solo queda en la receta (el dueño lo compra afuera de la clínica)
 PUT {{host}}/citas/10/atender
 Authorization: Bearer {{token}}
 Content-Type: application/json

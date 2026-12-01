@@ -9,7 +9,7 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Psr\Container\ContainerInterface;
 
-// Genera y valida el JWT y el token de refresco
+// Este genera y valida el JWT y el token de refresco
 class Tokens {
 
     public function __construct(protected ContainerInterface $container) {}

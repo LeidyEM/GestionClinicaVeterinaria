@@ -15,15 +15,15 @@ $app->get('/uploads/mascotas/{archivo}', Archivos::class . ':mascota');
 $app->group('/api', function(RouteCollectorProxy $api) {
 
     //Sesión
-    $api->post('/auth/login', Auth::class . ':credentials');                 // público
-    $api->post('/auth/register', Auth::class . ':register');                 // público: registro de clientes
-    $api->patch('/auth/refresh-session/{id}', Auth::class . ':refreshSession'); // público: exige el token de refresco
+    $api->post('/auth/login', Auth::class . ':credentials');                 // este es público
+    $api->post('/auth/register', Auth::class . ':register');                 // público, el registro de clientes
+    $api->patch('/auth/refresh-session/{id}', Auth::class . ':refreshSession'); // público, se exige el token de refresco
     // Se permiten aunque la contraseña sea temporal
     $api->delete('/auth/loggout/{id}', Auth::class . ':loggout')->add(new Roles([ADMIN, RECEP, VET, CLIENTE], true));
     $api->get('/auth/me', Auth::class . ':me')->add(new Roles([ADMIN, RECEP, VET, CLIENTE], true));
     $api->put('/auth/password', Auth::class . ':password')->add(new Roles([ADMIN, RECEP, VET, CLIENTE], true));
 
-    //Usuarios y personal (administrador) 
+    //Usuarios y personal (para el administrador) 
     $api->group('/usuarios', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Usuarios::class . ':read');
         $endpoint->get('/filter/{offset}/{size}', Usuarios::class . ':filter');
@@ -38,10 +38,10 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Personal::class . ':delete');
     })->add(new Roles([ADMIN]));
 
-    // Especialidades
+    // Las especialidades
     $api->get('/especialidades', Veterinario::class . ':especialidades')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
 
-    //Veterinarios, horarios y ausencias
+    // Los veterinarios, horarios y ausencias
     $api->group('/veterinarios', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Veterinario::class . ':read')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
         $endpoint->get('/filter/{offset}/{size}', Veterinario::class . ':filter')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
@@ -66,7 +66,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', AusenciaVeterinario::class . ':delete')->add(new Roles([ADMIN]));
     });
 
-    //Horario de la clínica y feriados 
+    // El horario de la clínica y los feriados 
     $api->group('/horarios-atencion', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', HorarioAtencion::class . ':read')->add(new Roles([ADMIN, RECEP, VET]));
         $endpoint->get('/filter/{offset}/{size}', HorarioAtencion::class . ':filter')->add(new Roles([ADMIN, RECEP, VET]));
@@ -83,7 +83,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Feriado::class . ':delete')->add(new Roles([ADMIN]));
     });
 
-    //Servicios
+    // Los servicios que ofrece la clínica
     $api->group('/servicios', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Servicio::class . ':read')->add(new Roles([ADMIN, RECEP, VET]));
         $endpoint->get('/filter/{offset}/{size}', Servicio::class . ':filter')->add(new Roles([ADMIN, RECEP, VET]));
@@ -92,7 +92,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Servicio::class . ':delete')->add(new Roles([ADMIN]));
     });
 
-    // Inventario: el admin lo edita, recepción y veterinarios consultan
+    // El inventario, solo el admin lo edita, la recepción y los veterinarios solo consultan
     $api->get('/marcas', Medicamento::class . ':marcas')->add(new Roles([ADMIN]));
     $api->get('/categorias-medicamento', Medicamento::class . ':categorias')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
 
@@ -105,7 +105,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Medicamento::class . ':delete')->add(new Roles([ADMIN]));
     });
 
-    // Ventas: mostrador (personal) y pedidos en línea (cliente)
+    // Las ventas, en el mostrador las realiza el personal y lo pedidos en línea fueron realizados por el cliente
     $api->group('/ventas', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('/filter/{offset}/{size}', Venta::class . ':filter')->add(new Roles([ADMIN, RECEP, CLIENTE]));
         $endpoint->get('/{id}', Venta::class . ':read')->add(new Roles([ADMIN, RECEP, CLIENTE]));
@@ -114,22 +114,22 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->put('/{id}/cancelar', Venta::class . ':cancelar')->add(new Roles([ADMIN, RECEP, CLIENTE]));
     });
 
-    // Tienda en línea
+    // La tienda en línea
     $api->get('/tienda/productos', Venta::class . ':tienda')->add(new Roles([ADMIN, RECEP, CLIENTE]));
     $api->post('/pedidos', Venta::class . ':pedir')->add(new Roles([CLIENTE]));
 
-    //Clientes (dueños de las mascotas)
+    // Los clientes que son los dueños de las mascotas
     $api->group('/duenos', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Dueno::class . ':read')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
         $endpoint->get('/filter/{offset}/{size}', Dueno::class . ':filter')->add(new Roles([ADMIN, RECEP, VET]));
         $endpoint->post('', Dueno::class . ':create')->add(new Roles([ADMIN, RECEP]));
         $endpoint->post('/{id}/usuario', Dueno::class . ':createAccount')->add(new Roles([ADMIN, RECEP]));
-        $endpoint->post('/{id}/password', Dueno::class . ':resetPassword')->add(new Roles([ADMIN, RECEP]));  // contraseña temporal nueva
+        $endpoint->post('/{id}/password', Dueno::class . ':resetPassword')->add(new Roles([ADMIN, RECEP]));  // para la contraseña temporal nueva
         $endpoint->put('/{id}', Dueno::class . ':update')->add(new Roles([ADMIN, RECEP, CLIENTE]));
         $endpoint->delete('/{id}', Dueno::class . ':delete')->add(new Roles([ADMIN, RECEP]));
     });
 
-    //Mascotas, especies y razas
+    // Las mascotas, especies y razas
     $api->group('/especies', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Especie::class . ':read')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
         $endpoint->get('/filter/{offset}/{size}', Especie::class . ':filter')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
@@ -155,7 +155,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Mascota::class . ':delete')->add(new Roles([ADMIN, RECEP, CLIENTE]));
     });
 
-    //Citas
+    // Las citas de la clínica
     $api->group('/citas', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('/disponibilidad', Citas::class . ':disponibilidad')->add(new Roles([ADMIN, RECEP, CLIENTE]));
         $endpoint->get('/filter/{offset}/{size}', Citas::class . ':filter')->add(new Roles([ADMIN, RECEP, VET, CLIENTE]));
@@ -171,7 +171,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->put('/{id}/atender', Citas::class . ':atender')->add(new Roles([ADMIN, VET]));
     });
 
-    //Dashboard y reportes
+    // El Dashboard y los reportes
     $api->get('/dashboard', Dashboard::class . ':read')->add(new Roles([ADMIN, RECEP, VET]));
 
     $api->group('/reportes', function(RouteCollectorProxy $endpoint) {

@@ -66,7 +66,7 @@ class Dueno {
         }
     }
 
-    // Registro en mostrador; con crear_cuenta se genera la cuenta web
+    // Registro en el mostrador, con crear_cuenta se genera de una vez la cuenta web
     public function create(Request $request, Response $response, array $args): Response {
         try {
             $request->getBody()->rewind();
@@ -225,7 +225,7 @@ class Dueno {
         }
     }
 
-    // Datos para entregar al cliente
+    // Datos para entregar al cliente, es decir, las credenciales
     private function credenciales(array $dueno, string $password): array {
         return [
             'nombre_completo' => $dueno['nombre_completo'] ?? null,

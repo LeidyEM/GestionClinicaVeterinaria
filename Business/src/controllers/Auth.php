@@ -15,7 +15,7 @@ use App\Validators\CambioPasswordValidator;
 use App\Validators\CredencialesValidator;
 use App\Validators\DuenoValidator;
 
-// Login, refresco y cierre de sesión
+// El login, refresco (el refresh) y el cierre de sesión
 final class Auth extends Tokens {
 
     public function __construct(ContainerInterface $container) {
@@ -36,7 +36,7 @@ final class Auth extends Tokens {
                 ], 422);
         }
 
-        // Bloqueo por intentos fallidos
+        // Bloqueo por intentos fallidos (después de varios intentos, el sistema se bloquea por unos 15 minutos)
         $ip = (string) ($request->getServerParams()['REMOTE_ADDR'] ?? '');
         $limite = $this->container->get(LimiteIntentos::class);
         $espera = $limite->bloqueado($ip, $username);
@@ -79,7 +79,7 @@ final class Auth extends Tokens {
 
     }
 
-    // Renueva la sesión con el token de refresco
+    // Este renueva la sesión con el token de refresco
     public function refreshSession(Request $request, Response $response, array $args): Response {
         $body = $request->getParsedBody();
         $tkRef = is_array($body) ? (string) ($body['tkRef'] ?? '') : '';
@@ -106,7 +106,7 @@ final class Auth extends Tokens {
         }
     }
 
-    // Cierra la sesión (solo la propia)
+    // Este cierra la sesión (solo la propia)
     public function loggout(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
         if ((int) $args['id'] !== $sesion->usuarioId) {

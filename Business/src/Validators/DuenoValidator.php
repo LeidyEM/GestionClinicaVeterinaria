@@ -8,7 +8,7 @@ use Respect\Validation\ValidatorBuilder as v;
 
 final class DuenoValidator {
 
-    // true en el registro web: pide usuario y contraseña
+    // true en el registro web, este pide usuario y contraseña
     public function __construct(private bool $conUsuario = false) {}
 
     private function reglas(): array {

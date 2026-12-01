@@ -20,7 +20,7 @@ final class AtencionValidator {
                 'mensaje' => 'Los servicios deben ser una lista de identificadores positivos.',
                 'opcional' => true,
             ],
-            // Receta opcional
+            // La receta opcional
             'medicamentos' => [
                 'regla' => fn($valor) => self::recetaValida($valor),
                 'mensaje' => 'Cada medicamento recetado necesita cantidad (1 a 1000), dosis (3 a 255 caracteres) e indicar si se entrega en la clínica; no se puede repetir.',

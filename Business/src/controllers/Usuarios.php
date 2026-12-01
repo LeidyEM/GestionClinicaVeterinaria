@@ -79,7 +79,7 @@ class Usuarios {
                 return $this->json($response, ['errors' => $errors], 422);
             }
 
-            // Si el admin cambia la contraseña de otro, queda temporal
+            // Si el admin cambia la contraseña de otro, esa queda temporal
             unset($data['debe_cambiar_password']);
             if (array_key_exists('password', $data)) {
                 $data['debe_cambiar_password'] = (int) $args['id'] !== $sesion->usuarioId;

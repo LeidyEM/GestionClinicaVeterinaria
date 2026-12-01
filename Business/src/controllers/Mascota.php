@@ -93,7 +93,7 @@ class Mascota {
                 return $this->json($response, ['errors' => ['body' => 'Debe enviar un objeto JSON válido']], 400);
             }
 
-            //El cliente solo registra mascotas a su nombre
+            // El cliente solo registra mascotas a su nombre
             if ($sesion->es(Sesion::CLIENTE)) {
                 $data['dueno_id'] = $sesion->perfilId;
             }
@@ -138,7 +138,7 @@ class Mascota {
                 return $this->json($response, ['errors' => ['body' => 'Debe enviar un objeto JSON válido']], 400);
             }
 
-            //El cliente no puede pasar su mascota a otro dueño.
+            // El cliente no puede pasar su mascota a otro dueño
             if ($sesion->es(Sesion::CLIENTE)) {
                 unset($data['dueno_id']);
             }
@@ -160,7 +160,7 @@ class Mascota {
         }
     }
 
-    //Se elimina solo si no tiene citas
+    // Este elimina solo si no tiene citas
     public function delete(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
 
@@ -186,7 +186,7 @@ class Mascota {
         }
     }
 
-    //Foto de la mascota
+    // Para la foto de la mascota
     public function uploadPhoto(Request $request, Response $response, array $args): Response {
         $sesion = $request->getAttribute('sesion');
 
@@ -225,7 +225,7 @@ class Mascota {
         }
     }
 
-    //Verifica que la mascota exista y sea del cliente
+    // Este verifica que la mascota exista y sea del cliente
     private function verificarPropiedad(DataService $dataService, Response $response, string $id, Sesion $sesion): ?Response {
         $upstream = $dataService->get('mascotas/' . rawurlencode($id));
         if ($upstream->getStatusCode() === 404) {
