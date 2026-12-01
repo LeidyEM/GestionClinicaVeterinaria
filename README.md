@@ -1,137 +1,82 @@
-# Ailumi Clínica Veterinaria (GestionClinicaVeterinaria)
+# Ailumi Clínica Veterinaria
 
-Proyecto final de IF0009 Desarrollo de Software IV. Sigue la misma estructura del proyecto de clase
-**CitasMedicas**: capa de datos (Slim + Eloquent), capa de negocio (Slim + JWT), capa de presentación
-(Angular + Capacitor) y MySQL, cada una en su contenedor.
+Proyecto final del curso IF0009 Desarrollo de Software IV. Es un sistema para administrar una clínica veterinaria: dueños, mascotas, citas, inventario de medicamentos, ventas y reportes. Tiene una página web y una app para Android.
 
-```
-GestionClinicaVeterinaria/
-├─ Data/            capa de datos   (PHP 8.5, Slim 4, Eloquent)          sin puerto publicado
-├─ Business/        capa de negocio (PHP 8.5, Slim 4, Guzzle, JWT)       http://localhost:9090/api
-│  ├─ tests/        pruebas unitarias (PHPUnit)
-│  └─ public/docs/  documentación de la API (Swagger / OpenAPI)          http://localhost:9090/docs/ (solo local)
-├─ Presentation/    Angular 22 + Material + Capacitor (Android)          http://localhost:4201
-├─ db_dump/         scripts.sql (tablas, procedimientos, datos) y usuario_app.sh
-├─ docker-compose.yml        entorno local
-├─ docker-compose.prod.yml   producción en una VM (con Caddy y HTTPS)
-└─ render.yaml               despliegue en Render (nube)
-```
+El sistema está dividido en tres capas, igual que el proyecto de clase CitasMedicas, y cada una corre en su propio contenedor de Docker junto con la base de datos MySQL. La capa de datos (carpeta Data) es la única que habla con la base. La capa de negocio (carpeta Business) recibe las peticiones de la página y de la app, revisa los permisos y las reglas, y le pide los datos a la capa de datos. La capa de presentación (carpeta Presentation) es la página hecha en Angular, y de ahí mismo sale la app de Android. En la carpeta db_dump está el script que crea las tablas y carga los datos de ejemplo.
 
-## Levantar el sistema
+### Cómo levantar el sistema
+
+Con Docker abierto, en la carpeta del proyecto:
 
 ```bash
 docker compose up -d --build
 ```
 
-> Si ya tenía la carpeta `mysql/` de una versión anterior, bórrela antes de levantar: la base se
-> vuelve a crear con `db_dump/scripts.sql` (ahora tiene columnas nuevas y el usuario `clinica_app`).
->
-> Para actualizar una base existente **sin borrar los datos**, use los scripts de `db_dump/migraciones/`
-> (cada uno se ejecuta una sola vez, como root). Por ejemplo, el catálogo de especialidades:
->
-> ```bash
-> docker exec base_datos_vet sh -c 'mysql -uroot -p$(cat /run/secrets/db_password) < /docker-entrypoint-initdb.d/migraciones/2026-11-24_especialidades.sql'
-> ```
+La primera vez hay que esperar uno o dos minutos mientras se crea la base de datos. Después la página queda en http://localhost:4201 y la API en http://localhost:9090/api. La documentación de la API (Swagger) se ve en http://localhost:9090/docs/ solo cuando el sistema corre en la computadora.
 
-Usuarios de prueba (contraseña `Clinica123*`; **en producción es temporal**: al entrar por primera vez el sistema
-obliga a cambiarla, ver `db_dump/produccion/contrasenas_temporales.sql`): `administrador`, `recepcion`, `danielamora`
-(veterinaria de Medicina General), `andresvargas`, `sofiachaves`, `marialopez` y `carlosrojas` (clientes).
+Si la base no arranca o se quiere empezar de cero, se apagan los contenedores con docker compose down, se borra la carpeta mysql y se vuelve a levantar.
 
-## Inventario de medicamentos
+Los usuarios de prueba son administrador, recepcion, danielamora, andresvargas, sofiachaves (veterinarios), marialopez y carlosrojas (clientes). Todos tienen la contraseña Clinica123*. En la versión publicada esa contraseña es temporal y el sistema pide cambiarla la primera vez que se entra.
 
-- `marcas`, `categorias_medicamento`, `medicamentos`, `medicamento_especies` y `cita_medicamentos` (receta de
-  cada cita) en `db_dump/scripts.sql`. El catálogo trae **137 productos** de 11 categorías (antipulgas, desparasitantes,
-  antibióticos, vacunas, productos para aves, conejos y reptiles…) con precio, descripción, imagen, especies y
-  rango de peso del animal (`peso_min_kg`, `peso_max_kg`).
-- Las imágenes están en `Presentation/public/imagenes/medicamentos/<categoría>/` en `.webp` de 600×600 (la base
-  solo guarda la ruta). En la **Tienda** el cliente filtra por categoría, especie o directamente por una de sus
-  mascotas (usa su especie y su peso) y ve el detalle de cada producto.
-- Al atender, el veterinario puede recetar medicamentos (opcional) con cantidad y dosis, e indicar si se
-  **entregan en la clínica** (rebajan el inventario y se cobran en la cita) o si el dueño los compra afuera.
-  La receta se guarda en una sola transacción: si algún medicamento no tiene existencias, no se guarda nada.
-- El administrador mantiene el inventario (precios, stock mínimo y entradas de existencias); recepción y
-  veterinarios lo consultan. El total de la cita y el reporte de ingresos suman servicios y medicamentos entregados.
-- **Ventas sin cita** (`ventas` y `venta_detalles`): cuando el cliente llega solo a comprar, recepción o
-  administración registran la venta en mostrador (cliente opcional, método de pago: efectivo, tarjeta o SINPE Móvil).
-  Rebaja el inventario en una transacción; solo el administrador puede anularla y las unidades vuelven al inventario.
-  El reporte de ingresos suma citas atendidas y ventas entregadas.
-- **Pedidos en línea para retirar en la clínica**: el cliente ve en **Tienda** los productos de venta libre
-  (`medicamentos.venta_libre`, lo marca el administrador) y hace un pedido. Las unidades quedan apartadas
-  (`ventas.origen = 'En línea'`, estado `Pendiente`); paga al retirar y recepción lo marca como entregado
-  con el método de pago (`fecha_entrega`, que es la fecha que cuenta en el reporte de ingresos).
-  Tiene 3 días hábiles para retirarlo: no cuentan los domingos ni los feriados en que la clínica cierra, y vence a la
-  hora de cierre del último día (`ventas.fecha_limite`). Si no lo retira, se cancela solo y las unidades vuelven al
-  inventario (`Data/src/app/pedidos_vencidos.php`).
+### Qué hace cada usuario
 
-## Cuenta web de los clientes registrados en mostrador
+El administrador maneja todo: el personal, los veterinarios con su horario y sus ausencias, los servicios, el horario de la clínica, los feriados, el inventario, las ventas y los reportes. Recepción registra dueños y mascotas, agenda citas, hace ventas en mostrador y entrega los pedidos. El veterinario ve su agenda y atiende las citas: anota lo que encontró, agrega los servicios, receta medicamentos y, si hace falta, remite la mascota a un especialista. El cliente ve sus mascotas y sus citas, agenda citas y compra en la tienda en línea.
 
-- Al registrar un dueño en mostrador se le crea su cuenta web (se puede desmarcar). El **usuario** se arma con
-  el nombre (`Elena Brown Salas → elenabrown`; si ya existe, `elenabrown2`) y la **contraseña es temporal**
-  (por ejemplo `Kmtq#4827`, sin letras que se confundan). Se muestran **una sola vez** para copiarlas o
-  imprimirlas y entregárselas al cliente; en la base la contraseña queda encriptada.
-- `usuarios.debe_cambiar_password`: con contraseña temporal el JWT lleva `cambiar_password` y el middleware
-  `Roles` responde 403 (`codigo: CAMBIAR_PASSWORD`) en todo salvo cambiar la contraseña, ver la sesión y salir.
-  La interfaz lo lleva a **Cree su contraseña** y no muestra el menú hasta que la cambie.
-- Si el cliente olvida su contraseña, recepción le genera una temporal nueva desde **Dueños** (se cierran sus
-  sesiones abiertas). Si el administrador le pone una contraseña a otro usuario en **Usuarios**, también es temporal.
-- Si alguien registrado en mostrador intenta registrarse en la web, se le indica que pida su usuario en recepción.
-- No se envían correos: haría falta un servicio SMTP (queda como mejora futura).
+### Inventario, ventas y pedidos
 
-## Pruebas unitarias
+El catálogo tiene 137 productos con su precio, imagen, especies y rango de peso del animal. Cuando el veterinario receta un medicamento puede marcar si se entrega en la clínica; en ese caso se rebaja del inventario y se cobra en la cita. Si falta algún producto, no se guarda nada de la receta.
+
+Recepción también puede vender productos sin cita. El cliente puede apartar productos desde la tienda en línea y pagarlos cuando los retira en la clínica. Tiene tres días hábiles para retirarlos; si no llega, el pedido se cancela solo y los productos vuelven al inventario.
+
+### Cuentas de los clientes
+
+Cuando recepción registra un dueño, el sistema le crea una cuenta web con un usuario y una contraseña temporal, que se muestran una sola vez para entregárselas al cliente. Con una contraseña temporal no se puede usar el sistema hasta cambiarla. Si el cliente la olvida, recepción le genera otra.
+
+### Seguridad
+
+Para entrar se usa un token que dura una hora y se renueva solo mientras la persona sigue usando el sistema. Cada rol solo puede ver y hacer lo que le corresponde, y un cliente solo ve sus propios datos. Después de cinco intentos fallidos de inicio de sesión, el usuario se bloquea por quince minutos. Las contraseñas se guardan encriptadas y los datos se validan tanto en la página como en el servidor.
+
+La capa de datos no se puede usar desde afuera: solo acepta peticiones que traigan una llave secreta que conoce la capa de negocio. La aplicación entra a MySQL con un usuario propio y no con el usuario principal, y las contraseñas y llaves no están en el repositorio sino en archivos aparte. En la versión publicada la página funciona con HTTPS, no se muestra la documentación de la API y el navegador solo ejecuta código que venga del propio sitio.
+
+Las fotos de las mascotas se pueden ver sin iniciar sesión, porque el navegador no manda el token al cargar una imagen. Se decidió dejarlo así porque son fotos de animales y no tienen datos personales.
+
+### Citas y remisiones
+
+Si al agendar una cita no se escoge veterinario, el sistema asigna uno de Medicina General que esté libre a esa hora. Si al atender el veterinario remite la mascota a una especialidad, después se puede agendar la cita con el especialista desde la cita atendida. Una cita que nadie atendió pasa sola a "No asistió" una hora después de su hora.
+
+### Pruebas
 
 ```bash
 docker compose exec webnegocio composer test
 ```
 
-## Seguridad
+### App de Android
 
-| Control | Dónde |
-|---|---|
-| JWT HS256 (1 hora) + token de refresco (`tkRef`, 8 horas) como en CitasMedicas | `Business/src/controllers/Tokens.php`, `Auth.php` |
-| El `tkRef` se guarda como SHA-256 y se borra al cerrar sesión | `Data/src/controllers/Auth.php` |
-| Roles por ruta (401 sin token, 403 sin permiso) y datos propios para el cliente | `Business/src/Middleware/Roles.php`, controladores |
-| Máximo 5 intentos fallidos de inicio de sesión cada 15 minutos (429) | `Business/src/Services/LimiteIntentos.php` |
-| Contraseñas temporales (`random_int`) que se deben cambiar al entrar | `Business/src/Services/PasswordTemporal.php`, `Roles.php` |
-| Validación en las dos capas (cédula: 9 dígitos sin guiones o DIMEX de 11–12) | `Business/src/Validators`, `Data/src/controllers` |
-| Contraseñas con `password_hash` (bcrypt) | capa de datos |
-| La capa de datos solo acepta peticiones con `X-Internal-Key` | `Data/docker-entrypoint.sh` |
-| La capa de datos no publica puerto; MySQL solo en 127.0.0.1 | `docker-compose.yml` |
-| La aplicación usa el usuario `clinica_app`, no `root`; su contraseña se lee de un secreto, no está en el repositorio | `db_dump/usuario_app.sh` |
-| Llaves fuera de la imagen: el `.env` lo genera el entrypoint con secretos de Docker | `*/docker-entrypoint.sh`, `*.txt` |
-| CORS con lista de orígenes y cabeceras de seguridad | `Business/src/app/App.php`, `Presentation/nginx` |
-| Content-Security-Policy: el navegador solo ejecuta scripts del propio sitio (protege la sesión si se colara código en un dato) | `Presentation/nginx/cabeceras-seguridad.conf` |
-| HTTPS en producción: Caddy obtiene el certificado, redirige `http://` a `https://` y envía `Strict-Transport-Security` (Render también da HTTPS) | `Caddyfile` |
-| Librerías revisadas con `composer audit` y `pnpm audit`; las dependencias indirectas con fallas se fijan en versiones corregidas | `Presentation/pnpm-workspace.yaml` (`overrides`) |
-| Errores sin detalles internos | `addErrorMiddleware(false, …)` |
-| La documentación de la API (Swagger) no se publica en producción | `Business/Dockerfile` (`MOSTRAR_DOCS`) |
-
-**Decisión sobre las fotos de las mascotas:** se sirven sin iniciar sesión (`/uploads/mascotas/<id>.jpg`)
-porque las etiquetas `<img>` del navegador no envían el token. El nombre del archivo es solo un número y la
-ruta está validada (no permite `../`). Se aceptó el riesgo porque son fotos de animales, sin datos personales;
-para protegerlas habría que servirlas con un enlace firmado que venza.
-
-## Citas: Medicina General y remisión
-
-Si al agendar no se elige veterinario, la capa de negocio asigna uno de **Medicina General**
-(`AgendaService::asignarVeterinario`). Al atender, el médico puede **remitir** la mascota a una
-especialidad; luego la recepción o el dueño agendan con el especialista desde la cita atendida
-(botón "Agendar con …"). La cita nueva guarda `cita_origen_id`.
-
-## App Android
+La app usa la API publicada en Render, así que funciona en cualquier celular con internet sin tener la computadora encendida. Para compilarla y abrirla en Android Studio:
 
 ```bash
 cd Presentation
 pnpm install
-npx cap add android        # solo la primera vez
-pnpm run android           # compila con environment.android.ts, sincroniza y abre Android Studio
+pnpm run build:android
+pnpm exec cap open android
 ```
 
-En el emulador la API es `http://10.0.2.2:9090/api`; en un celular físico cambie esa IP en
-`src/environments/environment.android.ts`. En la app, el botón de la cámara de cada mascota abre la
-cámara del teléfono para tomar la foto.
+En la app, el botón de la cámara en Mascotas abre la cámara del teléfono para tomarle la foto a la mascota. La app tiene una hoja de estilos propia (styles-android.css) para que se vea mejor en el celular, sin cambiar la página web.
 
-## Despliegue en la nube
+Para sacar el archivo que se instala en el celular:
 
-- **VM con Docker** (Oracle Cloud, Google Cloud…): `cp .env.prod.example .env.prod`, editar y
-  `docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build`.
-- **Render + Aiven**: `render.yaml` crea los tres servicios; la base MySQL va en Aiven.
+```powershell
+cd Presentation\android
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+.\gradlew.bat assembleDebug
+```
+
+El archivo queda en android/app/build/outputs/apk/debug/app-debug.apk. El que se genera con el botón de ejecutar de Android Studio solo sirve para probar y no se puede instalar desde un archivo.
+
+### Versión publicada
+
+La página está publicada en https://clinica-veterinaria-y8mf.onrender.com. Las tres capas están en Render y la base de datos MySQL está en filess.io, las dos en servidores de Europa para que se comuniquen rápido. La base se cargó con el mismo script de db_dump.
+
+Como es el plan gratis, Render apaga los servicios cuando nadie los usa por quince minutos. Por eso la primera vez que se entra puede tardar hasta un minuto; mientras tanto, la capa de negocio vuelve a intentar hasta que la capa de datos responde.
+
+También se puede publicar en un servidor propio con Docker usando docker-compose.prod.yml, que agrega HTTPS automático.
