@@ -1,0 +1,34 @@
+
+
+/* Menos margen alrededor de cada página */
+.pagina {
+    width: 94%;
+    padding: 12px 0 24px;
+}
+
+/* Tarjetas del inicio: 2 por fila y más compactas */
+.tarjetas {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.card-inicio {
+    padding: 12px 8px;
+    border-radius: 14px;
+}
+
+.card-inicio:hover {
+    transform: none;
+}
+
+.numero {
+    font-size: 1.6rem;
+    line-height: 1.2;
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;   /* los montos largos (₡) bajan de línea en vez de salirse */
+}
+
+.card-inicio p {
+    font-size: 13px;
+    line-height: 1.3;
+}
