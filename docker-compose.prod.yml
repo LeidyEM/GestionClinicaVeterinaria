@@ -1,15 +1,14 @@
-# ==========================================================================
 #  Ailumi Clínica Veterinaria - despliegue de PRODUCCIÓN en una VM
-#  (Oracle Cloud, Google Cloud, Azure...).
+#  (Oracle Cloud, Google Cloud, Azure...)
 #
 #  Uso:
 #    cp .env.prod.example .env.prod      # y editar los valores
 #    docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
 #
-#  Cada red solo une capas vecinas:
+#  Cada red solo une capas vecinas como:
 #    Internet -> proxy(Caddy) -> webpresentacion -> webnegocio -> webdatos -> db
-#  Solo el proxy publica puertos (80 y 443, con HTTPS automático).
-# ==========================================================================
+#  Solo el proxy publica puertos (80 y 443, con HTTPS automático)
+
 name: clinicaveterinaria
 
 services:
@@ -76,7 +75,7 @@ services:
       JWT_TTL: ${JWT_TTL:-3600}
       REFRESH_TTL: ${REFRESH_TTL:-28800}
       INTERNAL_KEY: ${INTERNAL_KEY}
-      # Orígenes que llaman a la API directamente (app Android). La web pasa por nginx.
+      # Orígenes que llaman a la API directamente (app Android). La web pasa por nginx
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,https://localhost,capacitor://localhost}
     depends_on:
       - webdatos
@@ -103,8 +102,8 @@ services:
     container_name: proxy_https_vet
     restart: unless-stopped
     environment:
-      # Con un dominio real (o <ip>.sslip.io) Caddy obtiene el certificado HTTPS solo.
-      # Vacío -> ":80" (solo HTTP).
+      # Con un dominio real (o <ip>.sslip.io) Caddy obtiene el certificado HTTPS solo
+      # Vacío -> ":80" (solo HTTP)
       DOMAIN: ${DOMAIN:-:80}
     ports:
       - "80:80"
