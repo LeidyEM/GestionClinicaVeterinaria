@@ -3,7 +3,7 @@ import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { CLINICA } from '../../shared/models/clinica';
 
-// Página pública (sin sesión)
+// Página pública, sin iniciar la sesión
 @Component({
   imports: [RouterLink, MatIconModule],
   selector: 'app-inicio-publico-component',

@@ -120,7 +120,7 @@ export class DetalleVenta implements OnInit {
     ventana.document.close();
 
     
-    //no deja ejecutar codigo escrito dentro del HTML
+    //No deja ejecutar codigo escrito dentro del HTML
     const imprimirHoja = () => {
       ventana.focus();
       ventana.print();

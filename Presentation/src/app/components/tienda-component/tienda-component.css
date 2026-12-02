@@ -249,7 +249,7 @@
     border: 2px solid #fff;
 }
 
-/* ---- Fotos, descripción y detalle del producto ---- */
+/* Para las fotos, descripción y detalle del producto */
 .foto {
     display: flex;
     align-items: center;
@@ -278,10 +278,12 @@
     color: var(--primario-medio);
 }
 
-/* Máximo 3 líneas en la tarjeta; completa en el detalle */
+/* Máximo 3 líneas en la tarjeta,
+completa en el detalle */
 .descripcion {
     display: -webkit-box;
     -webkit-line-clamp: 3;
+    line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
     margin-top: 4px;

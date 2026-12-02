@@ -19,10 +19,10 @@ import { ColonesPipe } from '../../../shared/helpers/pipes/colones-pipe';
 interface LineaForm {
   medicamento_id: number | null;
   cantidad: number;
-  busqueda: string;              // lo que se escribe para buscar el producto
+  busqueda: string;
 }
 
-// Venta en mostrador: buscar cliente (opcional) y productos
+// Venta en mostrador, en este se puede buscar el cliente, lo cual es opcional y productos
 @Component({
   imports: [FormsModule, MatAutocompleteModule, MatDialogModule, MatDividerModule, MatButtonModule, MatIconModule,
             MatTooltipModule, ColonesPipe],
@@ -41,7 +41,7 @@ export class FrmVenta implements OnInit {
   readonly urlImagen = urlImagen;
   readonly medicamentos = signal<MedicamentoModel[]>([]);
 
-  // ---- Cliente ----
+  // Esto es para el cliente
   readonly cliente = signal<DuenoModel | null>(null);
   readonly textoCliente = signal('');
   readonly resultadosCliente = signal<DuenoModel[]>([]);
@@ -83,10 +83,10 @@ export class FrmVenta implements OnInit {
     });
   }
 
-  // ---- Cliente ----
+  // Se escribe el cliente, el autocompletado se realiza una vez se escoja una opción
   escribirCliente(texto: string | DuenoModel) {
     if (typeof texto !== 'string') {
-      return;                      // al elegir una opción, el autocompletado envía el objeto
+      return; 
     }
     this.textoCliente.set(texto);
     this.busquedaCliente.next(texto);
@@ -102,8 +102,8 @@ export class FrmVenta implements OnInit {
     this.cliente.set(null);
   }
 
-  // ---- Productos ----
-  // Opciones de la línea i (máx. 30), sin repetir productos
+  // Los productos
+  // Opciones de la línea i, máximo de 30, sin repetir productos
   opciones(i: number): MedicamentoModel[] {
     const texto = this.lineas()[i].busqueda.trim().toLowerCase();
     const usados = new Set(this.lineas().filter((_, j) => j !== i).map((l) => l.medicamento_id));
@@ -158,7 +158,7 @@ export class FrmVenta implements OnInit {
     return l.cantidad * Number(this.medicamento(l.medicamento_id)?.precio ?? 0);
   }
 
-  // Error de la línea (vacío si está bien)
+  // Error de la línea, vacío si está bien
   aviso(i: number): string {
     const l = this.lineas()[i];
     if (l.medicamento_id === null) {

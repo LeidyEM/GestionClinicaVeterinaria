@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 :root {
-    /* Paleta basada en el logo y los íconos (morado, lila) */
+    /* Paleta morado y lila */
     --primario: #66218b;
     --primario-oscuro: #4a1766;
     --primario-medio: #8e4fb3;
@@ -17,17 +17,17 @@ html, body {
     font-family: Roboto, Arial, sans-serif;
 }
 
-/* Títulos (el interlineado ajustable según la pantalla) */
+/* Títulos y el interlineado ajustable según la pantalla */
 h1, h2, h3 {
     line-height: 1.25;
 }
 
-/* Necesario para que el encabezado público quede fijo (sticky) */
+/* Necesario para que el encabezado público quede fijo */
 app-root {
     display: block;
 }
 
-/* FONDO (igual que global.css) */
+/* Para el fondo */
 body {
     background-image: url('/imagenes/fondo.jpg');
     background-size: cover;
@@ -46,7 +46,7 @@ body::before {
     z-index: -1;
 }
 
-/* CONTENEDOR DE CADA PÁGINA */
+/* Contenedor de cada página */
 .pagina {
     width: 95%;
     max-width: 1200px;
@@ -70,7 +70,7 @@ body::before {
     color: var(--texto);
 }
 
-/* TARJETA BLANCA (formulario y contenido) */
+/* Las tarjetas del formulario y contenido */
 .tarjeta {
     padding: 24px;
     background: rgba(255, 255, 255, 0.97);
@@ -87,7 +87,7 @@ body::before {
     margin-bottom: 16px;
 }
 
-/* TARJETAS DE INICIO (index.css) */
+/* Las tarjetas del inicio */
 .tarjetas {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 250px));
@@ -133,7 +133,7 @@ body::before {
     color: var(--primario);
 }
 
-/* BOTONES (duenos.css) */
+/* Para los botones */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -167,7 +167,7 @@ body::before {
     background: var(--primario-claro);
 }
 
-/* Botones pequeños de la tabla (iconos) */
+/* Botones pequeños de la tabla, los iconos */
 .btn-icono {
     display: inline-flex;
     align-items: center;
@@ -197,7 +197,7 @@ body::before {
 .btn-alerta { background: #e09f3e; }
 .btn-eliminar { background: #c0392b; }
 
-/* FILTROS */
+/* Para los filtros */
 .filtros {
     display: flex;
     flex-wrap: wrap;
@@ -221,7 +221,7 @@ body::before {
     outline: 2px solid var(--primario);
 }
 
-/* TABLAS */
+/* Las tablas */
 .tabla-contenedor {
     overflow-x: auto;
     border-radius: 12px;
@@ -237,7 +237,7 @@ table.tabla th.mat-mdc-header-cell {
     font-weight: 700;
 }
 
-/* Fotos de las tablas (para pantallas angostas) */
+/* Fotos de las tablas para pantallas angostas */
 .mat-column-imagen,
 .mat-column-foto {
     width: 64px;
@@ -263,7 +263,7 @@ table.tabla tr.mat-mdc-row:hover {
     gap: 6px;
     justify-content: center;
     flex-wrap: wrap;
-    min-width: 74px;    /* para acomodar los botones */
+    min-width: 74px;
 }
 
 .vacio {
@@ -272,7 +272,7 @@ table.tabla tr.mat-mdc-row:hover {
     color: #777;
 }
 
-/* ESTADOS DE CITA */
+/* Los estados de las citas */
 .estado {
     display: inline-block;
     padding: 3px 10px;
@@ -289,7 +289,7 @@ table.tabla tr.mat-mdc-row:hover {
 .etiqueta-activo { color: #2e7d32; font-weight: 700; }
 .etiqueta-inactivo { color: #c62828; font-weight: 700; }
 
-/* REPORTES (barras horizontales) */
+/* Para los reportes */
 .barra-fila {
     display: grid;
     grid-template-columns: 180px 1fr 110px;
@@ -313,7 +313,7 @@ table.tabla tr.mat-mdc-row:hover {
     transition: width 0.4s;
 }
 
-/* HORAS DISPONIBLES */
+/* Las horas disponibles */
 .horas {
     display: flex;
     flex-wrap: wrap;
@@ -347,19 +347,19 @@ table.tabla tr.mat-mdc-row:hover {
     font-size: 13px;
 }
 
-/* Mensajes de error dentro de cada campo, debajo de la casilla */
+/* Los mensajes de error dentro de cada campo, debajo de la casilla */
 .mat-mdc-form-field-hint.hint-error {
     color: #c62828 !important;
 }
 
-/* Diálogo de la foto en grande, solo la tarjeta de la foto */
+/* El diálogo de la foto en grande, solo la tarjeta de la foto */
 .dialogo-foto .mat-mdc-dialog-surface {
     background: transparent;
     box-shadow: none;
     border-radius: 20px;
 }
 
-/* IMPRESIÓN (se usa en Reportes) */
+/* Para la impresión */
 @media print {
     @page {
         margin: 12mm;
@@ -406,7 +406,7 @@ table.tabla tr.mat-mdc-row:hover {
     }
 }
 
-/* Autocompletado de búsqueda (venta en mostrador) */
+/* Para el autocompletado de búsqueda, la venta en mostrador */
 .panel-busqueda .mat-mdc-option {
     min-height: 52px;
     padding-top: 6px;

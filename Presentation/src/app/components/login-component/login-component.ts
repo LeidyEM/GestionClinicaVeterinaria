@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { FrmLogin } from '../forms/frm-login/frm-login';
 import { AuthService } from '../../shared/services/auth-service';
 
-// Abre el login en un diálogo (solo si no hay sesión)
+// Abre el login en un diálogo, solo si no hay sesión
 @Component({
   imports: [],
   selector: 'app-login-component',

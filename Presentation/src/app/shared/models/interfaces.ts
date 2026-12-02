@@ -8,7 +8,7 @@ export interface IToken {
     user: User;
 }
 
-// Cuenta web generada (se muestra una vez)
+// Cuenta web generada, este se muestra una vez
 export interface Credenciales {
     nombre_completo: string | null;
     username: string;

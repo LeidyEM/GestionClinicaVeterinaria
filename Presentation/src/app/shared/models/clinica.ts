@@ -1,4 +1,4 @@
-// Datos de la clínica (de ejemplo)
+// Datos de la clínica, como ejemplo
 export const CLINICA = {
   nombre: 'Ailumi',
   subtitulo: 'Clínica Veterinaria',

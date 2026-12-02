@@ -10,7 +10,7 @@ export interface CitaServicio {
 
 export interface CitaModel {
     id: number;
-    fecha_hora: string;          // 'YYYY-MM-DD HH:MM:SS'
+    fecha_hora: string;          // formato 'YYYY-MM-DD HH:MM:SS'
     estado: EstadoCita;
     motivo?: string | null;
     observaciones?: string | null;
@@ -20,8 +20,8 @@ export interface CitaModel {
     dueno: string;
     veterinario_id: number;
     veterinario: string;
-    especialidad?: string | null;            // especialidad del veterinario de la cita
-    especialidad_remitida?: string | null;   // el médico remitió la mascota a esta especialidad
+    especialidad?: string | null;            // especialidad del veterinario
+    especialidad_remitida?: string | null;   // el médico remitió la mascota a la especialidad indicada
     cita_origen_id?: number | null;          // cita de la que viene la remisión
     total?: number | string;
     servicios?: CitaServicio[];

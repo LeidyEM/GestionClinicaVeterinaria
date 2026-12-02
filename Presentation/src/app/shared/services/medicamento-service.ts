@@ -19,7 +19,7 @@ export class MedicamentoService extends CrudService<MedicamentoModel> {
         return this.http.put<Respuesta<MedicamentoModel>>(`${this.url}/${id}/entrada`, { cantidad });
     }
 
-    // Categorías del catálogo (antipulgas, antibióticos…)
+    // Categorías del catálogo (como antipulgas, antibióticos…)
     public categorias() {
         return this.http.get<RespuestaLista<CategoriaMedicamentoModel>>(this.url.replace(/medicamentos$/, 'categorias-medicamento'));
     }

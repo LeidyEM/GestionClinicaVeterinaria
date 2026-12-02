@@ -33,7 +33,7 @@
     color: var(--primario);
 }
 
-/* ========= IMPRESIÓN ========= */
+/* Para la impresión */
 .encabezado-impresion {
     display: none;
 }
@@ -94,7 +94,7 @@
     }
 }
 
-/* ---- Productos más vendidos ---- */
+/* Apartado de los productos más vendidos */
 .resumen-productos {
     display: flex;
     flex-wrap: wrap;

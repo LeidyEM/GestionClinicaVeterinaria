@@ -15,7 +15,7 @@ interface LineaCarrito {
   cantidad: number;
 }
 
-// Tienda: el cliente aparta productos y los paga al retirar
+// Tienda, el cliente aparta productos y los paga al retirar en la clínica física
 @Component({
   imports: [FormsModule, RouterLink, MatIconModule, ColonesPipe],
   selector: 'app-tienda-component',
@@ -129,7 +129,7 @@ export class TiendaComponent implements OnInit {
         try {
           sessionStorage.setItem('aviso_pedido', '1');
         } catch {
-          // Sin sessionStorage: se volverá a mostrar
+          // Sin sessionStorage, se volverá a mostrar
         }
       });
   }

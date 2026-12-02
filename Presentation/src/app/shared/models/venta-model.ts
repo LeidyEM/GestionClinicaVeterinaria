@@ -15,9 +15,9 @@ export interface VentaDetalle {
 
 export interface VentaModel {
     id: number;
-    fecha: string;                  // 'YYYY-MM-DD HH:MM:SS' (venta o pedido)
-    fecha_entrega: string | null;   // cuándo se pagó y entregó
-    fecha_limite: string | null;    // pedidos en línea: hasta cuándo se puede retirar
+    fecha: string;                  // formato 'YYYY-MM-DD HH:MM:SS' (venta o pedido)
+    fecha_entrega: string | null;   // cuándo se pagó y cuando se entregó
+    fecha_limite: string | null;    // pedidos en línea, indica hasta cuándo se puede retirar
     dueno_id: number | null;
     cliente: string | null;         // null = cliente no registrado
     usuario_id: number;

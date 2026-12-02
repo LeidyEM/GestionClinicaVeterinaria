@@ -52,7 +52,7 @@ export class VentasComponent implements OnInit {
     this.buscar();
   }
 
-  // Recepción cancela pendientes; el admin anula entregadas
+  // Recepción cancela pendientes y el admin anula entregadas
   puedeCancelar(v: VentaModel): boolean {
     return v.estado === 'Pendiente' || (v.estado === 'Entregada' && this.puedeAnular());
   }

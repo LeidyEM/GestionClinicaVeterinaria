@@ -1,5 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
+// Para los formatos de moneda
 // 15000 → '₡15 000'
 @Pipe({ name: 'colones' })
 export class ColonesPipe implements PipeTransform {

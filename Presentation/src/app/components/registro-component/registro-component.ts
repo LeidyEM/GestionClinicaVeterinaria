@@ -27,7 +27,7 @@ function patron(campo: any, regex: RegExp, mensaje: string, opcional = false) {
   });
 }
 
-// Registro público de clientes: el rol Cliente lo asigna la capa de negocio
+// Registro público de clientes, el rol Cliente lo asigna la capa de negocio
 @Component({
   imports: [MatFormFieldModule, MatInputModule, FormRoot, FormField, RouterLink],
   selector: 'app-registro-component',

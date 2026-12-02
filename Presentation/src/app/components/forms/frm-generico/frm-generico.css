@@ -16,7 +16,7 @@
     accent-color: var(--primario);
 }
 
-/* Varias casillas (ej. especies de un medicamento) */
+/* Varias casillas como por ejemplo especies de un medicamento */
 .grupo-casillas {
     border: 1px solid #c9c2d6;
     border-radius: 6px;

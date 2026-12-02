@@ -9,7 +9,7 @@ export class DuenoService extends CrudService<DuenoModel> {
         super('duenos');
     }
 
-    // Busca por nombre o cédula (máx. 10)
+    // Busca por nombre o cédula (máximo 10)
     public buscar(texto: string) {
         const t = texto.trim();
         const params: Record<string, string> = /^\d+$/.test(t) ? { cedula: t } : { nombre: t };

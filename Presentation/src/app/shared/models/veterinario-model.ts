@@ -14,7 +14,7 @@ export interface VeterinarioModel {
 export interface HorarioModel {
     id?: number;
     veterinario_id?: number;
-    dia_semana: number;          // 1 = lunes … 6 = sábado
+    dia_semana: number;          // 1 es lunes y así
     hora_inicio: string;
     hora_fin: string;
 }

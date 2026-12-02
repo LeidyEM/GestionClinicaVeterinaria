@@ -86,10 +86,10 @@ export class MascotaComponent implements OnInit {
     this.buscar();
   }
 
-  // ?v= evita la foto vieja en caché
+  // ?v= este evita la foto vieja en caché
   private readonly versionFoto = signal(Date.now());
 
-  // En la app Android se puede usar la cámara
+  // En la app Android se puede usar la cámara del dispositivo
   readonly esMovil = !!(window as any).Capacitor?.isNativePlatform?.();
 
   foto(m: MascotaModel): string {

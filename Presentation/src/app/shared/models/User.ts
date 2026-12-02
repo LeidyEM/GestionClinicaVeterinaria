@@ -2,9 +2,9 @@ export class User {
     id: number;
     username: string;
     rol: string;
-    perfil_id: number | null;   // id del veterinario, dueño o personal ligado al usuario
+    perfil_id: number | null;   // id del veterinario, dueño o personal ligado al usuario indicado
     nombre_completo: string | null;
-    debe_cambiar_password: boolean;   // tiene una contraseña temporal que debe cambiar al entrar
+    debe_cambiar_password: boolean;   // tiene una contraseña temporal que debe cambiar al entrar al sistema
 
     constructor(usr?: Partial<User>) {
         this.id = usr?.id ?? 0;

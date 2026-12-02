@@ -13,10 +13,9 @@
     text-overflow: ellipsis;
 }
 
-/* Botones de acciones en filas de 3 (6 botones = 3 y 3, 5 = 3 y 2).
-   Ancho = 3 botones de 34px + 2 espacios de 6px */
+/* Botones de acciones en filas de 3 (6 botones = 3 y 3, 5 = 3 y 2) */
 .acciones {
-    width: 114px;       /* ancho fijo: la columna no puede encogerlo a 2 por fila */
+    width: 114px;       
     max-width: 114px;
     margin: 0 auto;
 }

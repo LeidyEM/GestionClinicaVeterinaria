@@ -6,7 +6,7 @@
     padding: 12px 0 24px;
 }
 
-/* Tarjetas del inicio: 2 por fila y más compactas */
+/* Tarjetas del inicio, que sería 2 por fila y más compactas */
 .tarjetas {
     grid-template-columns: repeat(2, 1fr);
     gap: 12px;
@@ -25,7 +25,7 @@
     font-size: 1.6rem;
     line-height: 1.2;
     margin-bottom: 4px;
-    overflow-wrap: anywhere;   /* los montos largos (₡) bajan de línea en vez de salirse */
+    overflow-wrap: anywhere;
 }
 
 .card-inicio p {

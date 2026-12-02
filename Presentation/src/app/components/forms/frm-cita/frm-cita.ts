@@ -14,7 +14,8 @@ import { VeterinarioService } from '../../../shared/services/veterinario-service
 import { UiService } from '../../../shared/services/ui-service';
 import { fechaLocal } from '../../../shared/helpers/utilidades';
 
-// Agendar, reprogramar o agendar por remisión; las horas libres vienen de la API
+// Para Agendar, reprogramar o agendar por remisión
+// las horas libres vienen de la API
 @Component({
   imports: [FormsModule, MatDialogModule, MatDividerModule, MatButtonModule, MatFormFieldModule, MatInputModule],
   selector: 'app-frm-cita',
@@ -104,7 +105,7 @@ export class FrmCita implements OnInit {
     this.srvCita.disponibilidad({
       fecha: this.fecha(),
       veterinario_id: this.veterinarioId(),
-      // Sin veterinario: por especialidad
+      // Sin veterinario, por especialidad
       especialidad: this.veterinarioId() ? '' : this.especialidad,
       // Horas en que la mascota ya tiene cita
       mascota_id: this.mascotaId(),

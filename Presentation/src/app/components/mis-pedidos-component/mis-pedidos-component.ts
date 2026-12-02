@@ -67,7 +67,7 @@ export class MisPedidosComponent implements OnInit {
       });
   }
 
-  // Fecha límite para retirar un pedido pendiente (la calcula la capa de datos en días hábiles)
+  // Fecha límite para retirar un pedido pendiente (esto lo calcula la capa de datos en días hábiles)
   limite(v: VentaModel): string {
     if (!v.fecha_limite) {
       return '';

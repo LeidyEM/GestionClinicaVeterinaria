@@ -8,7 +8,7 @@ import { UiService } from '../../../shared/services/ui-service';
 import { FechaPipe } from '../../../shared/helpers/pipes/fecha-pipe';
 import { ColonesPipe } from '../../../shared/helpers/pipes/colones-pipe';
 
-// servicios separados por comas y medicamentos por punto y coma
+// En este, los servicios están separados por comas y medicamentos por punto y coma
 interface CitaHistorial {
   id: number;
   fecha_hora: string;

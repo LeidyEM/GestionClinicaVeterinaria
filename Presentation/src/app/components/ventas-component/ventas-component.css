@@ -20,7 +20,7 @@
 .estado-venta.Pendiente { color: #e09f3e; }
 .estado-venta.Cancelada { color: #c62828; }
 
-/* Una venta anulada se ve tachada en la lista */
+/* Una venta anulada se vé tachada en la lista */
 .anulada td {
     color: #888;
     text-decoration: line-through;

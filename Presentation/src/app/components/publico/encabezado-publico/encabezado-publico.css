@@ -1,4 +1,3 @@
-/* El host es el que se queda fijo arriba al hacer scroll */
 :host {
     display: block;
     position: sticky;
@@ -75,7 +74,7 @@
     background: var(--lila-suave);
 }
 
-/* Opción marcada: la sección que se está viendo */
+/* Opción marcada, la sección que se está viendo */
 .nav a.activa {
     background: var(--primario-claro);
     color: var(--primario);
@@ -116,7 +115,7 @@
     justify-content: center;
 }
 
-/* Celular y tablet: los enlaces pasan a un menú desplegable */
+/* Para el Celular y tablet, los enlaces pasan a un menú desplegable */
 @media (max-width: 1000px) {
     .boton-menu {
         display: inline-flex;

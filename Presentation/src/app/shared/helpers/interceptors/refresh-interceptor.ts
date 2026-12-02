@@ -6,7 +6,7 @@ import { AuthService } from '../../services/auth-service';
 // Renueva o cierra la sesión después de cada petición
 export const refreshInterceptor: HttpInterceptorFn = (req, next) => {
   const srvAuth = inject(AuthService);
-  // Evita ciclos en /auth
+  // Evita los ciclos en /auth
   const esAuth = req.url.includes('/auth/');
 
   return next(req).pipe(

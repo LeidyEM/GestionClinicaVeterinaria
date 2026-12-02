@@ -3,7 +3,7 @@ import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
-// Foto en grande (mascotas y productos)
+// Foto en grande tanto de las mascotas como los productos
 @Component({
   imports: [MatDialogModule, MatIconModule, MatTooltipModule],
   selector: 'app-ver-foto-mascota',

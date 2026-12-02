@@ -13,7 +13,7 @@
     color: #333;
 }
 
-/* Personal (admin, recepción, veterinario): una sola tarjeta centrada */
+/* Personal (admin, recepción, veterinario), hay una sola tarjeta centrada */
 .una-columna {
     max-width: 640px;
     margin: 0 auto;

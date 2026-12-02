@@ -21,7 +21,7 @@ export class VentaService extends CrudService<VentaModel> {
         return this.http.post<Respuesta<VentaModel>>(`${environment.servidor}/pedidos`, pedido);
     }
 
-    // Catálogo de la tienda: productos de venta libre con existencias
+    // Catálogo de la tienda, los productos de venta libre con existencias
     public tienda() {
         return this.http.get<RespuestaLista<MedicamentoModel>>(`${environment.servidor}/tienda/productos`);
     }
@@ -31,7 +31,7 @@ export class VentaService extends CrudService<VentaModel> {
         return this.http.put<Respuesta<VentaModel>>(`${this.url}/${id}/entregar`, { metodo_pago });
     }
 
-    // Anular o cancelar (devuelve el stock)
+    // Anular o cancelar, y este devuelve el stock)
     public cancelar(id: number) {
         return this.http.put<Respuesta<VentaModel>>(`${this.url}/${id}/cancelar`, {});
     }

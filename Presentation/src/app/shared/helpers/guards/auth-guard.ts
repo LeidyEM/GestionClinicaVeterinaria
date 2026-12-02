@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../../services/auth-service';
 
-// Exige sesión y, si aplica, el rol
+// Exige sesión y, si este aplica, el rol
 export const authGuard: CanActivateFn = (route) => {
   const srvAuth = inject(AuthService);
   const router = inject(Router);

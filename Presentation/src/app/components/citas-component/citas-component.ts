@@ -69,7 +69,7 @@ export class CitasComponent implements OnInit {
     this.buscar();
   }
 
-  // Por defecto: de hoy en adelante, las más próximas primero
+  // Por defecto, de hoy en adelante, las más próximas primero
   private filtroInicial() {
     return { desde: fechaLocal(), hasta: '', estado: '', veterinario_id: '', orden: 'asc' };
   }
@@ -89,7 +89,7 @@ export class CitasComponent implements OnInit {
     this.buscar();
   }
 
-  // Esos estados suelen ser pasados: se quita "desde"
+  // Esos estados suelen ser pasados, se quita "desde"
   cambiarEstado(estado: string) {
     this.filtro.estado = estado;
     if (estado && estado !== 'Programada' && this.filtro.desde === fechaLocal()) {
@@ -115,7 +115,7 @@ export class CitasComponent implements OnInit {
     return 'estado estado-' + estado.split(' ')[0];
   }
 
-  // ---------- Acciones
+  // Acciones
   detalle(c: CitaModel) {
     this.dialog.open(DetalleCita, { width: '95vw', maxWidth: '34rem', data: { id: c.id } });
   }

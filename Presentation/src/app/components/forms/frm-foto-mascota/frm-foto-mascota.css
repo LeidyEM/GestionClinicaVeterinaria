@@ -19,7 +19,8 @@
     border-radius: 16px;
     background: var(--lila-suave);
     cursor: grab;
-    touch-action: none;        /* el dedo mueve la foto, no la página */
+    /* el dedo mueve la foto, no la página */
+    touch-action: none;       
     user-select: none;
     outline-offset: 3px;
 }

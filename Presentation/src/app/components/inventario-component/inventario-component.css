@@ -4,7 +4,7 @@
     font-size: 12px;
 }
 
-/* Filtro "Solo stock bajo" como chip que se enciende */
+/* Filtro de "Solo stock bajo" como chip que se enciende */
 .chip-filtro {
     position: relative;
     display: inline-flex;
@@ -26,7 +26,7 @@
     border-color: var(--primario-medio);
 }
 
-/* La casilla real queda oculta pero sigue funcionando con el teclado */
+/* La casilla real queda oculta, pero esta sigue funcionando con el teclado */
 .chip-filtro input {
     position: absolute;
     opacity: 0;
@@ -74,7 +74,8 @@
     height: 18px;
 }
 
-/* Por debajo del stock mínimo: hay que volver a pedir */
+/* Por debajo del stock mínimo, por lo que,
+ es un aviso hay que volver a pedir más */
 .stock-bajo {
     color: #c62828;
 }

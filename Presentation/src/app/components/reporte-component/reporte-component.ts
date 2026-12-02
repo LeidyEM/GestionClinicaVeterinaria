@@ -12,7 +12,7 @@ import { urlImagen } from '../../shared/models/medicamento-model';
 const MESES = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio',
   'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
-// Reportes del administrador (barras con CSS)
+// Reportes del administrador (con lo de barras con CSS)
 @Component({
   imports: [FormsModule, MatIconModule, MatTabsModule, MatTooltipModule, ColonesPipe],
   selector: 'app-reporte-component',

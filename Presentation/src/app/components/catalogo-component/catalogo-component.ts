@@ -69,7 +69,7 @@ export class CatalogoComponent implements OnInit {
     });
   }
 
-  // ---------- Especies
+  // Especies
   nuevaEspecie() {
     this.ui.formulario('Nueva especie', CAMPOS_ESPECIE).subscribe((d) => d && this.srvEspecie.crear(d).subscribe({
       next: () => {
@@ -102,7 +102,7 @@ export class CatalogoComponent implements OnInit {
       }));
   }
 
-  // ---------- Razas
+  // Razas
   nuevaRaza() {
     const especie = this.seleccionada();
     if (!especie) {

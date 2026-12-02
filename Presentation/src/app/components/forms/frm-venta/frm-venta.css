@@ -64,7 +64,7 @@
     outline: 2px solid var(--primario);
 }
 
-/* Cuadro de búsqueda con lupa */
+/* Cuadro de búsqueda con la lupa */
 .buscador {
     position: relative;
     display: flex;

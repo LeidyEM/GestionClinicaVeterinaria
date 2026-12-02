@@ -57,7 +57,7 @@ iframe:focus-visible {
     outline-offset: 3px;
 }
 
-/* ========= PORTADA ========= */
+/* Para la portada del inicio */
 .portada {
     background:
         radial-gradient(circle at 85% 20%, rgba(228, 205, 242, 0.9), transparent 45%),
@@ -154,7 +154,7 @@ iframe:focus-visible {
     }
 }
 
-/* ========= QUIÉNES SOMOS ========= */
+/* Apartado de quiénes somos */
 .quienes-grid {
     display: grid;
     grid-template-columns: 0.9fr 1.1fr;
@@ -200,7 +200,7 @@ iframe:focus-visible {
     margin: 4px 0 0 32px;
 }
 
-/* ========= SERVICIOS ========= */
+/* Apartado de los servicios de la clínica */
 .intro {
     margin-bottom: 36px;
 }
@@ -238,7 +238,7 @@ iframe:focus-visible {
     margin-top: 4px;
 }
 
-/* ========= PASOS ========= */
+/* Apartado de pasos para agendar una cita */
 .pasos {
     list-style: none;
     padding: 0;
@@ -290,7 +290,7 @@ iframe:focus-visible {
     text-align: center;
 }
 
-/* ========= UBICACIÓN ========= */
+/* Apartado de la ubicación de la clínica */
 .direccion {
     display: flex;
     gap: 8px;
@@ -357,7 +357,7 @@ iframe:focus-visible {
     height: auto;
 }
 
-/* ========= CONTACTO Y REDES (banda morada) ========= */
+/* Apartado de contacto y redes de la clínica */
 .banda {
     background: linear-gradient(120deg, var(--primario-oscuro), var(--primario));
     color: #f3e8fa;
@@ -452,7 +452,7 @@ iframe:focus-visible {
     font-size: 15px;
 }
 
-/* ========= RESPONSIVO ========= */
+/* Para el responsivo */
 @media (max-width: 900px) {
     .portada-grid,
     .quienes-grid,

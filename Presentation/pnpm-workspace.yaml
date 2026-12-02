@@ -6,7 +6,7 @@ allowBuilds:
 
 # Versiones corregidas de dependencias indirectas con fallas de seguridad conocidas (pnpm audit).
 # Solo se usan al compilar o en la terminal (servidor de desarrollo de Angular y Capacitor);
-# no forman parte de la página publicada, pero se actualizan igual.
+# no forman parte de la página publicada, pero se actualizan igual
 overrides:
   vite: ^8.3.3                # @angular/build (GHSA-587h-7wmj-h5pm y otras)
   rimraf>glob: ^14.0.2        # @capacitor/cli; trae también minimatch corregido (GHSA-3g3m-2fjr-6pw4)

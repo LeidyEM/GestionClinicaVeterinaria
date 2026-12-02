@@ -17,7 +17,7 @@ const CAMPOS: CampoForm[] = [
     patron: /^[A-Za-zÑñÁÉÍÓÚáéíóúÜü]{2,}(?: [A-Za-zÑñÁÉÍÓÚáéíóúÜü]{2,}){1,4}$/, mensajePatron: 'Nombre y apellidos, solo letras' },
   { nombre: 'tipo_identificacion', etiqueta: 'Tipo de identificación', tipo: 'select', requerido: true,
     opciones: TIPOS_IDENTIFICACION, porDefecto: 'NACIONAL' },
-  // El formato lo valida la API según el tipo
+  // El formato lo valida la API según el tipo de identificación
   { nombre: 'cedula', etiqueta: 'Cédula o DIMEX', tipo: 'text', requerido: true,
     patron: CEDULA, mensajePatron: MENSAJE_CEDULA, max: 12,
     ayuda: 'Cédula nacional: 9 dígitos. DIMEX: 11 o 12 dígitos. Sin guiones.' },
@@ -103,7 +103,7 @@ export class DuenoComponent implements OnInit {
     this.router.navigate(['/mascotas'], { queryParams: { dueno_id: item.id } });
   }
 
-  // Crear cuenta web
+  // Crear la cuenta web
   crearCuenta(item: DuenoModel) {
     this.ui.confirmar(`¿Crear la cuenta web de ${item.nombre_completo}? El sistema genera el usuario y una contraseña temporal.`,
       'Sí, crear cuenta').subscribe((ok) => {

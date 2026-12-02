@@ -7,7 +7,7 @@ const config: CapacitorConfig = {
   server: {
     // La WebView usa http://localhost para que no se bloqueen las llamadas HTTP
     androidScheme: 'http',
-    // Permite tráfico HTTP sin cifrar hacia la API (10.0.2.2 / IP de la red local)
+    // Este permite tráfico HTTP sin cifrar hacia la API (10.0.2.2 / IP de la red local)
     cleartext: true,
   },
 };

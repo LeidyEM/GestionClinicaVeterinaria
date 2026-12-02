@@ -9,7 +9,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 const VISOR = 280;
 const SALIDA = 600;
 
-// Editor de la foto: mover, zoom y girar; se guarda como JPEG cuadrado
+// Editor de la foto con el fin de mover, zoom y girar; se guarda como JPEG cuadrado
 @Component({
   imports: [MatDialogModule, MatDividerModule, MatButtonModule, MatIconModule, MatTooltipModule],
   selector: 'app-frm-foto-mascota',
@@ -65,7 +65,7 @@ export class FrmFotoMascota implements OnInit, OnDestroy {
     img.src = src;
   }
 
-  // ---------- Mover (mouse o dedo)
+  // Mover con el mouse o el dedo
   iniciarArrastre(e: PointerEvent) {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     this.arrastre = { px: e.clientX, py: e.clientY, x: this.x(), y: this.y() };
@@ -103,7 +103,7 @@ export class FrmFotoMascota implements OnInit, OnDestroy {
     this.y.set(Math.min(maxY, Math.max(-maxY, y)));
   }
 
-  // ---------- Zoom
+  // Para el Zoom
   cambiarZoom(valor: number) {
     this.zoom.set(Math.min(3, Math.max(1, valor)));
     this.mover(this.x(), this.y());
@@ -120,7 +120,7 @@ export class FrmFotoMascota implements OnInit, OnDestroy {
     this.y.set(0);
   }
 
-  // Gira 90°
+  // Gira la imagen 90°
   girar() {
     const img = this.imagen;
     if (!img) {
@@ -136,7 +136,7 @@ export class FrmFotoMascota implements OnInit, OnDestroy {
     this.cargar(canvas.toDataURL('image/jpeg', 0.92));
   }
 
-  // Guardar: recorta lo visible
+  // Guardar, en este se recorta lo visible
   guardar() {
     const img = this.imagen;
     if (!img) {

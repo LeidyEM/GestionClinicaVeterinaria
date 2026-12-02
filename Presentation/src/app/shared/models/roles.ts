@@ -1,4 +1,4 @@
-// Mismos nombres que la tabla roles
+// Mismos nombres que la tabla de roles
 export enum Roles {
     Admin = 'Administrador',
     Recepcion = 'Recepcionista',

@@ -4,7 +4,7 @@ import { catchError, throwError } from 'rxjs';
 import { TokenService } from '../../services/token-service';
 import { AuthService } from '../../services/auth-service';
 
-// Agrega el token; con 401 cierra la sesión
+// Agrega el token y con 401 cierra la sesión
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const token = inject(TokenService).token;
   const srvAuth = inject(AuthService);

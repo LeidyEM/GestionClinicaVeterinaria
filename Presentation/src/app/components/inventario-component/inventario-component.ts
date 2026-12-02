@@ -59,7 +59,7 @@ const CAMPOS_ENTRADA: CampoForm[] = [
     patron: /^[1-9]\d*$/, mensajePatron: 'Debe ser un número entero mayor que 0' },
 ];
 
-// Inventario: el admin edita, recepción consulta
+// Inventario, en el cual el admin edita y la recepción consulta
 @Component({
   imports: [FormsModule, MatTableModule, MatIconModule, MatPaginatorModule, MatTooltipModule, ColonesPipe],
   selector: 'app-inventario-component',
