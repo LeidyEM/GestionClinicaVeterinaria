@@ -98,7 +98,7 @@ class CitaServicio {
         ], 200);
     }
 
-    // Servicios de la cita con su nombre
+    // Los servicios de la cita con su nombre
     private function servicios(int $citaId): array {
         return CitaServicioModel::query()
             ->select(['cita_servicios.id', 'cita_servicios.servicio_id', 'servicios.nombre as servicio', 'cita_servicios.precio_cobrado'])

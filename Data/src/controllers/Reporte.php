@@ -8,7 +8,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Reportes (procedimientos almacenados)
+// Reportes, en este se usan procedimientos almacenados
 class Reporte {
 
     public function __construct(private ContainerInterface $container) {}
@@ -119,7 +119,7 @@ class Reporte {
         ], 200);
     }
 
-    // Ingresos por mes (los 12 meses)
+    // Ingresos por mes, los 12 meses
     public function ingresosMensuales(Request $request, Response $response, array $args): Response {
         $anio = filter_var($request->getQueryParams()['anio'] ?? date('Y'), FILTER_VALIDATE_INT);
         if ($anio === false || $anio < 2000 || $anio > 2100) {

@@ -84,7 +84,7 @@ class CitaMedicamento {
                 }
                 $db->table('cita_medicamentos')->where('cita_id', $cita->id)->delete();
 
-                // Receta nueva
+                // Para una receta nueva
                 foreach ($nuevos as $id => $linea) {
                     $med = $db->table('medicamentos')->where('id', $id)->lockForUpdate()->first();
                     if ($med === null) {

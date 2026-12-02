@@ -10,14 +10,14 @@ const DIAS_PARA_RETIRAR = 3;
 
 // Fecha límite es de 3 días hábiles, a la hora de cierre
 function fechaLimiteRetiro(ConnectionInterface $db, DateTimeImmutable $desde): string {
-    // Hora de cierre por día (1 = lunes)
+    // Hora de cierre por día, el 1 = lunes, etc
     $cierres = [];
     foreach ($db->table('horarios_atencion')->get(['dia_semana', 'hora_fin']) as $h) {
         $dia = (int) $h->dia_semana;
         $cierres[$dia] = max($cierres[$dia] ?? '', (string) $h->hora_fin);
     }
     if ($cierres === []) {
-        // Sin horario: días calendario
+        // Sin horario, días calendario
         return $desde->modify('+' . DIAS_PARA_RETIRAR . ' days')->format('Y-m-d') . ' 23:59:59';
     }
 

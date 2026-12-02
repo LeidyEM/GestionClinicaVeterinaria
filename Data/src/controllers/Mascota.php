@@ -400,7 +400,7 @@ class Mascota {
         return $this->json($response, ['message' => 'Mascota eliminada exitosamente'], 200);
     }
 
-    // Foto: jpg, png o webp, máximo 5 MB
+    // Foto en formato de jpg, png o webp, máximo 5 MB
     public function uploadPhoto(Request $request, Response $response, array $args): Response {
         $this->container->get('eloquent');
         $mascota = MascotaModel::find($args['id']);

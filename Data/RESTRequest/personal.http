@@ -7,7 +7,7 @@ GET {{uri}}
 GET {{uri}}/filter/0/10?nombre=pab&rol=Recepcionista
 ###
 
-//Agregar personal con rol de Administrador o Recepcionista
+//Agregar personal con rol de Administrador o de Recepcionista
 POST {{uri}}
 Content-Type: application/json
 

@@ -1,21 +1,21 @@
 @host = http://localhost:8080/api/reportes
 
-//1. Citas por período y estado 
-//agrupacion: dia | mes
+//Citas por período y estado 
+//agrupación: dia | mes
 GET {{host}}/citas-periodo?desde=2026-07-01&hasta=2026-12-31&agrupacion=mes
 ###
 
-//2. Servicios más solicitados e ingresos
+//Servicios más solicitados e ingresos
 GET {{host}}/servicios?desde=2026-01-01&hasta=2026-12-31
 ###
 
-//3. Ingresos por mes
+//Ingresos por mes
 GET {{host}}/ingresos-mensuales?anio=2026
 ###
 
-//4. Citas por veterinario
+//Citas por veterinario
 GET {{host}}/citas-veterinario?desde=2026-01-01&hasta=2026-12-31
 ###
 
-//5. Mascotas por especie
+//Mascotas por especie
 GET {{host}}/mascotas-especie

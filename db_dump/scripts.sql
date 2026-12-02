@@ -94,12 +94,12 @@ CREATE TABLE feriados (
     clinica_cierra BOOLEAN NOT NULL DEFAULT 1
 );
 
--- Clientes. usuario_id es opcional: solo lo tienen quienes usan la web o la app
+-- Clientes, en este el usuario_id es opcional, solo lo tienen quienes usan la web o la app
 CREATE TABLE duenos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NULL UNIQUE,
     nombre_completo VARCHAR(150) NOT NULL,
-    -- NACIONAL: cédula física de 9 dígitos. DIMEX: documento de extranjeros de 11 o 12 dígitos
+    -- NACIONAL que es cédula física de 9 dígitos. La DIMEX que es un documento de extranjeros de 11 o 12 dígitos
     tipo_identificacion ENUM('NACIONAL', 'DIMEX') NOT NULL DEFAULT 'NACIONAL',
     cedula VARCHAR(20) NOT NULL UNIQUE,
     telefono VARCHAR(20),
@@ -145,20 +145,21 @@ CREATE TABLE servicios (
 );
 
 -- Inventario de medicamentos
--- Categorías del catálogo (antipulgas, antibióticos, vacunas…): agrupan los productos en la tienda
+-- Categorías del catálogo como antipulgas, antibióticos, vacunas entre otros, así se agrupan los productos en la tienda
 CREATE TABLE categorias_medicamento (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(60) NOT NULL UNIQUE
 );
 
--- Marcas (laboratorios)
+-- Marcas, los laboratorios
 CREATE TABLE marcas (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(80) NOT NULL UNIQUE
 );
 
 -- Productos que se venden por unidad
--- peso_min_kg / peso_max_kg: NULL = sin límite; las especies van en medicamento_especies
+-- peso_min_kg / peso_max_kg: NULL = sin límite
+-- las especies van en medicamento_especies
 -- imagen: ruta dentro de Presentation/public/imagenes
 CREATE TABLE medicamentos (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -177,7 +178,7 @@ CREATE TABLE medicamentos (
     stock INT NOT NULL DEFAULT 0,
     stock_minimo INT NOT NULL DEFAULT 5,
     activo BOOLEAN NOT NULL DEFAULT 1,
-    -- Venta libre: se puede encargar en línea sin receta (antiparasitarios, por ejemplo)
+    -- Venta libre, en esta se puede encargar en línea sin receta como por ejemplo los antiparasitarios
     venta_libre BOOLEAN NOT NULL DEFAULT 0,
     UNIQUE KEY uq_medicamento (nombre, marca_id, presentacion, contenido),
     CHECK (precio >= 0),
@@ -189,7 +190,7 @@ CREATE TABLE medicamentos (
     FOREIGN KEY (categoria_id) REFERENCES categorias_medicamento(id)
 );
 
--- Especies de cada medicamento (muchos a muchos)
+-- Especies de cada medicamento, este va de muchos a muchos
 CREATE TABLE medicamento_especies (
     medicamento_id INT NOT NULL,
     especie_id INT NOT NULL,
@@ -234,7 +235,7 @@ CREATE TABLE cita_servicios (
 );
 
 -- Receta de la cita
--- entregado = 1: se vendió en la clínica al precio de ese día; 0: lo compra afuera
+-- entregado se pone con 1, se vendió en la clínica al precio de ese día y 0 significa que lo compra afuera
 CREATE TABLE cita_medicamentos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     cita_id INT NOT NULL,
@@ -251,15 +252,15 @@ CREATE TABLE cita_medicamentos (
     FOREIGN KEY (medicamento_id) REFERENCES medicamentos(id)
 );
 
--- Ventas sin cita: mostrador (dueno_id opcional) o pedido en línea
+-- Ventas sin cita, se hacen en el mostrador (dueno_id es opcional) o pedido en línea
 -- El pedido aparta las unidades y se paga al retirar
 CREATE TABLE ventas (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    fecha DATETIME NOT NULL,                 -- cuándo se registró la venta o se hizo el pedido
-    fecha_entrega DATETIME NULL,             -- cuándo se pagó y entregó (cuenta como ingreso ese día)
-    fecha_limite DATETIME NULL,              -- solo pedidos en línea: hasta cuándo se puede retirar (3 días hábiles)
+    fecha DATETIME NOT NULL,                
+    fecha_entrega DATETIME NULL,            
+    fecha_limite DATETIME NULL,             
     dueno_id INT NULL,
-    usuario_id INT NOT NULL,                 -- quién registró la venta
+    usuario_id INT NOT NULL,              
     origen ENUM('Mostrador', 'En línea') NOT NULL DEFAULT 'Mostrador',
     estado ENUM('Pendiente', 'Entregada', 'Cancelada') NOT NULL DEFAULT 'Entregada',
     metodo_pago ENUM('Efectivo', 'Tarjeta', 'SINPE Móvil') NULL,
@@ -452,7 +453,7 @@ BEGIN
     ORDER BY t.periodo;
 END //
 
--- 2) Servicios más solicitados e ingresos (solo citas atendidas)
+-- 2) Servicios más solicitados e ingresos (solo las citas atendidas)
 CREATE PROCEDURE sp_reporte_servicios(IN p_desde DATE, IN p_hasta DATE)
 BEGIN
     SELECT s.id AS servicio_id, s.nombre AS servicio,
@@ -466,7 +467,7 @@ BEGIN
     ORDER BY veces_solicitado DESC, ingresos DESC;
 END //
 
--- 2b) Productos más vendidos: ventas entregadas + entregas en citas
+-- 2b) Productos más vendidos, que son las ventas entregadas más las entregas en citas
 CREATE PROCEDURE sp_reporte_productos(IN p_desde DATE, IN p_hasta DATE)
 BEGIN
     SELECT m.id AS medicamento_id, m.nombre, m.contenido, ma.nombre AS marca, cm.nombre AS categoria, m.imagen,
@@ -516,7 +517,7 @@ BEGIN
     ORDER BY t.mes;
 END //
 
--- 4) Citas por veterinario (carga de trabajo)
+-- 4) Citas por veterinario (este es la carga de trabajo)
 CREATE PROCEDURE sp_reporte_citas_veterinario(IN p_desde DATE, IN p_hasta DATE)
 BEGIN
     SELECT v.id AS veterinario_id, v.nombre_completo AS veterinario, ev.nombre AS especialidad,
@@ -563,7 +564,7 @@ INSERT INTO personal (usuario_id, nombre_completo, cedula, telefono, correo) VAL
     (1, 'Laura Jiménez Soto',  '701230456', '8800-1101', 'laura.jimenez@clinicavet.cr'),
     (2, 'Pablo Araya Campos',  '702340567', '8800-1102', 'pablo.araya@clinicavet.cr');
 
--- Igual que Especialidades.php (1 = Medicina General)
+-- Igual que Especialidades.php (por ejemplo 1 es Medicina General)
 INSERT INTO especialidades (nombre) VALUES
     ('Medicina General'), ('Cirugía'), ('Dermatología'), ('Cardiología'),
     ('Odontología'), ('Oftalmología'), ('Traumatología'), ('Animales exóticos');
@@ -579,7 +580,7 @@ SELECT d.dia, b.ini, b.fin
 FROM (SELECT 1 AS dia UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6) d
 CROSS JOIN (SELECT '08:00:00' AS ini, '12:00:00' AS fin UNION ALL SELECT '13:00:00', '17:00:00') b;
 
--- Horarios de los veterinarios
+-- Horarios de los veterinarios, ejemplos
 -- Mora: lunes a viernes, jornada completa
 -- Vargas: martes a sábado, jornada completa
 -- Chaves: lunes, miércoles y viernes completo; sábado solo en la mañana
@@ -1493,14 +1494,14 @@ INSERT INTO cita_servicios (cita_id, servicio_id, precio_cobrado) VALUES
     (8, 1, 22000.00),
     (9, 7, 72000.00), (9, 8, 68000.00);
 
--- Recetas de las citas atendidas (la de la cita 3 se compra afuera: sin precio)
+-- Recetas de las citas atendidas (la de la cita 3 se compra afuera, sin precio)
 INSERT INTO cita_medicamentos (cita_id, medicamento_id, cantidad, dosis, entregado, precio_unitario) VALUES
     (1, 2,  1, '1 tableta, dosis única. Repetir en 3 meses',            1, 4000.00),
     (1, 10, 1, 'Refuerzo anual. Próxima dosis en 12 meses',            1, 11500.00),
     (2, 5,  1, '1 pipeta en la nuca, dosis única',                      1, 18400.00),
     (3, 9, 14, '2 tabletas cada 24 horas por 7 días, con comida',       0, NULL);
 
--- Ventas de mostrador (sin cita). El stock de arriba ya las descuenta.
+-- Ventas de mostrador (se hizo sin cita). El stock de arriba ya las descuenta.
 -- La 3 es un pedido en línea de María López (usuario 6) que retiró y pagó al día siguiente
 INSERT INTO ventas (fecha, fecha_entrega, fecha_limite, dueno_id, usuario_id, origen, estado, metodo_pago, observaciones) VALUES
     ('2026-10-20 10:15:00', '2026-10-20 10:15:00', NULL,                  2,    2, 'Mostrador', 'Entregada', 'Efectivo',    NULL),

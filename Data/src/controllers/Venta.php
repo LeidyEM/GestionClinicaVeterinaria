@@ -233,7 +233,7 @@ class Venta {
         return $this->json($response, ['message' => $mensaje, 'data' => $this->detalle((int) $ventaId)], 201);
     }
 
-    // Entregar pedido
+    // Para entregar pedido
     public function entregar(Request $request, Response $response, array $args): Response {
         $this->container->get('eloquent');
         $venta = VentaModel::find($args['id']);

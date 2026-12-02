@@ -10,7 +10,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Horario de la clínica por día (1 = lunes)
+// Horario de la clínica por día, por ejemplo el 1 es lunes
 class HorarioAtencion {
 
     public function __construct(private ContainerInterface $container) {}

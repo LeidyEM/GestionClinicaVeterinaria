@@ -1,7 +1,7 @@
 <?php
 use Psr\Container\ContainerInterface;
 
-// DB_PORT y DB_SSL para una base en la nube (Aiven)
+// DB_PORT y DB_SSL para una base en la nube, Aiven
 $container->set('config_bd', function() {
     return (object) [
         'host' => $_ENV['DB_HOST'],

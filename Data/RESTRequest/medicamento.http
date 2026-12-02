@@ -48,7 +48,7 @@ Content-Type: application/json
 DELETE {{uri}}/13
 ###
 
-###Receta de una cita (reemplaza la anterior en una transacción)
+###Receta de una cita, este reemplaza la anterior en una transacción
 GET {{host}}/citas/1/medicamentos
 ###
 

@@ -179,12 +179,12 @@ class Dueno {
         }
         $values['direccion'] = $direccion;
 
-        // Contraseña temporal
+        // Para la contraseña temporal
         $temporal = filter_var($data['temporal'] ?? false, FILTER_VALIDATE_BOOLEAN);
 
         if ($withAccount) {
             $username = trim((string) ($data['username'] ?? ''));
-            // Sin usuario: se genera con el nombre
+            // Sin usuario, este se genera con el nombre
             if ($username === '' && $nombre_completo !== '') {
                 $username = $this->usuarioDisponible($nombre_completo);
             }
@@ -410,7 +410,7 @@ class Dueno {
         $username = trim((string) ($data['username'] ?? ''));
         $password = (string) ($data['password'] ?? '');
         $temporal = filter_var($data['temporal'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        // Sin usuario: se genera con el nombre
+        // Sin usuario, este se genera con el nombre
         if ($username === '') {
             $username = $this->usuarioDisponible((string) $dueno->nombre_completo);
         }
@@ -451,7 +451,7 @@ class Dueno {
         return $this->json($response, ['data' => $dueno->toArray() + ['username' => $username]], 201);
     }
 
-    // Usuario: nombre + apellido, 8 a 16 caracteres (anamora, anamora2…)
+    // Usuario, ese se hace con el nombre más apellido, 8 a 16 caracteres (anamora, anamora2… y así)
     private function usuarioDisponible(string $nombreCompleto): string {
         $texto = strtr(mb_strtolower(trim($nombreCompleto)), [
             'á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n',
@@ -480,7 +480,7 @@ class Dueno {
         return $candidato;
     }
 
-    // Formato según el tipo; mensaje de error o null
+    // Formato según el tipo, un mensaje de error o null
     private function errorIdentificacion(string $tipo, string $cedula): ?string {
         if ($tipo === 'DIMEX') {
             return preg_match('/^[1-9][0-9]{10,11}$/', $cedula) === 1

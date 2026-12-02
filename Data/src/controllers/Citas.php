@@ -181,7 +181,7 @@ class Citas
         return $this->json($response, ['data' => $citas], 200);
     }
 
-        // Citas programadas de un día
+        // Para las citas programadas de un día
     public function agenda(Request $request, Response $response, array $args): Response
     {
         $fecha = (string) ($args['fecha'] ?? '');
@@ -389,7 +389,7 @@ class Citas
         return $this->json($response, ['message' => 'Cita eliminada exitosamente'], 200);
     }
 
-    // Detalle de una cita o null
+    // Detalle de una cita o si es null
     private function detail(int $id): ?array
     {
         $eloquent = $this->container->get('eloquent');
@@ -424,7 +424,7 @@ class Citas
         return $cita;
     }
 
-    // Total de cada cita (servicios + medicamentos entregados)
+    // Total de cada cita, este hace la suma de servicios más los medicamentos entregados
     private function conTotal(array $citas): array
     {
         $ids = array_column($citas, 'id');

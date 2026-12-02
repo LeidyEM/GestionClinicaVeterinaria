@@ -12,11 +12,11 @@ $app->get('/', function ($request, $response) {
 
 $app->group('/api', function(RouteCollectorProxy $api) {
 
-    //Seguridad
+    // Para la seguridad
     $api->group('/auth', function(RouteCollectorProxy $endpoint) {
         $endpoint->post('/credentials', Auth::class . ':credentials');
-        $endpoint->put('/tkref/{id}', Auth::class . ':updateTokenRef');         // guarda o borra el token de refresco
-        $endpoint->post('/verify_token/{id}', Auth::class . ':verifyToken');    // valida el token de refresco
+        $endpoint->put('/tkref/{id}', Auth::class . ':updateTokenRef');         // este guarda o borra el token de refresco
+        $endpoint->post('/verify_token/{id}', Auth::class . ':verifyToken');    // y este valida el token de refresco
     });
 
     $api->group('/roles', function(RouteCollectorProxy $endpoint) {
@@ -29,7 +29,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->put('/{id}', Usuario::class . ':update');
     });
 
-    //Personas
+    // Este es para personas
     $api->group('/personal', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Personal::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', Personal::class . ':filter');
@@ -38,6 +38,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Personal::class . ':delete');
     });
 
+    // Este es para veterinarios
     $api->group('/veterinarios', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Veterinario::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', Veterinario::class . ':filter');
@@ -46,6 +47,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Veterinario::class . ':delete');
     });
 
+    // Este es para los dueños
     $api->group('/duenos', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Dueno::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', Dueno::class . ':filter');
@@ -55,7 +57,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Dueno::class . ':delete');
     });
 
-    //Horarios y calendario
+    // Este es de los horarios y calendario
     $api->group('/horarios-atencion', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', HorarioAtencion::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', HorarioAtencion::class . ':filter');
@@ -64,6 +66,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', HorarioAtencion::class . ':delete');
     });
 
+    // Este es para los horarios de veterinario
     $api->group('/horarios-veterinario', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', HorarioVeterinario::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', HorarioVeterinario::class . ':filter');
@@ -72,6 +75,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', HorarioVeterinario::class . ':delete');
     });
 
+    // Este es para las ausencias
     $api->group('/ausencias-veterinario', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', AusenciaVeterinario::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', AusenciaVeterinario::class . ':filter');
@@ -80,6 +84,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', AusenciaVeterinario::class . ':delete');
     });
 
+    // Este es para los feriados
     $api->group('/feriados', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Feriado::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', Feriado::class . ':filter');
@@ -88,7 +93,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Feriado::class . ':delete');
     });
 
-    //Mascotas
+    // Para las mascotas
     $api->group('/especies', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Especie::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', Especie::class . ':filter');
@@ -114,7 +119,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Mascota::class . ':delete');
     });
 
-    //Servicios y citas
+    // Los servicios y citas
     $api->group('/servicios', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Servicio::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', Servicio::class . ':filter');
@@ -142,7 +147,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->put('/{id}/medicamentos', CitaMedicamento::class . ':replace');
     });
 
-    //Inventario de medicamentos
+    // El inventario de medicamentos
     $api->get('/marcas', Medicamento::class . ':marcas');
     $api->get('/categorias-medicamento', Medicamento::class . ':categorias');
 
@@ -155,7 +160,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->delete('/{id}', Medicamento::class . ':delete');
     });
 
-    //Ventas sin cita (mostrador)
+    // Para las ventas sin cita, es decir, en el mostrador
     $api->group('/ventas', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('/filter/{offset}/{limit}', Venta::class . ':filter');
         $endpoint->get('/{id}', Venta::class . ':read');
@@ -164,7 +169,7 @@ $app->group('/api', function(RouteCollectorProxy $api) {
         $endpoint->put('/{id}/cancelar', Venta::class . ':cancelar');
     });
 
-    //Reportes
+    // Para los reportes
     $api->group('/reportes', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('/citas-periodo', Reporte::class . ':citasPeriodo');
         $endpoint->get('/servicios', Reporte::class . ':servicios');

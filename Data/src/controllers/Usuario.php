@@ -9,7 +9,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Consultar, activar y cambiar contraseña (se crean con su perfil)
+// Consultar, activar y cambiar contraseña, este se crean con su perfil
 class Usuario {
 
     public function __construct(private ContainerInterface $container) {}

@@ -7,7 +7,7 @@ GET {{uri}}/filter/0/10?estado=Entregada
 GET {{uri}}/1
 ###
 
-//usuario_id lo envía la capa de negocio (sale del token)
+//usuario_id lo envía la capa de negocio (este sale del token)
 POST {{uri}}
 Content-Type: application/json
 
@@ -26,7 +26,7 @@ Content-Type: application/json
 PUT {{uri}}/1/cancelar
 ###
 
-//Pedido en línea: queda Pendiente y aparta las unidades (solo venta libre)
+//Pedido en línea, el cual queda Pendiente y aparta las unidades (esto solo venta libre)
 POST {{uri}}
 Content-Type: application/json
 

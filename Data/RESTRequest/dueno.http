@@ -7,7 +7,7 @@ GET {{uri}}
 GET {{uri}}/filter/0/10?nombre=mar
 ###
 
-//Agregar un dueño sin usuario (mostrador)
+//Agregar un dueño sin usuario, el mostrador
 POST {{uri}}
 Content-Type: application/json
 
@@ -19,7 +19,7 @@ Content-Type: application/json
 }
 ###
 
-//Registro de un cliente con usuario (web/app): username y password crean la cuenta con rol Cliente
+//Registro de un cliente con usuario (web y app), el username y password crean la cuenta con rol Cliente
 POST {{uri}}
 Content-Type: application/json
 

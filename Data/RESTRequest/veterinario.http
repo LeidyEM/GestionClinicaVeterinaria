@@ -63,7 +63,7 @@ Content-Type: application/json
 DELETE {{host}}/horarios-veterinario/1
 ###
 
-### Ausencias (vacaciones, incapacidades)
+### Ausencias ya sea por vacaciones o incapacidades
 GET {{host}}/ausencias-veterinario?veterinario_id=3
 ###
 

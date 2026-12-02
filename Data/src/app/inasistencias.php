@@ -5,7 +5,7 @@ use App\Models\Cita;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 
-// Marca "No asistió" las citas programadas que pasaron hace más de 60 min
+// Este marca "No asistió" las citas programadas que pasaron hace más de 60 minutos
 const MARGEN_INASISTENCIA_MINUTOS = 60;
 
 $app->add(function (Request $request, RequestHandler $handler) use ($container) {

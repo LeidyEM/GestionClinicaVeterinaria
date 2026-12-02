@@ -54,7 +54,7 @@ Content-Type: application/json
 }
 ###
 
-//Subir foto jpg, png o webp, máx. 5 MB
+//Subir foto jpg, png o webp, máximo 5 MB
 POST {{uri}}/1/foto
 Content-Type: multipart/form-data; boundary=----clinica
 

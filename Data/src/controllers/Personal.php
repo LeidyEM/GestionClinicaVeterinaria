@@ -11,7 +11,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-//Administradores y recepcionistas
+// Para los Administradores y los recepcionistas
 class Personal {
 
     public function __construct(private ContainerInterface $container) {}
@@ -318,7 +318,7 @@ class Personal {
         if ($row === null) {
             return $this->json($response, ['error' => 'Personal no encontrado.'], 404);
         }
-        // No se puede eliminar al último administrador activo.
+        // No se puede eliminar al último administrador activo
         $adminRole = $eloquent->table('roles')->where('nombre', 'Administrador')->value('id');
         $cuenta = $eloquent->table('usuarios')->where('id', $row->usuario_id)->first();
         if ($cuenta !== null && (int) $cuenta->rol_id === (int) $adminRole && $cuenta->activo

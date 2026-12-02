@@ -11,7 +11,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Container\ContainerInterface;
 
-// Inventario, el stock cambia con entradas o al entregar en una cita
+// El inventario, el stock cambia con entradas o al entregar en una cita
 class Medicamento {
 
     public const PRESENTACIONES = ['Tableta', 'Tableta masticable', 'Cápsula', 'Jarabe', 'Suspensión oral',
@@ -157,7 +157,7 @@ class Medicamento {
         return $this->json($response, ['data' => $this->buscar((int) $row->id)], 200);
     }
 
-    // Entrada de inventario
+    // Para la entrada de inventario
     public function entrada(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
         $row = MedicamentoModel::find($args['id']);
@@ -201,7 +201,7 @@ class Medicamento {
         return $this->json($response, ['message' => 'Medicamento eliminado exitosamente'], 200);
     }
 
-    // Categorías
+    // Para las categorías
     public function categorias(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
         $rows = $eloquent->table('categorias_medicamento')->orderBy('nombre')->get()->toArray();
@@ -209,7 +209,7 @@ class Medicamento {
         return $this->json($response, ['data' => $rows], 200);
     }
 
-    // Marcas
+    // Para las marcas
     public function marcas(Request $request, Response $response, array $args): Response {
         $this->container->get('eloquent');
         $rows = Marca::query()->orderBy('nombre')->get()->toArray();
@@ -217,7 +217,7 @@ class Medicamento {
         return $this->json($response, ['data' => $rows], 200);
     }
 
-    // Reemplaza las especies del medicamento
+    // Este reemplaza las especies del medicamento
     private function guardarEspecies(int $medicamentoId, array $especies): void {
         $db = $this->container->get('eloquent')->connection();
         $db->table('medicamento_especies')->where('medicamento_id', $medicamentoId)->delete();
@@ -246,7 +246,7 @@ class Medicamento {
         return $row === null ? null : $this->completar([$row->toArray()])[0];
     }
 
-    // Agrega stock_bajo y las especies (en texto y sus id)
+    // Agrega stock_bajo y las especies, esto en texto y sus id
     private function completar(array $rows): array {
         $especies = $this->container->get('eloquent')->table('medicamento_especies')
             ->join('especies', 'medicamento_especies.especie_id', '=', 'especies.id')
@@ -271,7 +271,7 @@ class Medicamento {
             $query->where('medicamentos.nombre', 'like', "%{$nombre}%");
         }
 
-        // Búsqueda de la tienda
+        // Para la búsqueda de la tienda
         $texto = trim((string) ($params['buscar'] ?? ''));
         if ($texto !== '') {
             $query->where(function ($w) use ($texto) {
@@ -294,7 +294,7 @@ class Medicamento {
             });
         }
 
-        // Por peso (sin rango = cualquier peso)
+        // Por peso, este sin rango es igual a cualquier peso
         $peso = filter_var($params['peso'] ?? null, FILTER_VALIDATE_FLOAT);
         if ($peso !== false && $peso !== null && $peso > 0) {
             $query->where(fn($w) => $w->whereNull('medicamentos.peso_min_kg')->orWhere('medicamentos.peso_min_kg', '<=', $peso))
@@ -439,7 +439,7 @@ class Medicamento {
         return [$values, $errors];
     }
 
-    // Busca o crea la marca
+    // Este busca o crea la marca
     private function marcaId(string $nombre): int {
         return (int) Marca::query()->firstOrCreate(['nombre' => $nombre])->id;
     }
